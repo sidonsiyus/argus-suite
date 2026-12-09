@@ -9,6 +9,7 @@ import { PistonParts, CrankcaseView, CrankshaftView, ValveTrainView, Lubrication
 import { CentrifugalPrinciple, CentrifugalPerf, AxialPrinciple, AxialAnalysis, AtomizationSpray, ChamberTypes, FlameHolder, CombustorVars, PatternFactorCalc } from "./unit3";
 import { StageTriangles, ImpulseReaction, RadialTurbine, RadialLimits, TurbineMap, TurbineMatching, InternalCooling, FilmCooling, GuideVanesView, AxialCentrifugalCombo } from "./unit4";
 import { ChokingNozzle, CDNozzle, VariableNozzle, EjectorNozzle, NozzleSurfaces, NoiseNozzle, EmissionsChart, ReverserTypes } from "./unit5";
+import { FourStrokeSim, MixtureTuner, CompressionTestSim, FlightConditionLab, ShockPositionSim, StageStacker, CompressorMapLab, FuelAirLab, TriangleBuilder, BladeCoolingLab, NozzleFlowLab, ReverserDeploy, AfterburnerLab } from "./labs";
 
 /* ── shared kit ── */
 const REDUCED = () => typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2249,6 +2250,20 @@ export const VISUALS = {
   NoiseNozzle,
   EmissionsChart,
   ReverserTypes,
+  // Interactive labs (visuals/labs.js) — one per session, plus FourStrokeSim
+  FourStrokeSim,
+  MixtureTuner,
+  CompressionTestSim,
+  FlightConditionLab,
+  ShockPositionSim,
+  StageStacker,
+  CompressorMapLab,
+  FuelAirLab,
+  TriangleBuilder,
+  BladeCoolingLab,
+  NozzleFlowLab,
+  ReverserDeploy,
+  AfterburnerLab,
 };
 
 export function Visual({ visual, accent, accent2, session }) {

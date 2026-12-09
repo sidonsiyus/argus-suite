@@ -10,6 +10,7 @@ import { EXTRA } from "../../lib/propulsion/extra";
 import { QUIZ } from "../../lib/propulsion/assessments";
 import { VIDEOS } from "../../lib/propulsion/videos";
 import { Visual } from "./visuals";
+import { FullEngineSim, FaultGame, OrderGame } from "./visuals/labs";
 import ModuleNotes from "../../components/ModuleNotes";
 import { shuffleOptions } from "../../lib/quiz-shuffle";
 import { useTutorVoice } from "../../lib/tutor-voice";
@@ -325,6 +326,30 @@ function Home({ go, done }) {
       </div>
       <EngineXSection go={go} />
       <FormulaLab />
+      <EngineLabs go={go} />
+    </div>
+  );
+}
+
+/* ── engine labs: full-engine simulator, fault game, order game ── */
+function EngineLabs({ go }) {
+  return (
+    <div className="gtem-xsec" id="engine-labs">
+      <div className="gtem-sec-eyebrow">Engine labs · put it all together</div>
+      <div className="gtem-course-h"><span className="gtem-k">Simulator</span><h2>Fly the whole engine</h2></div>
+      <p style={{ color: "var(--sub)", fontSize: 14, lineHeight: 1.6 }}>One dashboard for the entire engine — throttle, altitude and Mach drive live thrust, fuel burn, exhaust temperature and the pressure at every station. Then test yourself: diagnose four faults from the gauges, and put the engine back together in airflow order.</p>
+      <div className="gtem-card gtem-console" style={{ marginTop: 16 }}>
+        <div className="gtem-card-h"><span className="gtem-k">Interactive</span><h2>Full engine simulator</h2></div>
+        <FullEngineSim go={go} />
+      </div>
+      <div className="gtem-card" style={{ marginTop: 16 }}>
+        <div className="gtem-card-h"><span className="gtem-k">Game</span><h2>Fault finding — diagnose the engine</h2></div>
+        <FaultGame />
+      </div>
+      <div className="gtem-card" style={{ marginTop: 16 }}>
+        <div className="gtem-card-h"><span className="gtem-k">Game</span><h2>Engine in order</h2></div>
+        <OrderGame />
+      </div>
     </div>
   );
 }
