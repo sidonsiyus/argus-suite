@@ -597,9 +597,9 @@ function CommandPalette({ open, onClose }) {
   );
 }
 
-/* ── flagship learning modules (NDT + GTEM), featured up top ── */
+/* ── flagship learning module (Propulsion), featured up top ── */
 function SpotlightModules() {
-  const feat = ["ndt", "gtem"].map((id) => MODULES.find((m) => m.id === id)).filter(Boolean);
+  const feat = ["propulsion"].map((id) => MODULES.find((m) => m.id === id)).filter(Boolean);
   if (!feat.length) return null;
   return (
     <section className="group" id="learn">
