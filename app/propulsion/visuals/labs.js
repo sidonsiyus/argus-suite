@@ -675,19 +675,20 @@ export function NozzleFlowLab({ accent = "#22c55e", accent2 = "#86efac", session
   const [on, setOn] = usePlay(true);
   const [npr, setNpr] = useState(7.82); // nozzle pressure ratio p0/pa; 7.82 = ideally expanded
   const t = useTick(on, 1);
-  const P0 = 195.6, T0 = 900, MDOT = 40, AE = 0.169, PE_DES = 25.0;
-  const pa = P0 / npr;
+  const T0 = 900, MDOT = 40, AE = 0.169;
+  const pa = 25.0; // fixed outside air at the design altitude; NPR varies because p0 varies
+  const P0 = npr * pa; // 7.82 × 25 = 195.6 kPa at the design point
   const choked = npr >= 1 / 0.528; // critical ratio 0.528 → choking at p0/pa ≈ 1.89
-  const me = choked ? 2.0 : Math.sqrt(5 * (Math.pow(npr, 0.2857) - 1));
+  const me = choked ? 2.0 : Math.sqrt(5 * (Math.pow(npr, 0.2857) - 1)); // fixed-geometry CD nozzle: Me is fixed at 2.0 once choked
   const te = T0 / (1 + 0.2 * me * me);
   const ve = Math.round(me * Math.sqrt(1.4 * 287 * te)); // Me 2.0 → 896 m/s, Me 1.0 → 549 m/s
-  const pe = choked ? PE_DES : pa;
+  const pe = choked ? P0 * Math.pow(1 + 0.2 * 4, -3.5) : pa; // choked: pe from the fixed area ratio; unchoked: pe adapts to pa
   const thrust = ((MDOT * ve + (pe - pa) * 1000 * AE) / 1000).toFixed(1);
   const state = Math.abs(pe - pa) < 1 ? "ideal" : pe > pa ? "under" : "over";
   const STATE = {
-    under: { label: "UNDER-EXPANDED", color: "#22d3ee", note: "Exit pressure (25 kPa) is above the outside air — the jet keeps expanding outside the nozzle in a wide plume, wasting thrust." },
-    ideal: { label: "IDEALLY EXPANDED", color: accent, note: "Exit pressure equals the outside air (25 kPa). Clean jet, no shocks, no wasted expansion — the design point. Thrust ≈ 35.8 kN." },
-    over: { label: "OVER-EXPANDED", color: "#ff8a65", note: "Exit pressure (25 kPa) is below the outside air — the jet is squeezed too far, shock diamonds form and the flow can separate from the wall." },
+    under: { label: "UNDER-EXPANDED", color: "#22d3ee", note: `Exit pressure (${pe.toFixed(1)} kPa) is above the outside air (${pa.toFixed(1)} kPa) — the jet keeps expanding outside the nozzle in a wide plume, wasting thrust. Thrust ≈ ${thrust} kN.` },
+    ideal: { label: "IDEALLY EXPANDED", color: accent, note: `Exit pressure equals the outside air (${pe.toFixed(1)} kPa). Clean jet, no shocks, no wasted expansion. Thrust ≈ ${thrust} kN.` },
+    over: { label: "OVER-EXPANDED", color: "#ff8a65", note: `Exit pressure (${pe.toFixed(1)} kPa) is below the outside air (${pa.toFixed(1)} kPa) — the jet is squeezed too far, shock diamonds form and the flow can separate from the wall. Thrust ≈ ${thrust} kN.` },
   };
   const st = STATE[state];
   return (
@@ -703,7 +704,7 @@ export function NozzleFlowLab({ accent = "#22c55e", accent2 = "#86efac", session
           <path d="M20 50 L120 66 L150 71 L230 58 L230 92 L150 79 L120 84 L20 100 Z" fill="#141a10" stroke={accent} />
           <line x1="150" y1="68" x2="150" y2="82" stroke={accent2} strokeWidth="2" />
           <text x="150" y="96" fontSize="7" fill={accent2} textAnchor="middle">throat (Mach 1)</text>
-          <text x="20" y="40" fontSize="7.5" fill="#9fb38a">p₀ = 195.6 kPa · T₀ = 900 K · ṁ = 40 kg/s</text>
+          <text x="20" y="40" fontSize="7.5" fill="#9fb38a">p₀ = {P0.toFixed(1)} kPa · T₀ = 900 K · ṁ = 40 kg/s</text>
           {Array.from({ length: 12 }).map((_, i) => {
             const f = ((t * 0.5 + i / 12) % 1);
             return <circle key={i} cx={24 + f * 202} cy={75 + Math.sin(i * 2) * (6 + f * 2)} r={1.6 + f * 1.8} fill={heat(0.3 + f * 0.5)} opacity="0.9" />;
