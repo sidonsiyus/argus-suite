@@ -1,7 +1,7 @@
 "use client";
 /* Propulsion Learning Bay — React rewrite of the GTEM bay.
  * Aerospace Propulsion (24DBAR41 · B.Sc Aeronautical Science · Sem IV · 4 credits · 60h).
- * Inspection-console identity (warm-dark + safety red + hazard stripes),
+ * Inspection-console identity (deep-green dark + leaf-green accent + hazard stripes),
  * Inter type, deep per-session content. 5 units × 12 sessions = 60. */
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { UNITS, ALL_SESSIONS, SESSION_COUNT, COURSE } from "../../lib/propulsion/curriculum";
@@ -16,7 +16,6 @@ import { useTutorVoice } from "../../lib/tutor-voice";
 import { MicButton, SpeakButton, VoiceFoot, TUTOR_VOICE_CSS } from "../../components/TutorVoiceUI";
 
 const KEY = "propulsion_v1";
-const yt = (q) => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q + " aerospace propulsion explained");
 
 export default function GtemBay() {
   const [dark, setDark] = useState(true);
@@ -177,7 +176,7 @@ function Revise({ go }) {
       <div className="gtem-rev-head">
         <span className="gtem-eyebrow"><i className="led" />Revise · self-test</span>
         <h1>Revision &amp; exams</h1>
-        <p>Drill the glossary with flashcards, then test yourself with a per-unit exam or the final across all five units.</p>
+        <p>Drill the glossary with flashcards, then test yourself with a per-unit exam, the final, or a 60-question mock test drawn from all 180 questions across the five units.</p>
       </div>
       <div className="gtem-rev-tabs">
         <button className={mode === "flash" ? "on" : ""} onClick={() => setMode("flash")}>◆ Flashcards</button>
@@ -227,7 +226,7 @@ function Flashcards({ cards }) {
   );
 }
 function ExamHub({ onStart }) {
-  const start = (title, qs) => { const nonce = String(Date.now()); onStart({ title, questions: shuffle(qs).slice(0, Math.min(qs.length, 12)).map((q) => shuffleOptions(q, nonce)) }); };
+  const start = (title, qs, limit = 12) => { const nonce = String(Date.now()); onStart({ title, questions: shuffle(qs).slice(0, Math.min(qs.length, limit)).map((q) => shuffleOptions(q, nonce)) }); };
   return (
     <div className="gtem-examcards">
       {UNITS.map((u) => { const qs = unitQuestions(u.id); return (
@@ -237,6 +236,9 @@ function ExamHub({ onStart }) {
       ); })}
       <button className="gtem-examcard final" onClick={() => start("Final exam · all units", UNITS.flatMap((u) => unitQuestions(u.id)))}>
         <span className="gtem-examcard-k">Final</span><b>All five units</b><small>12 questions · pass 70%</small>
+      </button>
+      <button className="gtem-examcard final" onClick={() => start("Mock test · all units", UNITS.flatMap((u) => unitQuestions(u.id)), 60)}>
+        <span className="gtem-examcard-k">Mock test</span><b>60 questions, shuffled</b><small>60 questions · pass 70% · drawn from all 180</small>
       </button>
     </div>
   );
@@ -283,12 +285,27 @@ function Home({ go, done }) {
       <div className="gtem-hero">
         <div className="gtem-hero-stripe" />
         <div className="gtem-hero-body">
-          <span className="gtem-eyebrow"><i className="led" />{COURSE.program} · {COURSE.code}</span>
+          <span className="gtem-eyebrow"><i className="led" />{COURSE.program} · {COURSE.code} · {COURSE.instructor}</span>
           <h1>Feel the power.<br /><span className="g">Understand the engine.</span></h1>
-          <p>The gas turbine turns fuel into thrust through five stages of pressure, heat and motion. Walk {SESSION_COUNT} in-depth sessions across five units — each with a hands-on interactive, curated video, detailed lesson and a knowledge check — from the Brayton cycle to engine health monitoring.</p>
+          <p>From the piston engine to the exhaust nozzle — walk {SESSION_COUNT} in-depth sessions across five units: piston engines, jet inlets, compressors and combustion, turbines, and exhaust systems. Each session has a hands-on interactive, a curated video, a detailed lesson and a knowledge check.</p>
           <div className="gtem-hero-cta">
             <button className="gtem-btn" onClick={() => go(doneCount ? nextUndone(done) : "1.1")}>{doneCount ? "Resume learning" : "Begin Unit I"} →</button>
+            <button className="gtem-btn ghost" onClick={() => go("revise")}>Mock test →</button>
             <span className="gtem-hero-stat"><b>{doneCount}</b> / {SESSION_COUNT} sessions complete</span>
+          </div>
+        </div>
+      </div>
+      <div className="gtem-course">
+        <div className="gtem-course-h"><span className="gtem-k">Course</span><h2>{COURSE.title} · {COURSE.code}</h2></div>
+        <p className="gtem-course-meta">Instructor <b>{COURSE.instructor}</b> · {COURSE.program} · {COURSE.hours} hours · {COURSE.credits} credits</p>
+        <div className="gtem-course-cols">
+          <div>
+            <div className="gtem-sec-eyebrow">Course outcomes</div>
+            <ol className="gtem-co">{COURSE.outcomes.map((o, i) => <li key={i}>{o}</li>)}</ol>
+          </div>
+          <div>
+            <div className="gtem-sec-eyebrow">Textbooks &amp; references</div>
+            <ul className="gtem-books">{COURSE.books.map((b, i) => <li key={i}>{b}</li>)}</ul>
           </div>
         </div>
       </div>
@@ -306,54 +323,100 @@ function Home({ go, done }) {
           );
         })}
       </div>
-      <MethodCompare />
+      <EngineXSection go={go} />
+      <FormulaLab />
     </div>
   );
 }
 
-/* ── method comparison tool ── */
-const METHODS_CMP = [
-  { id: "VT", name: "Visual", kind: "surface", energy: "Light", materials: "Any", finds: "Visible surface flaws", cost: 1, portable: 3 },
-  { id: "PT", name: "Liquid Penetrant", kind: "surface", energy: "Dye + capillarity", materials: "Non-porous", finds: "Surface-breaking cracks", cost: 1, portable: 3 },
-  { id: "MT", name: "Magnetic Particle", kind: "surface", energy: "Magnetic field", materials: "Ferromagnetic", finds: "Surface / near-surface cracks", cost: 2, portable: 3 },
-  { id: "ET", name: "Eddy Current", kind: "surface", energy: "Induced current", materials: "Conductive", finds: "Cracks, conductivity, coatings", cost: 2, portable: 2 },
-  { id: "IR", name: "Thermography", kind: "surface", energy: "Infrared / heat", materials: "Most", finds: "Delaminations, hot spots", cost: 3, portable: 2 },
-  { id: "UT", name: "Ultrasonic", kind: "volumetric", energy: "Sound", materials: "Most solids", finds: "Internal flaws, thickness", cost: 2, portable: 2 },
-  { id: "AE", name: "Acoustic Emission", kind: "volumetric", energy: "Stress waves", materials: "Most", finds: "Active / growing damage", cost: 3, portable: 2 },
-  { id: "RT", name: "Radiography", kind: "volumetric", energy: "X / γ rays", materials: "Most", finds: "Internal volumetric flaws", cost: 3, portable: 1 },
+/* ── engine cross-section explorer ── */
+const XSEC = [
+  { k: "intake", label: "Intake", sid: "2.1", unit: "Unit II", d: "Slows the incoming air and raises its pressure before the compressor — the ram effect at work.", x: 30, w: 70 },
+  { k: "compressor", label: "Compressor", sid: "3.1", unit: "Unit III", d: "Squeezes the air in stages — centrifugal and axial — raising its pressure and temperature.", x: 110, w: 90 },
+  { k: "combustor", label: "Combustor", sid: "3.6", unit: "Unit III", d: "Burns fuel in the compressed air at nearly constant pressure, adding a huge amount of heat.", x: 210, w: 70 },
+  { k: "turbine", label: "Turbine", sid: "4.1", unit: "Unit IV", d: "Extracts just enough energy from the hot gas to drive the compressor and fan.", x: 290, w: 80 },
+  { k: "nozzle", label: "Nozzle", sid: "5.1", unit: "Unit V", d: "Accelerates the remaining gas into a high-speed jet — that is the thrust.", x: 380, w: 70 },
 ];
-function MethodCompare() {
-  const [filter, setFilter] = useState("all");
-  const rows = METHODS_CMP.filter((m) => filter === "all" || m.kind === filter);
-  const dots = (n) => "●".repeat(n) + "○".repeat(3 - n);
+function EngineXSection({ go }) {
+  const [sel, setSel] = useState("combustor");
+  const cur = XSEC.find((z) => z.k === sel);
   return (
-    <div className="gtem-cmp">
-      <div className="gtem-cmp-h">
-        <div className="gtem-sec-eyebrow" style={{ margin: 0 }}>Compare the eight methods</div>
-        <div className="gtem-cmp-filter">
-          {[["all", "All"], ["surface", "Surface"], ["volumetric", "Volumetric"]].map(([v, l]) => (
-            <button key={v} className={filter === v ? "on" : ""} onClick={() => setFilter(v)}>{l}</button>
-          ))}
-        </div>
+    <div className="gtem-xsec">
+      <div className="gtem-sec-eyebrow">The engine in one picture · tap a part</div>
+      <svg viewBox="0 0 480 120" className="v-svg gtem-xsec-svg" role="img" aria-label="Jet engine cross-section">
+        <path d="M14 44 Q120 34 240 38 Q360 42 452 50 L466 58 L466 62 L452 70 Q360 78 240 82 Q120 86 14 76 Z" fill="var(--panel2)" stroke="var(--hair)" />
+        {XSEC.map((z) => (
+          <g key={z.k} onClick={() => setSel(z.k)} style={{ cursor: "pointer" }}>
+            <rect x={z.x} y="38" width={z.w} height="44" rx="8" fill={sel === z.k ? "var(--red)" : "transparent"} opacity={sel === z.k ? 0.9 : 0} />
+            <rect x={z.x} y="38" width={z.w} height="44" rx="8" fill="none" stroke={sel === z.k ? "var(--red)" : "var(--hair)"} strokeDasharray={sel === z.k ? "0" : "3 3"} />
+            <text x={z.x + z.w / 2} y="64" textAnchor="middle" fontSize="10" fontWeight="700" fill={sel === z.k ? "#fff" : "var(--ink)"}>{z.label}</text>
+          </g>
+        ))}
+      </svg>
+      <div className="gtem-xsec-info">
+        <div><b>{cur.label}</b> <span>· {cur.unit}</span><p>{cur.d}</p></div>
+        <button className="gtem-btn sm" onClick={() => go(cur.sid)}>Open {cur.label} session →</button>
       </div>
-      <div className="gtem-cmp-scroll">
-        <table className="gtem-cmp-t">
-          <thead><tr><th>Method</th><th>Reach</th><th>Energy</th><th>Materials</th><th>Detects</th><th>Cost</th><th>Portability</th></tr></thead>
-          <tbody>
-            {rows.map((m) => (
-              <tr key={m.id}>
-                <td><b>{m.id}</b> {m.name}</td>
-                <td><span className={"gtem-cmp-tag " + m.kind}>{m.kind}</span></td>
-                <td>{m.energy}</td><td>{m.materials}</td><td>{m.finds}</td>
-                <td className="gtem-cmp-dots">{dots(m.cost)}</td><td className="gtem-cmp-dots">{dots(m.portable)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="gtem-xsec-piston"><span>Where it all began — the piston engine has no jet cross-section of its own.</span><button className="gtem-navb" onClick={() => go("1.1")}>Unit I · Piston Engine →</button></div>
+    </div>
+  );
+}
+
+/* ── formula lab: three working calculators ── */
+function FormulaLab() {
+  const [r, setR] = useState(8);
+  const [gamma, setGamma] = useState(1.4);
+  const eta = (1 - 1 / Math.pow(r, gamma - 1)) * 100;
+  const [mdot, setMdot] = useState(50);
+  const [vj, setVj] = useState(600);
+  const [v0, setV0] = useState(250);
+  const thrust = mdot * (vj - v0);
+  const [p0, setP0] = useState(5);
+  const [t0, setT0] = useState(1200);
+  const [atCm2, setAtCm2] = useState(200);
+  const G = 1.4, RGAS = 287, PA = 1.013;
+  const cpr = Math.pow(2 / (G + 1), G / (G - 1));
+  const tStar = t0 * (2 / (G + 1));
+  const vStar = Math.sqrt(G * RGAS * tStar);
+  const at = atCm2 / 10000;
+  const mStar = (p0 * 1e5) * at * Math.sqrt(G / (RGAS * t0)) * Math.pow(2 / (G + 1), (G + 1) / (2 * (G - 1)));
+  const pStar = cpr * p0;
+  const choked = pStar > PA;
+  const fNoz = choked ? mStar * vStar + (pStar - PA) * 1e5 * at : 0;
+  return (
+    <div className="gtem-lab">
+      <div className="gtem-sec-eyebrow">Formula lab · try the numbers yourself</div>
+      <div className="gtem-lab-grid">
+        <div className="gtem-lab-panel">
+          <h3>Otto-cycle efficiency</h3>
+          <p>Ideal efficiency rises with compression ratio. Defaults are the lesson&apos;s worked example.</p>
+          <div className="v-slider"><span>Compr. ratio</span><input type="range" min="4" max="12" step="0.5" value={r} onChange={(e) => setR(+e.target.value)} /><b>{r.toFixed(1)}</b></div>
+          <div className="v-slider"><span>Gamma γ</span><input type="range" min="1.3" max="1.4" step="0.01" value={gamma} onChange={(e) => setGamma(+e.target.value)} /><b>{gamma.toFixed(2)}</b></div>
+          <div className="gtem-lab-out"><b>{eta.toFixed(1)}%</b><span>thermal efficiency η = 1 − 1/r^(γ−1)</span></div>
+        </div>
+        <div className="gtem-lab-panel">
+          <h3>Thrust from the thrust equation</h3>
+          <p>Momentum thrust only — the lesson&apos;s worked example: 50 kg/s, 600 m/s jet, 250 m/s inlet.</p>
+          <div className="v-slider"><span>Mass flow</span><input type="range" min="10" max="100" step="5" value={mdot} onChange={(e) => setMdot(+e.target.value)} /><b>{mdot} kg/s</b></div>
+          <div className="v-slider"><span>Jet velocity</span><input type="range" min="300" max="900" step="10" value={vj} onChange={(e) => setVj(+e.target.value)} /><b>{vj} m/s</b></div>
+          <div className="v-slider"><span>Inlet velocity</span><input type="range" min="0" max="300" step="10" value={v0} onChange={(e) => setV0(+e.target.value)} /><b>{v0} m/s</b></div>
+          <div className="gtem-lab-out"><b>{(thrust / 1000).toFixed(1)} kN</b><span>net thrust F = ṁ(Vj − V0) · specific thrust {(vj - v0)} N per kg/s</span></div>
+          <p className="gtem-lab-note">Pressure thrust (pe − pa)·Ae adds on top when the exhaust pressure differs from ambient.</p>
+        </div>
+        <div className="gtem-lab-panel">
+          <h3>Nozzle choking</h3>
+          <p>When the pressure ratio is high enough the throat chokes at Mach 1 — flow cannot go any faster there.</p>
+          <div className="v-slider"><span>Chamber press.</span><input type="range" min="1" max="10" step="0.5" value={p0} onChange={(e) => setP0(+e.target.value)} /><b>{p0.toFixed(1)} bar</b></div>
+          <div className="v-slider"><span>Chamber temp.</span><input type="range" min="800" max="1800" step="50" value={t0} onChange={(e) => setT0(+e.target.value)} /><b>{t0} K</b></div>
+          <div className="v-slider"><span>Throat area</span><input type="range" min="50" max="500" step="10" value={atCm2} onChange={(e) => setAtCm2(+e.target.value)} /><b>{atCm2} cm²</b></div>
+          <div className="gtem-lab-out"><b>{cpr.toFixed(3)}</b><span>critical pressure ratio p*/p0 (γ = 1.4) · throat {choked ? "choked" : "not choked"} · thrust {choked ? (fNoz / 1000).toFixed(2) + " kN" : "—"}</span></div>
+          <p className="gtem-lab-note">Throat pressure p* = {pStar.toFixed(2)} bar · choked mass flow {choked ? mStar.toFixed(2) + " kg/s" : "—"} · exit velocity {choked ? Math.round(vStar) + " m/s" : "—"}.</p>
+        </div>
       </div>
     </div>
   );
 }
+
 function nextUndone(done) { const s = ALL_SESSIONS.find((x) => !done[x.id]); return s ? s.id : "1.1"; }
 function readMins(detail, extra) {
   let w = (detail.overview || "").split(/\s+/).length;
@@ -638,15 +701,13 @@ function SessionView({ session, done, onDone, onPrev, onNext, hasPrev, hasNext, 
             <div className="gtem-videos">
               {videos.map((v) => (
                 <div key={v.id} className="gtem-vid">
-                  <div className="gtem-vid-frame"><iframe src={`https://www.youtube.com/embed/${v.id}`} title={v.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /></div>
+                  <div className="gtem-vid-frame"><iframe src={`https://www.youtube.com/embed/${v.id}${v.start ? "?start=" + v.start : ""}`} title={v.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /></div>
                   <span className="gtem-vid-t">{v.title}</span>
                 </div>
               ))}
             </div>
           ) : (
-            <a className="gtem-vid-soon" href={yt(session.title)} target="_blank" rel="noopener noreferrer">
-              <span className="pl">▶</span><span>Curated video coming — <b>search “{session.title}” on YouTube</b> ↗</span>
-            </a>
+            <p className="gtem-vid-soon">No video for this session yet.</p>
           )}
         </section>
 
@@ -798,22 +859,22 @@ function Quiz({ quiz: rawQuiz, onPass }) {
 
 const CSS = `
 .gtem{--font:var(--font-sans),Inter,system-ui,sans-serif;--mono:var(--font-mono),ui-monospace,monospace;
-  --bg:#16100e;--bg2:#1e1613;--panel:#211a16;--panel2:#29201b;--panel3:#31261f;
+  --bg:#0d1510;--bg2:#111a13;--panel:#15211a;--panel2:#1a2a1f;--panel3:#1f3025;
   --ink:#f4eee9;--sub:#c8b9af;--muted:#8f8078;--faint:#5f544d;
-  --border:#3a2e29;--line:#2c221e;--hair:#463831;
-  --red:#ff7a1a;--red-deep:#c2410c;--red-soft:rgba(255,122,26,.14);
-  --cyan:#22d3ee;--cyan-soft:rgba(34,211,238,.13);
-  --grad:linear-gradient(120deg,#ffb454,#ff5722);
-  --amber:linear-gradient(120deg,#ffb020,#e0630f);
-  --stripe:repeating-linear-gradient(-45deg,#ff7a1a 0 9px,#1a1310 9px 18px);
+  --border:#2c4234;--line:#223128;--hair:#38503f;
+  --red:#22c55e;--red-deep:#15803d;--red-soft:rgba(34,197,94,.14);
+  --cyan:#4ade80;--cyan-soft:rgba(74,222,128,.13);
+  --grad:linear-gradient(120deg,#86efac,#16a34a);
+  --amber:linear-gradient(120deg,#d9f99d,#65a30d);
+  --stripe:repeating-linear-gradient(-45deg,#22c55e 0 9px,#0e1a12 9px 18px);
   --shadow:0 24px 60px -30px rgba(0,0,0,.7);
   position:fixed;inset:0;display:grid;grid-template-columns:300px 1fr;font-family:var(--font);
   background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden}
 .gtem[data-theme="light"]{--bg:#eceae6;--bg2:#f5f3ef;--panel:#ffffff;--panel2:#f4f1ec;--panel3:#ece8e2;
   --ink:#1a1512;--sub:#42372f;--muted:#7c6f66;--faint:#a99e94;--border:#ddd6ce;--line:#e8e2da;--hair:#cfc7bd;
-  --red:#e2620a;--red-deep:#b23a00;--red-soft:rgba(226,98,10,.08);--grad:linear-gradient(120deg,#ff9e3d,#e2620a);
-  --cyan:#0891b2;--cyan-soft:rgba(8,145,178,.08);
-  --stripe:repeating-linear-gradient(-45deg,#e2620a 0 9px,#fdeadb 9px 18px);--shadow:0 20px 50px -30px rgba(120,60,10,.26)}
+  --red:#16a34a;--red-deep:#166534;--red-soft:rgba(22,163,74,.08);--grad:linear-gradient(120deg,#4ade80,#16a34a);
+  --cyan:#15803d;--cyan-soft:rgba(21,128,61,.08);
+  --stripe:repeating-linear-gradient(-45deg,#16a34a 0 9px,#dcfce7 9px 18px);--shadow:0 20px 50px -30px rgba(20,83,45,.26)}
 .gtem *{box-sizing:border-box}
 .gtem button{font-family:inherit;cursor:pointer}
 .gtem ::selection{background:var(--red);color:#fff}
@@ -1344,4 +1405,30 @@ const CSS = `
 .ef-op{font-size:20px;font-weight:300;color:var(--muted)}
 .ef-dial{display:flex;align-items:center;justify-content:center}
 .ef-ctls{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:0 6px}
+/* ── course header, cross-section, formula lab (propulsion home) ── */
+.gtem-course{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.gtem-course-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.gtem-course-h h2{font-size:19px;margin:0}
+.gtem-course-meta{color:var(--sub);font-size:13px;margin:8px 0 0}
+.gtem-course-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+@media(max-width:720px){.gtem-course-cols{grid-template-columns:1fr}}
+.gtem-co,.gtem-books{margin:8px 0 0;padding-left:18px;color:var(--sub);font-size:13px;line-height:1.65}
+.gtem-co li,.gtem-books li{margin-bottom:4px}
+.gtem-xsec{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.gtem-xsec-svg{width:100%;height:auto;margin-top:10px}
+.gtem-xsec-info{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:12px}
+.gtem-xsec-info b{font-size:15px}
+.gtem-xsec-info span{color:var(--muted);font-size:12px}
+.gtem-xsec-info p{margin:4px 0 0;color:var(--sub);font-size:13px;line-height:1.5}
+.gtem-xsec-piston{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+.gtem-lab{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.gtem-lab-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px}
+@media(max-width:900px){.gtem-lab-grid{grid-template-columns:1fr}}
+.gtem-lab-panel{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.gtem-lab-panel h3{margin:0 0 4px;font-size:14.5px}
+.gtem-lab-panel p{margin:0 0 10px;color:var(--muted);font-size:12px;line-height:1.5}
+.gtem-lab-out{display:flex;align-items:baseline;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.gtem-lab-out b{font-size:24px;font-weight:800;color:var(--red);font-variant-numeric:tabular-nums}
+.gtem-lab-out span{font-size:11.5px;color:var(--muted)}
+.gtem-lab-note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
 `;

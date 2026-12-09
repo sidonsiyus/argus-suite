@@ -5,10 +5,14 @@
  * VISUALS maps a session's `visual` key to its component; missing keys fall
  * back to a styled Placeholder so the platform is always navigable. */
 import { useState, useEffect, useRef, useMemo } from "react";
+import { PistonParts, CrankcaseView, CrankshaftView, ValveTrainView, LubricationCircuit, CompressionGauge, OttoActual } from "./unit1";
+import { CentrifugalPrinciple, CentrifugalPerf, AxialPrinciple, AxialAnalysis, AtomizationSpray, ChamberTypes, FlameHolder, CombustorVars, PatternFactorCalc } from "./unit3";
+import { StageTriangles, ImpulseReaction, RadialTurbine, RadialLimits, TurbineMap, TurbineMatching, InternalCooling, FilmCooling, GuideVanesView, AxialCentrifugalCombo } from "./unit4";
+import { ChokingNozzle, CDNozzle, VariableNozzle, EjectorNozzle, NozzleSurfaces, NoiseNozzle, EmissionsChart, ReverserTypes } from "./unit5";
 
 /* ── shared kit ── */
 const REDUCED = () => typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-function useTick(active = true, speed = 1) {
+export function useTick(active = true, speed = 1) {
   const [t, setT] = useState(0);
   useEffect(() => {
     if (!active || REDUCED()) return;
@@ -19,11 +23,11 @@ function useTick(active = true, speed = 1) {
   }, [active, speed]);
   return t;
 }
-function usePlay(initial = true) { return useState(initial && !REDUCED()); }
-function PlayPill({ on, set, label = "Animate" }) {
+export function usePlay(initial = true) { return useState(initial && !REDUCED()); }
+export function PlayPill({ on, set, label = "Animate" }) {
   return <button className={"v-play" + (on ? " on" : "")} onClick={() => set((v) => !v)} title={on ? "Pause" : "Play"}><span>{on ? "❚❚" : "▶"}</span>{label}</button>;
 }
-function VStage({ children, label, pill }) {
+export function VStage({ children, label, pill }) {
   return (
     <div className="v-stage">
       {pill && <div className="v-stage-top">{pill}</div>}
@@ -32,7 +36,7 @@ function VStage({ children, label, pill }) {
     </div>
   );
 }
-function Seg({ options, value, onChange, accent }) {
+export function Seg({ options, value, onChange, accent }) {
   return (
     <div className="v-seg" role="tablist">
       {options.map((o) => (
@@ -43,7 +47,7 @@ function Seg({ options, value, onChange, accent }) {
   );
 }
 // interpolate cool→hot by fraction 0..1 (blue intake → white/orange combustion → cooling)
-function heat(f) {
+export function heat(f) {
   const stops = [[34,211,238], [96,165,250], [255,180,84], [255,90,20], [255,140,40], [255,180,120]];
   const x = Math.max(0, Math.min(0.999, f)) * (stops.length - 1);
   const i = Math.floor(x), r = x - i, a = stops[i], b = stops[i + 1] || a;
@@ -61,9 +65,9 @@ const STATIONS = [
   { k: "lpt", x: 362, label: "LP Turbine", P: 3, T: 3.0, V: 1.0 },
   { k: "nozzle", x: 424, label: "Nozzle", P: 1.1, T: 2.4, V: 1.6 },
 ];
-function EngineExplorer({ accent = "#ff7a1a", accent2 = "#ffb454" }) {
+function EngineExplorer({ accent = "#22c55e", accent2 = "#86efac", session }) {
   const [on, setOn] = usePlay(true);
-  const [type, setType] = useState("turbofan");
+  const [type, setType] = useState(session?.visualProps?.type || "turbofan");
   const [thr, setThr] = useState(75);
   const [sel, setSel] = useState(null);
   const t = useTick(on, 1);
@@ -191,7 +195,7 @@ function EngineExplorer({ accent = "#ff7a1a", accent2 = "#ffb454" }) {
 }
 
 /* ══════════════ 1.1 · Newton's third law — action/reaction ══════════════ */
-function PropulsionBasics({ accent = "#ff7a1a", accent2 = "#ffb454" }) {
+function PropulsionBasics({ accent = "#22c55e", accent2 = "#86efac" }) {
   const [on, setOn] = usePlay(true);
   const t = useTick(on, 1);
   const push = (Math.sin(t * 2) * 0.5 + 0.5); // 0..1
@@ -225,9 +229,9 @@ function PropulsionBasics({ accent = "#ff7a1a", accent2 = "#ffb454" }) {
 }
 
 /* ══════════════ 1.2 / 1.11 · P–T–V through the engine ══════════════ */
-function StationPTV({ accent = "#ff7a1a", accent2 = "#ffb454" }) {
+function StationPTV({ accent = "#22c55e", accent2 = "#86efac", session }) {
   const [on, setOn] = usePlay(true);
-  const [metric, setMetric] = useState("P");
+  const [metric, setMetric] = useState(session?.visualProps?.metric || "P");
   const t = useTick(on, 1);
   const grow = Math.min(1, t / 1.2);
   const vals = STATIONS.map(s => (metric === "P" ? s.P / 30 : metric === "T" ? s.T / 6.5 : s.V / 1.6));
@@ -256,7 +260,7 @@ function StationPTV({ accent = "#ff7a1a", accent2 = "#ffb454" }) {
 }
 
 /* ══════════════ 1.3 · Brayton cycle ══════════════ */
-function BraytonCycle({ accent = "#ff7a1a", accent2 = "#ffb454" }) {
+function BraytonCycle({ accent = "#22c55e", accent2 = "#86efac" }) {
   const [pr, setPr] = useState(12);
   const [on, setOn] = usePlay(true);
   const t = useTick(on, 1);
@@ -297,7 +301,7 @@ function BraytonCycle({ accent = "#ff7a1a", accent2 = "#ffb454" }) {
 }
 
 /* ══════════════ 1.7 · Thrust builder ══════════════ */
-function ThrustBuilder({ accent = "#ff7a1a", accent2 = "#ffb454" }) {
+function ThrustBuilder({ accent = "#22c55e", accent2 = "#86efac" }) {
   const [v2, setV2] = useState(600); // jet velocity
   const v1 = 240; // inlet velocity
   const net = Math.max(0, Math.round((v2 - v1) * 0.9));
@@ -339,7 +343,7 @@ const ENGINES = [
   { k: "turbojet",  label: "Turbojet",  best: 1.6,  peak: 2.2,  note: "High speed — efficient only well above the sound barrier; military & legacy supersonic.", color: "#ff5722" },
   { k: "turboshaft",label: "Turboshaft",best: 0.0,  peak: 0.3,  note: "Shaft power, not thrust — helicopters, APUs, pumps. Speed-independent.", color: "#14b8a6" },
 ];
-function EngineCompare({ accent = "#ff7a1a", accent2 = "#ffb454" }) {
+function EngineCompare({ accent = "#22c55e", accent2 = "#86efac" }) {
   const [mach, setMach] = useState(0.8);
   // propulsive efficiency curve per engine — gaussian around its best point
   const eff = (e) => e.k === "turboshaft" ? 0.3 : Math.max(0.05, e.peak * Math.exp(-Math.pow((mach - e.best) / 0.55, 2)));
@@ -384,7 +388,7 @@ function EngineCompare({ accent = "#ff7a1a", accent2 = "#ffb454" }) {
 }
 
 /* ══════════════ 1.8 · Performance parameters (THP / ESHP / SFC) ══════════════ */
-function PerformanceCalc({ accent = "#ff7a1a", accent2 = "#ffb454" }) {
+function PerformanceCalc({ accent = "#22c55e", accent2 = "#86efac" }) {
   const [thrust, setThrust] = useState(80);   // kN
   const [tas, setTas] = useState(240);        // m/s
   const [fuel, setFuel] = useState(2600);     // kg/h
@@ -415,7 +419,7 @@ function PerformanceCalc({ accent = "#ff7a1a", accent2 = "#ffb454" }) {
 }
 
 /* ══════════════ 1.9 · Efficiency chain (thermal × propulsive = overall) ══════════════ */
-function EfficiencyDial({ accent = "#ff7a1a", accent2 = "#ffb454" }) {
+function EfficiencyDial({ accent = "#22c55e", accent2 = "#86efac" }) {
   const [thermal, setThermal] = useState(45);
   const [prop, setProp] = useState(72);
   const overall = ((thermal / 100) * (prop / 100) * 100).toFixed(1);
@@ -453,7 +457,7 @@ function EfficiencyDial({ accent = "#ff7a1a", accent2 = "#ffb454" }) {
 }
 
 /* ══════════════ 1.10 · Bypass ratio ══════════════ */
-function BypassRatio({ accent = "#ff7a1a", accent2 = "#ffb454" }) {
+function BypassRatio({ accent = "#22c55e", accent2 = "#86efac" }) {
   const [on, setOn] = usePlay(true);
   const [bpr, setBpr] = useState(6);
   const t = useTick(on, 1);
@@ -508,7 +512,7 @@ function BypassRatio({ accent = "#ff7a1a", accent2 = "#ffb454" }) {
 }
 
 /* ══════════════ 1.12 · Engine ratings & flat rating ══════════════ */
-function EngineRatings({ accent = "#ff7a1a", accent2 = "#ffb454" }) {
+function EngineRatings({ accent = "#22c55e", accent2 = "#86efac" }) {
   const [oat, setOat] = useState(15);     // °C ambient
   const corner = 30;                       // flat-rating corner temp
   // thrust: flat (100%) up to corner, then falls
@@ -547,7 +551,7 @@ function EngineRatings({ accent = "#ff7a1a", accent2 = "#ffb454" }) {
 }
 
 /* ══════════════ 2.1 · Inlet duct — diffuse & recover ══════════════ */
-function InletDuct({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
+function InletDuct({ accent = "#4ade80", accent2 = "#bbf7d0" }) {
   const [on, setOn] = usePlay(true);
   const [sup, setSup] = useState(false);
   const [spd, setSpd] = useState(60);
@@ -594,7 +598,7 @@ const INLETS = {
   sduct: { label: "S-duct", rec: 91, dist: 0.4, note: "Hides the compressor face; the bends create distortion to manage." },
   chin: { label: "Chin", rec: 95, dist: 0.18, note: "Good for high angle of attack; used on some fighters." },
 };
-function InletConfig({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
+function InletConfig({ accent = "#4ade80", accent2 = "#bbf7d0" }) {
   const [k, setK] = useState("podded");
   const cfg = INLETS[k];
   const cells = 24;
@@ -627,7 +631,7 @@ function InletConfig({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
 }
 
 /* ══════════════ 2.3 · Axial vs centrifugal compressor ══════════════ */
-function CompressorTypes({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
+function CompressorTypes({ accent = "#4ade80", accent2 = "#bbf7d0" }) {
   const [on, setOn] = usePlay(true);
   const [type, setType] = useState("axial");
   const t = useTick(on, 1);
@@ -681,7 +685,7 @@ function CompressorTypes({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
 }
 
 /* ══════════════ 2.4 · Ice protection ══════════════ */
-function IceProtection({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
+function IceProtection({ accent = "#4ade80", accent2 = "#bbf7d0" }) {
   const [mode, setMode] = useState("off");
   const iced = mode === "off";
   const lipT = mode === "off" ? -8 : mode === "hot" ? 42 : 30;
@@ -715,7 +719,7 @@ function IceProtection({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
 }
 
 /* ══════════════ 2.5 · Fan balancing ══════════════ */
-function FanBalance({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
+function FanBalance({ accent = "#4ade80", accent2 = "#bbf7d0" }) {
   const [on, setOn] = usePlay(true);
   const [trim, setTrim] = useState(0); // 0..100 cancels imbalance at ~70
   const t = useTick(on, 1);
@@ -752,7 +756,7 @@ function FanBalance({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
 }
 
 /* ══════════════ 2.6 · Compressor map — stall & surge ══════════════ */
-function StallSurge({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
+function StallSurge({ accent = "#4ade80", accent2 = "#bbf7d0" }) {
   const [op, setOp] = useState(55); // operating point along working line
   const surged = op > 88;
   const [on, setOn] = usePlay(true);
@@ -794,7 +798,7 @@ function StallSurge({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
 }
 
 /* ══════════════ 2.7 · Airflow control — bleed & variable vanes ══════════════ */
-function AirflowControl({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
+function AirflowControl({ accent = "#4ade80", accent2 = "#bbf7d0" }) {
   const [spd, setSpd] = useState(40);
   // at low speed you need bleed open + vanes closed
   const bleedOpen = spd < 60;
@@ -840,7 +844,7 @@ function AirflowControl({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
 }
 
 /* ══════════════ 2.8 · Combustor zones ══════════════ */
-function Combustor({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
+function Combustor({ accent = "#4ade80", accent2 = "#bbf7d0" }) {
   const [on, setOn] = usePlay(true);
   const [far, setFar] = useState(50); // fuel-air ratio 0..100
   const t = useTick(on, 1);
@@ -888,7 +892,7 @@ function Combustor({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
 }
 
 /* ══════════════ 2.9 · Turbine stage — NGV + rotor ══════════════ */
-function TurbineStage({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
+function TurbineStage({ accent = "#4ade80", accent2 = "#bbf7d0" }) {
   const [on, setOn] = usePlay(true);
   const t = useTick(on, 1);
   return (
@@ -919,7 +923,7 @@ function TurbineStage({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
 }
 
 /* ══════════════ 2.10 · Blade stress & creep ══════════════ */
-function CreepStress({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
+function CreepStress({ accent = "#4ade80", accent2 = "#bbf7d0" }) {
   const [rpm, setRpm] = useState(70);
   const [cool, setCool] = useState(true);
   const [on, setOn] = usePlay(true);
@@ -964,7 +968,7 @@ function CreepStress({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
 }
 
 /* ══════════════ 2.11 · Exhaust nozzle & choking ══════════════ */
-function Nozzle({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
+function Nozzle({ accent = "#4ade80", accent2 = "#bbf7d0" }) {
   const [pr, setPr] = useState(2.5);
   const [condi, setCondi] = useState(false);
   const [on, setOn] = usePlay(true);
@@ -1006,7 +1010,7 @@ function Nozzle({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
 }
 
 /* ══════════════ 2.12 · Thrust reverser ══════════════ */
-function ThrustReverser({ accent = "#22d3ee", accent2 = "#67e8f9" }) {
+function ThrustReverser({ accent = "#4ade80", accent2 = "#bbf7d0" }) {
   const [dep, setDep] = useState(false);
   const [on, setOn] = usePlay(true);
   const t = useTick(on, 1);
@@ -1063,7 +1067,7 @@ const FUEL_STAGES = [
   { k: "div", x: 278, label: "Divider", d: "Flow divider stages primary/secondary nozzle circuits." },
   { k: "noz", x: 322, label: "Nozzles", d: "Atomise the fuel into the combustor as a fine, shaped spray." },
 ];
-function FuelSystem({ accent = "#f59e0b", accent2 = "#fbbf24" }) {
+function FuelSystem({ accent = "#84cc16", accent2 = "#d9f99d" }) {
   const [on, setOn] = usePlay(true);
   const [sel, setSel] = useState(null);
   const t = useTick(on, 1);
@@ -1089,7 +1093,7 @@ function FuelSystem({ accent = "#f59e0b", accent2 = "#fbbf24" }) {
 }
 
 /* ══════════════ 3.2 · Fuel metering — the safe corridor ══════════════ */
-function FuelMetering({ accent = "#f59e0b", accent2 = "#fbbf24" }) {
+function FuelMetering({ accent = "#84cc16", accent2 = "#d9f99d" }) {
   const [thr, setThr] = useState(50);
   // operating fuel line sits inside the corridor; slams push toward the ceiling
   const opFuel = 20 + (thr / 100) * 70;
@@ -1126,7 +1130,7 @@ function FuelMetering({ accent = "#f59e0b", accent2 = "#fbbf24" }) {
 }
 
 /* ══════════════ 3.3 · FADEC closed loop ══════════════ */
-function FadecLoop({ accent = "#f59e0b", accent2 = "#fbbf24" }) {
+function FadecLoop({ accent = "#84cc16", accent2 = "#d9f99d" }) {
   const [on, setOn] = usePlay(true);
   const t = useTick(on, 1);
   const nodes = [
@@ -1164,7 +1168,7 @@ function FadecLoop({ accent = "#f59e0b", accent2 = "#fbbf24" }) {
 }
 
 /* ══════════════ 3.5 / 3.9 · Start sequence timeline ══════════════ */
-function StartSequence({ accent = "#f59e0b", accent2 = "#fbbf24" }) {
+function StartSequence({ accent = "#84cc16", accent2 = "#d9f99d" }) {
   const [on, setOn] = usePlay(true);
   const t = useTick(on, 1);
   const dur = 10; // seconds for a full start
@@ -1204,7 +1208,7 @@ function StartSequence({ accent = "#f59e0b", accent2 = "#fbbf24" }) {
 }
 
 /* ══════════════ 3.6 · Starter types ══════════════ */
-function StarterTypes({ accent = "#f59e0b", accent2 = "#fbbf24" }) {
+function StarterTypes({ accent = "#84cc16", accent2 = "#d9f99d" }) {
   const [k, setK] = useState("pneumatic");
   const [on, setOn] = usePlay(true);
   const t = useTick(on, 1);
@@ -1246,7 +1250,7 @@ function StarterTypes({ accent = "#f59e0b", accent2 = "#fbbf24" }) {
 }
 
 /* ══════════════ 3.7 / 3.8 · Ignition ══════════════ */
-function Ignition({ accent = "#f59e0b", accent2 = "#fbbf24" }) {
+function Ignition({ accent = "#84cc16", accent2 = "#d9f99d" }) {
   const [on, setOn] = usePlay(true);
   const [energy, setEnergy] = useState(60);
   const t = useTick(on, 1);
@@ -1284,7 +1288,7 @@ function Ignition({ accent = "#f59e0b", accent2 = "#fbbf24" }) {
 }
 
 /* ══════════════ 3.10 / 5.4 · Ground safety zones ══════════════ */
-function SafetyZones({ accent = "#f59e0b", accent2 = "#fbbf24" }) {
+function SafetyZones({ accent = "#84cc16", accent2 = "#d9f99d" }) {
   const [power, setPower] = useState(50);
   const intake = 3 + (power / 100) * 6;   // metres
   const blast = 30 + (power / 100) * 130; // metres
@@ -1315,7 +1319,7 @@ function SafetyZones({ accent = "#f59e0b", accent2 = "#fbbf24" }) {
 }
 
 /* ══════════════ 3.11 / 3.12 · System integration ══════════════ */
-function SystemReview({ accent = "#f59e0b", accent2 = "#fbbf24" }) {
+function SystemReview({ accent = "#84cc16", accent2 = "#d9f99d" }) {
   const [on, setOn] = usePlay(true);
   const t = useTick(on, 1);
   const sys = [
@@ -1347,7 +1351,7 @@ function SystemReview({ accent = "#f59e0b", accent2 = "#fbbf24" }) {
 }
 
 /* ── shared arc gauge (Unit IV) ── */
-function ArcGauge({ value, min = 0, max = 100, unit, label, redFrom, accent = "#ff5722", size = 130 }) {
+function ArcGauge({ value, min = 0, max = 100, unit, label, redFrom, accent = "#16a34a", size = 130 }) {
   const a0 = 135, a1 = 405; // sweep
   const frac = Math.max(0, Math.min(1, (value - min) / (max - min)));
   const ang = (a0 + frac * (a1 - a0)) * Math.PI / 180;
@@ -1375,7 +1379,7 @@ function ArcGauge({ value, min = 0, max = 100, unit, label, redFrom, accent = "#
 }
 
 /* ══════════════ 4.1 · EGT / ITT gauge ══════════════ */
-function EgtGauge({ accent = "#ff5722", accent2 = "#ff8a65" }) {
+function EgtGauge({ accent = "#16a34a", accent2 = "#86efac" }) {
   const [thr, setThr] = useState(60);
   const [wear, setWear] = useState(20);
   const egt = Math.round(380 + (thr / 100) * 480 + (wear / 100) * 120);
@@ -1401,7 +1405,7 @@ function EgtGauge({ accent = "#ff5722", accent2 = "#ff8a65" }) {
 }
 
 /* ══════════════ 4.2 · Thrust indication — EPR vs N1 ══════════════ */
-function EprGauge({ accent = "#ff5722", accent2 = "#ff8a65" }) {
+function EprGauge({ accent = "#16a34a", accent2 = "#86efac" }) {
   const [thr, setThr] = useState(70);
   const epr = (1.05 + (thr / 100) * 0.55).toFixed(2);
   const n1 = Math.round(30 + (thr / 100) * 70);
@@ -1423,7 +1427,7 @@ function EprGauge({ accent = "#ff5722", accent2 = "#ff8a65" }) {
 }
 
 /* ══════════════ 4.3 · Oil & fuel ══════════════ */
-function OilFuelGauge({ accent = "#ff5722", accent2 = "#ff8a65" }) {
+function OilFuelGauge({ accent = "#16a34a", accent2 = "#86efac" }) {
   const [thr, setThr] = useState(60);
   const [fault, setFault] = useState(false);
   const oilP = fault ? 12 : Math.round(45 + (thr / 100) * 30);
@@ -1447,7 +1451,7 @@ function OilFuelGauge({ accent = "#ff5722", accent2 = "#ff8a65" }) {
 }
 
 /* ══════════════ 4.4 / 4.12 · Engine gauge cluster (EICAS) ══════════════ */
-function EngineGaugeCluster({ accent = "#ff5722", accent2 = "#ff8a65" }) {
+function EngineGaugeCluster({ accent = "#16a34a", accent2 = "#86efac" }) {
   const [thr, setThr] = useState(65);
   const rows = [
     { k: "N1", v: Math.round(28 + thr * 0.72), max: 110, red: 104, u: "%" },
@@ -1486,7 +1490,7 @@ function EngineGaugeCluster({ accent = "#ff5722", accent2 = "#ff8a65" }) {
 }
 
 /* ══════════════ 4.5 · Spool speed ══════════════ */
-function SpeedGauge({ accent = "#ff5722", accent2 = "#ff8a65" }) {
+function SpeedGauge({ accent = "#16a34a", accent2 = "#86efac" }) {
   const [thr, setThr] = useState(60);
   const n1 = Math.round(28 + thr * 0.72), n2 = Math.round(58 + thr * 0.44);
   const over = n2 > 105;
@@ -1508,7 +1512,7 @@ function SpeedGauge({ accent = "#ff5722", accent2 = "#ff8a65" }) {
 }
 
 /* ══════════════ 4.6 / 5.7 · Vibration monitor ══════════════ */
-function VibMonitor({ accent = "#ff5722", accent2 = "#ff8a65" }) {
+function VibMonitor({ accent = "#16a34a", accent2 = "#86efac" }) {
   const [on, setOn] = usePlay(true);
   const [imbalance, setImbalance] = useState(20);
   const t = useTick(on, 1);
@@ -1542,7 +1546,7 @@ function VibMonitor({ accent = "#ff5722", accent2 = "#ff8a65" }) {
 }
 
 /* ══════════════ 4.7 · Torque / power ══════════════ */
-function TorqueGauge({ accent = "#ff5722", accent2 = "#ff8a65" }) {
+function TorqueGauge({ accent = "#16a34a", accent2 = "#86efac" }) {
   const [tq, setTq] = useState(60);
   const [rpm, setRpm] = useState(95); // governed prop speed
   const shp = Math.round((tq / 100) * (rpm / 100) * 1200);
@@ -1567,7 +1571,7 @@ function TorqueGauge({ accent = "#ff5722", accent2 = "#ff8a65" }) {
 }
 
 /* ══════════════ 4.8 · Augmentation overview ══════════════ */
-function AugmentOverview({ accent = "#ff5722", accent2 = "#ff8a65" }) {
+function AugmentOverview({ accent = "#16a34a", accent2 = "#86efac" }) {
   const [k, setK] = useState("injection");
   const boost = k === "injection" ? 12 : 55;
   const fuelCost = k === "injection" ? 5 : 120;
@@ -1599,7 +1603,7 @@ function AugmentOverview({ accent = "#ff5722", accent2 = "#ff8a65" }) {
 }
 
 /* ══════════════ 4.9 / 4.10 · Water / water-methanol injection ══════════════ */
-function WaterInjection({ accent = "#ff5722", accent2 = "#ff8a65" }) {
+function WaterInjection({ accent = "#16a34a", accent2 = "#86efac" }) {
   const [on, setOn] = usePlay(true);
   const [flow, setFlow] = useState(0);
   const t = useTick(on, 1);
@@ -1636,7 +1640,7 @@ function WaterInjection({ accent = "#ff5722", accent2 = "#ff8a65" }) {
 }
 
 /* ══════════════ 4.11 · Afterburner ══════════════ */
-function Afterburner({ accent = "#ff5722", accent2 = "#ff8a65" }) {
+function Afterburner({ accent = "#16a34a", accent2 = "#86efac" }) {
   const [on, setOn] = usePlay(true);
   const [reheat, setReheat] = useState(false);
   const t = useTick(on, 1);
@@ -1678,7 +1682,7 @@ function Afterburner({ accent = "#ff5722", accent2 = "#ff8a65" }) {
 }
 
 /* ══════════════ 5.1 / 5.12 · Engine health hub ══════════════ */
-function HealthOverview({ accent = "#14b8a6", accent2 = "#5eead4" }) {
+function HealthOverview({ accent = "#10b981", accent2 = "#a7f3d0" }) {
   const [on, setOn] = usePlay(true);
   const [sel, setSel] = useState(null);
   const t = useTick(on, 1);
@@ -1711,7 +1715,7 @@ function HealthOverview({ accent = "#14b8a6", accent2 = "#5eead4" }) {
 }
 
 /* ══════════════ 5.2 · Ground run profile ══════════════ */
-function GroundRun({ accent = "#14b8a6", accent2 = "#5eead4" }) {
+function GroundRun({ accent = "#10b981", accent2 = "#a7f3d0" }) {
   const [on, setOn] = usePlay(true);
   const t = useTick(on, 1);
   const dur = 12;
@@ -1750,7 +1754,7 @@ const SYMPTOMS = {
   oil: { label: "Low oil pressure", causes: ["Leak", "Pump/seal wear", "Bearing debris blocking"] },
   start: { label: "Slow / hot start", causes: ["Fuel schedule fault", "Ignition weak", "Insufficient starter air"] },
 };
-function Troubleshoot({ accent = "#14b8a6", accent2 = "#5eead4" }) {
+function Troubleshoot({ accent = "#10b981", accent2 = "#a7f3d0" }) {
   const [k, setK] = useState("vib");
   const s = SYMPTOMS[k];
   return (
@@ -1780,7 +1784,7 @@ function Troubleshoot({ accent = "#14b8a6", accent2 = "#5eead4" }) {
 }
 
 /* ══════════════ 5.5 · EGT margin trend ══════════════ */
-function TrendMonitor({ accent = "#14b8a6", accent2 = "#5eead4" }) {
+function TrendMonitor({ accent = "#10b981", accent2 = "#a7f3d0" }) {
   const [washAt, setWashAt] = useState(0); // 0 = no wash, else flight index
   const N = 40;
   const margin = (i) => {
@@ -1811,7 +1815,7 @@ function TrendMonitor({ accent = "#14b8a6", accent2 = "#5eead4" }) {
 }
 
 /* ══════════════ 5.6 · Oil wear-metal analysis ══════════════ */
-function OilAnalysis({ accent = "#14b8a6", accent2 = "#5eead4" }) {
+function OilAnalysis({ accent = "#10b981", accent2 = "#a7f3d0" }) {
   const [hours, setHours] = useState(30);
   const metals = [
     { k: "Fe", label: "Iron", base: 4, rate: 0.9, part: "gears / shafts" },
@@ -1851,7 +1855,7 @@ function OilAnalysis({ accent = "#14b8a6", accent2 = "#5eead4" }) {
 }
 
 /* ══════════════ 5.8 · Borescope inspection ══════════════ */
-function Borescope({ accent = "#14b8a6", accent2 = "#5eead4" }) {
+function Borescope({ accent = "#10b981", accent2 = "#a7f3d0" }) {
   const [on, setOn] = usePlay(true);
   const [defect, setDefect] = useState(true);
   const t = useTick(on, 0.4);
@@ -1889,7 +1893,7 @@ function Borescope({ accent = "#14b8a6", accent2 = "#5eead4" }) {
 }
 
 /* ══════════════ 5.9 · Inspection standards ══════════════ */
-function InspectionStandards({ accent = "#14b8a6", accent2 = "#5eead4" }) {
+function InspectionStandards({ accent = "#10b981", accent2 = "#a7f3d0" }) {
   const [size, setSize] = useState(0.4); // defect size mm
   const disp = size < 0.6 ? "Serviceable" : size < 1.6 ? "Repairable" : "Reject";
   const col = disp === "Serviceable" ? "#22c55e" : disp === "Repairable" ? "#f59e0b" : "#ff5722";
@@ -1916,7 +1920,7 @@ function InspectionStandards({ accent = "#14b8a6", accent2 = "#5eead4" }) {
 }
 
 /* ══════════════ 5.10 · Compressor wash ══════════════ */
-function CompressorWash({ accent = "#14b8a6", accent2 = "#5eead4" }) {
+function CompressorWash({ accent = "#10b981", accent2 = "#a7f3d0" }) {
   const [on, setOn] = usePlay(true);
   const [washing, setWashing] = useState(false);
   const t = useTick(on, 1);
@@ -1953,7 +1957,7 @@ function CompressorWash({ accent = "#14b8a6", accent2 = "#5eead4" }) {
 }
 
 /* ══════════════ 5.11 · FOD ══════════════ */
-function Fod({ accent = "#14b8a6", accent2 = "#5eead4" }) {
+function Fod({ accent = "#10b981", accent2 = "#a7f3d0" }) {
   const [on, setOn] = usePlay(true);
   const [prevent, setPrevent] = useState(false);
   const t = useTick(on, 1);
@@ -1988,7 +1992,7 @@ function Fod({ accent = "#14b8a6", accent2 = "#5eead4" }) {
 
 
 /* ══════════════ PISTON ENGINE · four-stroke cycle ══════════════ */
-function PistonEngine({ accent = "#ff5a3c", accent2 = "#ffb454" }) {
+function PistonEngine({ accent = "#4ade80", accent2 = "#86efac" }) {
   const [on, setOn] = usePlay(true);
   const [stroke, setStroke] = useState("auto");
   const t = useTick(on, 1);
@@ -2044,7 +2048,7 @@ function PistonEngine({ accent = "#ff5a3c", accent2 = "#ffb454" }) {
 }
 
 /* ══════════════ OTTO CYCLE · P–V diagram + efficiency ══════════════ */
-function OttoCycle({ accent = "#ff5a3c", accent2 = "#ffb454" }) {
+function OttoCycle({ accent = "#4ade80", accent2 = "#86efac" }) {
   const [r, setR] = useState(8);
   const eta = 1 - Math.pow(r, -0.4);
   const t2 = Math.round(300 * Math.pow(r, 0.4));
@@ -2074,7 +2078,7 @@ function OttoCycle({ accent = "#ff5a3c", accent2 = "#ffb454" }) {
 }
 
 /* ══════════════ VALVE TIMING · crank-angle diagram ══════════════ */
-function ValveTiming({ accent = "#ff5a3c", accent2 = "#ffb454" }) {
+function ValveTiming({ accent = "#4ade80", accent2 = "#86efac" }) {
   const [show, setShow] = useState("both");
   return (
     <div>
@@ -2103,7 +2107,7 @@ function ValveTiming({ accent = "#ff5a3c", accent2 = "#ffb454" }) {
 }
 
 /* ══════════════ CARBURETOR · Venturi effect ══════════════ */
-function Carburetor({ accent = "#ff5a3c", accent2 = "#ffb454" }) {
+function Carburetor({ accent = "#4ade80", accent2 = "#86efac" }) {
   const [flow, setFlow] = useState(60);
   const drop = Math.round(((flow / 100) ** 2) * 100);
   return (
@@ -2130,7 +2134,7 @@ function Carburetor({ accent = "#ff5a3c", accent2 = "#ffb454" }) {
 }
 
 /* ── styled fallback ── */
-function Placeholder({ accent = "#ff7a1a", session }) {
+function Placeholder({ accent = "#22c55e", session }) {
   return (
     <div className="v-ph">
       <div className="v-ph-ring" style={{ borderColor: accent }}>
@@ -2149,13 +2153,20 @@ export const VISUALS = {
   OttoCycle,
   ValveTiming,
   Carburetor,
-  // Unit I — piston engine (aliases share the piston visuals)
-  PistonParts: PistonEngine,
-  Crankcase: PistonEngine,
-  Crankshaft: PistonEngine,
-  Lubrication: PistonEngine,
-  CompressionCheck: PistonEngine,
-  ValveTrain: ValveTiming,
+  // Unit I — piston engine (bespoke per-session visuals, visuals/unit1.js)
+  PistonParts,
+  CrankcaseView,
+  CrankshaftView,
+  ValveTrainView,
+  LubricationCircuit,
+  CompressionGauge,
+  OttoActual,
+  // legacy aliases (curriculum no longer uses these keys)
+  Crankcase: CrankcaseView,
+  Crankshaft: CrankshaftView,
+  Lubrication: LubricationCircuit,
+  CompressionCheck: CompressionGauge,
+  ValveTrain: ValveTrainView,
   PropulsionBasics,
   StationPTV,
   BraytonCycle,
@@ -2208,6 +2219,36 @@ export const VISUALS = {
   InspectionStandards,
   CompressorWash,
   Fod,
+  // Unit III — compressors & combustion (visuals/unit3.js)
+  CentrifugalPrinciple,
+  CentrifugalPerf,
+  AxialPrinciple,
+  AxialAnalysis,
+  AtomizationSpray,
+  ChamberTypes,
+  FlameHolder,
+  CombustorVars,
+  PatternFactorCalc,
+  // Unit IV — turbines (visuals/unit4.js)
+  StageTriangles,
+  ImpulseReaction,
+  RadialTurbine,
+  RadialLimits,
+  TurbineMap,
+  TurbineMatching,
+  InternalCooling,
+  FilmCooling,
+  GuideVanesView,
+  AxialCentrifugalCombo,
+  // Unit V — exhaust (visuals/unit5.js)
+  ChokingNozzle,
+  CDNozzle,
+  VariableNozzle,
+  EjectorNozzle,
+  NozzleSurfaces,
+  NoiseNozzle,
+  EmissionsChart,
+  ReverserTypes,
 };
 
 export function Visual({ visual, accent, accent2, session }) {
