@@ -18,6 +18,16 @@ import { MicButton, SpeakButton, VoiceFoot, TUTOR_VOICE_CSS } from "../../compon
 
 const KEY = "propulsion_v1";
 
+/* ── printable revision PDFs (generated from the lesson data, served from /public) ── */
+const UNIT_PDFS = {
+  1: { file: "Unit-1-Piston-Engine.pdf", pages: 12, size: "45 KB" },
+  2: { file: "Unit-2-Jet-Engine-Inlets.pdf", pages: 12, size: "47 KB" },
+  3: { file: "Unit-3-Compressors-and-Combustion-Chambers.pdf", pages: 12, size: "48 KB" },
+  4: { file: "Unit-4-Turbines-for-Jet-Engines.pdf", pages: 12, size: "45 KB" },
+  5: { file: "Unit-5-Exhaust-System.pdf", pages: 12, size: "47 KB" },
+};
+const FORMULA_PDF = { file: "Propulsion-Formula-Sheet.pdf", pages: 1, size: "5 KB" };
+
 export default function GtemBay() {
   const [dark, setDark] = useState(true);
   const [openUnit, setOpenUnit] = useState(1);
@@ -327,6 +337,35 @@ function Home({ go, done }) {
       <EngineXSection go={go} />
       <FormulaLab />
       <EngineLabs go={go} />
+      <RevisionPDFs />
+    </div>
+  );
+}
+
+/* ── revision PDFs: printable unit notes + formula sheet ── */
+function RevisionPDFs() {
+  return (
+    <div className="gtem-xsec" id="revision-pdfs">
+      <div className="gtem-sec-eyebrow">Revision PDFs · print &amp; revise offline</div>
+      <div className="gtem-course-h"><span className="gtem-k">Notes</span><h2>Take the course with you</h2></div>
+      <p style={{ color: "var(--sub)", fontSize: 14, lineHeight: 1.6 }}>Every unit as a printable PDF — the full lessons, key terms, applications and takeaways, straight from the sessions — plus a one-page formula sheet with every key equation and its worked anchor numbers.</p>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12, marginTop: 16 }}>
+        {UNITS.map((u) => {
+          const pdf = UNIT_PDFS[u.id];
+          return (
+            <a key={u.id} className="gtem-card" href={`/propulsion/notes/${pdf.file}`} download style={{ display: "block", textDecoration: "none" }}>
+              <div className="gtem-card-h"><span className="gtem-k">Unit {u.code}</span><h2 style={{ fontSize: 16 }}>{u.title}</h2></div>
+              <p style={{ color: "var(--sub)", fontSize: 13, lineHeight: 1.55 }}>12 sessions · {pdf.pages} pages · {pdf.size} · PDF</p>
+              <p style={{ color: "var(--red)", fontSize: 13, fontWeight: 700 }}>⤓ Download unit notes</p>
+            </a>
+          );
+        })}
+        <a className="gtem-card" href={`/propulsion/notes/${FORMULA_PDF.file}`} download style={{ display: "block", textDecoration: "none" }}>
+          <div className="gtem-card-h"><span className="gtem-k">Formula sheet</span><h2 style={{ fontSize: 16 }}>Every key formula, one page</h2></div>
+          <p style={{ color: "var(--sub)", fontSize: 13, lineHeight: 1.55 }}>Otto · thrust · compressors · turbines · nozzles · {FORMULA_PDF.pages} page · {FORMULA_PDF.size} · PDF</p>
+          <p style={{ color: "var(--red)", fontSize: 13, fontWeight: 700 }}>⤓ Download formula sheet</p>
+        </a>
+      </div>
     </div>
   );
 }
@@ -678,6 +717,7 @@ function SessionView({ session, done, onDone, onPrev, onNext, hasPrev, hasNext, 
           <div className="gtem-meta">
             <span className="gtem-chip red">{session.method}</span>
             <span className="gtem-chip">Session {session.n} of 12</span>
+            <a className="gtem-chip" href={`/propulsion/notes/${UNIT_PDFS[session.id.split(".")[0]].file}`} download style={{ textDecoration: "none" }}>⤓ Unit notes (PDF)</a>
             {detail && <span className="gtem-chip">◷ ~{readMins(detail, extra)} min read</span>}
             {extra?.caseStudy && <span className="gtem-chip">▦ Case study</span>}
             {done && <span className="gtem-chip ok">✓ Complete</span>}
