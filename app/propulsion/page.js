@@ -194,7 +194,7 @@ function Revise({ go }) {
         <button className={mode === "exam" ? "on" : ""} onClick={() => setMode("exam")}>▦ Exams</button>
       </div>
       {mode === "flash" ? <FlashHub /> : <ExamHub onStart={setExam} />}
-      {exam && <ExamRunner exam={exam} onClose={() => setExam(null)} />}
+      {exam && <ExamRunner exam={exam} onClose={() => setExam(null)} go={go} />}
     </div>
   );
 }
@@ -254,18 +254,73 @@ function ExamHub({ onStart }) {
     </div>
   );
 }
-function ExamRunner({ exam, onClose }) {
+function ExamRunner({ exam, onClose, go }) {
   const [ans, setAns] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const qs = exam.questions;
   const score = qs.reduce((n, q, i) => n + (ans[i] === q.answer ? 1 : 0), 0);
   const pct = Math.round((score / qs.length) * 100), pass = pct >= 70;
+  /* Weak-areas report: per-unit accuracy (weakest first) and the sessions
+     with wrong answers, each linking straight back to that session. */
+  const weak = useMemo(() => {
+    if (!submitted) return null;
+    const units = new Map(), sessions = new Map();
+    qs.forEach((q, i) => {
+      const s = ALL_SESSIONS.find((x) => x.id === q.sid);
+      const uid = s ? s.unit : 0;
+      const ok = ans[i] === q.answer;
+      if (!units.has(uid)) units.set(uid, { uid, total: 0, right: 0 });
+      const u = units.get(uid); u.total++; if (ok) u.right++;
+      if (!sessions.has(q.sid)) sessions.set(q.sid, { sid: q.sid, uid, title: s ? s.title : q.sid, total: 0, wrong: 0 });
+      const ss = sessions.get(q.sid); ss.total++; if (!ok) ss.wrong++;
+    });
+    const unitRows = [...units.values()].map((u) => ({ ...u, pct: Math.round((u.right / u.total) * 100) })).sort((a, b) => a.pct - b.pct);
+    const sessRows = [...sessions.values()].filter((s) => s.wrong > 0).sort((a, b) => b.wrong - a.wrong);
+    return { unitRows, sessRows };
+  }, [submitted, qs, ans]);
+  const reviseUnit = (uid) => {
+    const s = weak && weak.sessRows.find((x) => x.uid === uid);
+    const target = s ? s.sid : (UNITS.find((x) => x.id === uid) || {}).sessions?.[0]?.id;
+    if (target) { onClose(); go(target); }
+  };
+  const reviseSession = (sid) => { onClose(); go(sid); };
   return (
     <div className="gtem-exam-ovl" onClick={onClose}>
       <div className="gtem-exam" onClick={(e) => e.stopPropagation()}>
         <div className="gtem-exam-h"><b>{exam.title}</b>{!submitted && <span className="gtem-exam-prog">{Object.keys(ans).length}/{qs.length}</span>}<button className="mdl-x" onClick={onClose}>✕</button></div>
         <div className="gtem-exam-body">
           {submitted && <div className={"gtem-exam-score" + (pass ? " pass" : " fail")}><b>{pct}%</b><span>{score}/{qs.length} correct · {pass ? "PASS" : "below 70% — review & retake"}</span></div>}
+          {submitted && weak && (
+            <div className="gtem-weak">
+              <h3>Weak areas — what to revise next</h3>
+              {score === qs.length ? (
+                <p className="gtem-weak-sub">Clean sweep — every answer right. Nothing to revise.</p>
+              ) : (
+                <>
+                  <p className="gtem-weak-sub">Weakest: Unit {UNITS.find((x) => x.id === weak.unitRows[0].uid)?.code} · {UNITS.find((x) => x.id === weak.unitRows[0].uid)?.title} — {weak.unitRows[0].right}/{weak.unitRows[0].total} right.</p>
+                  {weak.unitRows.map((u) => { const unit = UNITS.find((x) => x.id === u.uid); return (
+                    <div key={u.uid} className="gtem-weak-row">
+                      <span className="gtem-weak-u">Unit {unit ? unit.code : u.uid}</span>
+                      <span className="gtem-weak-bar"><i style={{ width: u.pct + "%" }} /></span>
+                      <span className="gtem-weak-n">{u.right}/{u.total}</span>
+                      <button className="gtem-btn sm ghost" onClick={() => reviseUnit(u.uid)}>Revise</button>
+                    </div>
+                  ); })}
+                  {weak.sessRows.length > 0 && (
+                    <div className="gtem-weak-sess">
+                      <div className="gtem-weak-sess-h">Sessions to revisit</div>
+                      {weak.sessRows.slice(0, 6).map((s) => (
+                        <button key={s.sid} className="gtem-weak-sessrow" onClick={() => reviseSession(s.sid)}>
+                          <span><b>{s.sid} · {s.title}</b><small>{s.wrong} of {s.total} wrong</small></span><em>Revise →</em>
+                        </button>
+                      ))}
+                      {weak.sessRows.length > 6 && <p className="gtem-weak-more">+ {weak.sessRows.length - 6} more session{weak.sessRows.length - 6 > 1 ? "s" : ""} with wrong answers — see the questions below.</p>}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
           {qs.map((q, i) => (
             <div key={i} className="gtem-q">
               <b>{i + 1}. {q.q}</b>
@@ -1069,6 +1124,24 @@ const CSS = `
 .gtem-exam-score span{font-size:12.5px;color:var(--sub)}
 .gtem-exam-score.pass{border-color:#3fae5a55;background:rgba(63,174,90,.1)}.gtem-exam-score.pass b{color:#3fae5a}
 .gtem-exam-score.fail{border-color:var(--red-soft);background:var(--red-soft)}.gtem-exam-score.fail b{color:var(--red)}
+/* weak-areas report (shown under the score once an exam is submitted) */
+.gtem-weak{border:1px solid var(--border);border-radius:12px;padding:16px 18px;background:var(--panel2)}
+.gtem-weak h3{font-size:14px;font-weight:700;margin:0}
+.gtem-weak-sub{font-size:12.5px;color:var(--sub);margin:6px 0 10px}
+.gtem-weak-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.gtem-weak-u{font-size:12.5px;font-weight:700;min-width:64px}
+.gtem-weak-bar{flex:1;height:6px;border-radius:4px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.gtem-weak-bar i{display:block;height:100%;background:var(--grad)}
+.gtem-weak-n{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:38px;text-align:right}
+.gtem-weak .gtem-btn.sm{padding:7px 12px;font-size:12px}
+.gtem-weak-sess{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.gtem-weak-sess-h{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+.gtem-weak-sessrow{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;border-top:1px solid var(--line);padding:9px 2px;text-align:left;color:var(--ink)}
+.gtem-weak-sessrow:hover b{color:var(--red)}
+.gtem-weak-sessrow b{display:block;font-size:12.5px;font-weight:600}
+.gtem-weak-sessrow small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.gtem-weak-sessrow em{font-style:normal;font-size:12px;font-weight:700;color:var(--red);white-space:nowrap}
+.gtem-weak-more{font-size:11.5px;color:var(--muted);margin:8px 0 0}
 .gtem-exam-foot{display:flex;gap:10px;justify-content:flex-end;padding:14px 18px;border-top:1px solid var(--line)}
 
 /* ── main ── */
