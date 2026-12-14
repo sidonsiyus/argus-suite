@@ -11,6 +11,7 @@ import { QUIZ } from "../../lib/propulsion/assessments";
 import { VIDEOS } from "../../lib/propulsion/videos";
 import { Visual } from "./visuals";
 import { FullEngineSim, FaultGame, OrderGame } from "./visuals/labs";
+import { QuestionBank, NotesExport } from "./study-tools";
 import ModuleNotes from "../../components/ModuleNotes";
 import { shuffleOptions } from "../../lib/quiz-shuffle";
 import { useTutorVoice } from "../../lib/tutor-voice";
@@ -51,6 +52,12 @@ export default function GtemBay() {
 
   useEffect(() => {
     try { const s = JSON.parse(localStorage.getItem(KEY) || "{}"); if (s.done) setDone(s.done); if (s.marks) setMarks(s.marks); if (s.dark != null) setDark(s.dark); if (s.cur) setCur(s.cur); } catch (e) {}
+    /* Deep link: /propulsion?s=2.2 opens that session (shared links beat saved state). */
+    try {
+      const sp = new URLSearchParams(window.location.search).get("s");
+      const target = sp && ALL_SESSIONS.find((x) => x.id === sp);
+      if (target) { setCur(target.id); setOpenUnit(target.unitId ?? target.unit); }
+    } catch (e) {}
     setLoaded(true);
   }, []);
   useEffect(() => { if (!loaded) return; try { localStorage.setItem(KEY, JSON.stringify({ done, marks, dark, cur })); } catch (e) {} }, [done, marks, dark, cur, loaded]);
@@ -62,7 +69,13 @@ export default function GtemBay() {
   const pct = Math.round((doneCount / SESSION_COUNT) * 100);
   const unitProgress = (u) => u.sessions.filter((s) => done[s.id]).length;
 
-  const go = useCallback((id) => { setCur(id); setNavOpen(false); const s = ALL_SESSIONS.find((x) => x.id === id); if (s) setOpenUnit(s.unitId ?? s.unit); }, []); // NDT sessions carry `unitId`, GTEM sessions carry `unit`
+  const go = useCallback((id) => {
+    setCur(id); setNavOpen(false);
+    const s = ALL_SESSIONS.find((x) => x.id === id);
+    if (s) setOpenUnit(s.unitId ?? s.unit);
+    /* Keep the URL shareable: ?s=<id> for sessions, clean URL otherwise. */
+    try { window.history.replaceState(null, "", s ? "?s=" + s.id : window.location.pathname); } catch (e) {}
+  }, []); // NDT sessions carry `unitId`, GTEM sessions carry `unit`
   const goHome = () => { setCur("home"); setNavOpen(false); };
   const markDone = (id) => setDone((d) => ({ ...d, [id]: true }));
   const toggleMark = (id) => setMarks((m) => ({ ...m, [id]: !m[id] }));
@@ -187,7 +200,7 @@ function Revise({ go }) {
       <div className="gtem-rev-head">
         <span className="gtem-eyebrow"><i className="led" />Revise · self-test</span>
         <h1>Revision &amp; exams</h1>
-        <p>Drill the glossary with flashcards, then test yourself with a per-unit exam, the final, or a 60-question mock test drawn from all 180 questions across the five units.</p>
+        <p>Drill the glossary with flashcards, then test yourself with a per-unit exam, the final, a 60-question mock test drawn from all 180 questions across the five units, or the timed exam — 60 questions in 60 minutes, with a countdown that auto-submits at zero.</p>
       </div>
       <div className="gtem-rev-tabs">
         <button className={mode === "flash" ? "on" : ""} onClick={() => setMode("flash")}>◆ Flashcards</button>
@@ -237,7 +250,7 @@ function Flashcards({ cards }) {
   );
 }
 function ExamHub({ onStart }) {
-  const start = (title, qs, limit = 12) => { const nonce = String(Date.now()); onStart({ title, questions: shuffle(qs).slice(0, Math.min(qs.length, limit)).map((q) => shuffleOptions(q, nonce)) }); };
+  const start = (title, qs, limit = 12, minutes) => { const nonce = String(Date.now()); onStart({ title, ...(minutes ? { minutes } : {}), questions: shuffle(qs).slice(0, Math.min(qs.length, limit)).map((q) => shuffleOptions(q, nonce)) }); };
   return (
     <div className="gtem-examcards">
       {UNITS.map((u) => { const qs = unitQuestions(u.id); return (
@@ -251,12 +264,53 @@ function ExamHub({ onStart }) {
       <button className="gtem-examcard final" onClick={() => start("Mock test · all units", UNITS.flatMap((u) => unitQuestions(u.id)), 60)}>
         <span className="gtem-examcard-k">Mock test</span><b>60 questions, shuffled</b><small>60 questions · pass 70% · drawn from all 180</small>
       </button>
+      <button className="gtem-examcard final" onClick={() => start("Timed exam · all units", UNITS.flatMap((u) => unitQuestions(u.id)), 60, 60)}>
+        <span className="gtem-examcard-k">Timed exam</span><b>60 questions · 60 minutes</b><small>Countdown timer · auto-submits at zero · pass 70%</small>
+      </button>
     </div>
   );
 }
 function ExamRunner({ exam, onClose, go }) {
   const [ans, setAns] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  /* Timed mode (exam.minutes set): countdown to a fixed deadline so interval
+     throttling in a background tab can't stretch the exam. Untimed exams
+     leave both null and behave exactly as before. */
+  const [secondsLeft, setSecondsLeft] = useState(() => (exam.minutes ? exam.minutes * 60 : null));
+  const [deadline, setDeadline] = useState(() => (exam.minutes ? Date.now() + exam.minutes * 60000 : null));
+  /* A fresh mount happens per exam start, but if the exam prop ever changes
+     under a live mount, reset answers/submitted/timer for the new exam. */
+  const [prevExam, setPrevExam] = useState(exam);
+  if (prevExam !== exam) {
+    setPrevExam(exam);
+    setAns({});
+    setSubmitted(false);
+    setSecondsLeft(exam.minutes ? exam.minutes * 60 : null);
+    setDeadline(exam.minutes ? Date.now() + exam.minutes * 60000 : null);
+  }
+  useEffect(() => {
+    if (!exam.minutes || submitted || !deadline) return;
+    const tick = () => setSecondsLeft(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+    tick();
+    const id = setInterval(tick, 250);
+    return () => clearInterval(id);
+  }, [exam.minutes, submitted, deadline]);
+  /* Auto-submit at zero, even with unanswered questions (they score as
+     wrong). Fires once: submitting flips `submitted`, which stops both
+     this effect and the interval above. */
+  useEffect(() => {
+    if (exam.minutes && !submitted && secondsLeft === 0) setSubmitted(true);
+  }, [exam.minutes, submitted, secondsLeft]);
+  const retake = () => {
+    setAns({});
+    setSubmitted(false);
+    if (exam.minutes) {
+      setSecondsLeft(exam.minutes * 60);
+      setDeadline(Date.now() + exam.minutes * 60000);
+    }
+  };
+  const timerText = secondsLeft === null ? null
+    : String(Math.floor(secondsLeft / 60)).padStart(2, "0") + ":" + String(secondsLeft % 60).padStart(2, "0");
   const qs = exam.questions;
   const score = qs.reduce((n, q, i) => n + (ans[i] === q.answer ? 1 : 0), 0);
   const pct = Math.round((score / qs.length) * 100), pass = pct >= 70;
@@ -287,7 +341,7 @@ function ExamRunner({ exam, onClose, go }) {
   return (
     <div className="gtem-exam-ovl" onClick={onClose}>
       <div className="gtem-exam" onClick={(e) => e.stopPropagation()}>
-        <div className="gtem-exam-h"><b>{exam.title}</b>{!submitted && <span className="gtem-exam-prog">{Object.keys(ans).length}/{qs.length}</span>}<button className="mdl-x" onClick={onClose}>✕</button></div>
+        <div className="gtem-exam-h"><b>{exam.title}</b>{!submitted && timerText && <span className={"gtem-exam-timer" + (secondsLeft < 300 ? " low" : "")} role="timer" aria-label={"Time remaining " + timerText}>{timerText}</span>}{!submitted && <span className="gtem-exam-prog">{Object.keys(ans).length}/{qs.length}</span>}<button className="mdl-x" onClick={onClose}>✕</button></div>
         <div className="gtem-exam-body">
           {submitted && <div className={"gtem-exam-score" + (pass ? " pass" : " fail")}><b>{pct}%</b><span>{score}/{qs.length} correct · {pass ? "PASS" : "below 70% — review & retake"}</span></div>}
           {submitted && weak && (
@@ -335,8 +389,8 @@ function ExamRunner({ exam, onClose, go }) {
           ))}
         </div>
         <div className="gtem-exam-foot">
-          {!submitted ? <button className="gtem-btn sm" disabled={Object.keys(ans).length < qs.length} onClick={() => setSubmitted(true)}>Submit exam</button>
-            : <><button className="gtem-btn sm ghost" onClick={() => { setAns({}); setSubmitted(false); }}>Retake</button><button className="gtem-btn sm" onClick={onClose}>Done</button></>}
+          {!submitted ? <button className="gtem-btn sm" disabled={exam.minutes ? Object.keys(ans).length === 0 : Object.keys(ans).length < qs.length} onClick={() => setSubmitted(true)}>Submit exam</button>
+            : <><button className="gtem-btn sm ghost" onClick={retake}>Retake</button><button className="gtem-btn sm" onClick={onClose}>Done</button></>}
         </div>
       </div>
     </div>
@@ -393,6 +447,8 @@ function Home({ go, done }) {
       <FormulaLab />
       <EngineLabs go={go} />
       <RevisionPDFs />
+      <QuestionBank />
+      <NotesExport />
     </div>
   );
 }
@@ -773,6 +829,7 @@ function SessionView({ session, done, onDone, onPrev, onNext, hasPrev, hasNext, 
             <span className="gtem-chip red">{session.method}</span>
             <span className="gtem-chip">Session {session.n} of 12</span>
             <a className="gtem-chip" href={`/propulsion/notes/${UNIT_PDFS[session.id.split(".")[0]].file}`} download style={{ textDecoration: "none" }}>⤓ Unit notes (PDF)</a>
+            <a className="gtem-chip" href={`https://wa.me/?text=${encodeURIComponent(`Aerospace Propulsion (${COURSE.code}) — Unit ${session.unitCode} · ${session.unitTitle}\n${session.id} ${session.title}\nhttps://madebysid.space/propulsion?s=${session.id}`)}`} target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>Share on WhatsApp</a>
             {detail && <span className="gtem-chip">◷ ~{readMins(detail, extra)} min read</span>}
             {extra?.caseStudy && <span className="gtem-chip">▦ Case study</span>}
             {done && <span className="gtem-chip ok">✓ Complete</span>}
@@ -1117,6 +1174,10 @@ const CSS = `
 .gtem-exam-h{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
 .gtem-exam-h b{font-size:15px;flex:1}
 .gtem-exam-prog{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.gtem-exam-timer{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--cyan);background:var(--cyan-soft);border:1px solid var(--hair);border-radius:7px;padding:3px 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gtem-exam-timer.low{color:#f59e0b;border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.12);animation:gtemtimerpulse 1s ease-in-out infinite}
+.gtem[data-theme="light"] .gtem-exam-timer.low{color:#b45309}
+@keyframes gtemtimerpulse{0%,100%{opacity:1}50%{opacity:.55}}
 .gtem-exam-h .mdl-x{position:static}
 .gtem-exam-body{overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:20px}
 .gtem-exam-score{border-radius:12px;padding:16px;text-align:center;border:1px solid}
