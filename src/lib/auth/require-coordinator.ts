@@ -32,7 +32,9 @@ export async function verifyCoordinatorSession() {
       .eq('id', user.id)
       .maybeSingle();
 
-    if (profile && !['instructor', 'admin', 'coordinator'].includes(profile.role)) {
+    // Deny when the profile row is missing too — a bare auth session is not
+    // proof of coordinator privileges.
+    if (!profile || !['instructor', 'admin', 'coordinator'].includes(profile.role)) {
       return {
         authorized: false,
         error: 'Forbidden. User does not possess coordinator or instructor privileges.',
