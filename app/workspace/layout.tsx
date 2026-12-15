@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Newsreader } from "next/font/google";
 import { PublicHeader } from "@/components/workspace/ui";
 import { getCwSession } from "@/lib/workspace/auth";
 import "./workspace.css";
@@ -12,10 +13,22 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+// Claude-style typography: Inter (grotesque sans, close to Claude's Styrene)
+// for UI/body, Newsreader serif (close to Claude's Tiempos/Copernicus
+// headline serif) for headings. Styrene/Tiempos themselves are commercial
+// fonts and can't be embedded without a licence.
+const serif = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-argus-serif",
+  display: "swap",
+});
+
 export default async function WorkspaceLayout({ children }: { children: ReactNode }) {
   const session = await getCwSession();
   return (
-    <div className="argus-workspace">
+    <div className={`argus-workspace ${serif.variable}`}>
       <PublicHeader signedIn={Boolean(session.user)} isAdmin={session.isAdmin} />
       {children}
       <footer className="mt-4 border-t border-slate-200 bg-white/70 py-5">

@@ -38,3 +38,14 @@
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
+
+/* Claude-style headings: serif display face, slightly tight tracking. */
+.argus-workspace h1,
+.argus-workspace h2 {
+  font-family: var(--font-argus-serif), "Tiempos Headline", Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.argus-workspace h1 {
+  line-height: 1.15;
+}
