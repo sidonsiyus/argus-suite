@@ -81,3 +81,19 @@ export function calculateEstimatedUsage(
   const estimated = Math.round(((baseFromCategory * 0.4 + hourly * 0.6) * hours) * 10) / 10;
   return Math.max(1, estimated);
 }
+
+export async function withTimeout<T>(promise: PromiseLike<T>, ms = 3000, fallback: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      Promise.resolve(promise),
+      new Promise<T>((resolve) => {
+        timer = setTimeout(() => resolve(fallback), ms);
+      }),
+    ]);
+  } catch {
+    return fallback;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}

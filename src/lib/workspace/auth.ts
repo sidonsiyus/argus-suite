@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { WorkspaceRole, WorkspaceUserProfile } from './types';
+import { withTimeout } from './constants';
 
 export interface WorkspaceAuthContext {
   configured: boolean;
@@ -24,10 +25,13 @@ export async function getWorkspaceAuth(): Promise<WorkspaceAuthContext> {
 
   try {
     const supabase = createClient();
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser();
+    const authRes = await withTimeout(
+      supabase.auth.getUser(),
+      3000,
+      { data: { user: null }, error: new Error('Auth timeout') } as any
+    );
+    const user = authRes?.data?.user;
+    const error = authRes?.error;
 
     if (error || !user) {
       return { configured: true, user: null, isAdmin: false };

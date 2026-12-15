@@ -15,6 +15,7 @@ import { addDaysToDateStr, computeDayAvailability, getNowIST } from './time';
 import {
   DEFAULT_AVAILABILITY_SETTINGS,
   DEFAULT_WEEKLY_SCHEDULE,
+  withTimeout,
 } from './constants';
 export { DEFAULT_AVAILABILITY_SETTINGS, DEFAULT_WEEKLY_SCHEDULE };
 
@@ -22,11 +23,11 @@ export async function getAvailabilitySettings(): Promise<AvailabilitySettings> {
   if (!isSupabaseConfigured()) return DEFAULT_AVAILABILITY_SETTINGS;
   try {
     const supabase = createClient();
-    const { data, error } = await supabase
-      .from('availability_settings')
-      .select('*')
-      .eq('id', 'default')
-      .maybeSingle();
+    const { data, error } = await withTimeout(
+      supabase.from('availability_settings').select('*').eq('id', 'default').maybeSingle(),
+      3000,
+      { data: null, error: null } as any
+    );
 
     if (error || !data) return DEFAULT_AVAILABILITY_SETTINGS;
     return {
@@ -50,7 +51,7 @@ export async function getWorkCategories(includeInactive = false): Promise<WorkCa
     if (!includeInactive) {
       query = query.eq('is_active', true);
     }
-    const { data, error } = await query;
+    const { data, error } = await withTimeout(query, 3000, { data: null, error: null } as any);
     if (error || !data) return [];
     return data as WorkCategory[];
   } catch {
@@ -79,23 +80,27 @@ export async function getPublicAvailabilityRange(params: {
 
   const supabase = createClient();
 
-  const [{ data: overrides }, { data: blocked }, { data: busyWindows }] = await Promise.all([
-    supabase
-      .from('availability_slots')
-      .select('*')
-      .gte('slot_date', startDate)
-      .lte('slot_date', endDate),
-    supabase
-      .from('blocked_periods')
-      .select('*')
-      .lte('start_date', endDate)
-      .gte('end_date', startDate)
-      .order('start_date', { ascending: true }),
-    supabase.rpc('cw_get_booked_windows', {
-      p_start_date: startDate,
-      p_end_date: endDate,
-    }),
+  const [overridesRes, blockedRes, busyRes] = await Promise.all([
+    withTimeout(
+      supabase.from('availability_slots').select('*').gte('slot_date', startDate).lte('slot_date', endDate),
+      3000,
+      { data: [] } as any
+    ),
+    withTimeout(
+      supabase.from('blocked_periods').select('*').lte('start_date', endDate).gte('end_date', startDate).order('start_date', { ascending: true }),
+      3000,
+      { data: [] } as any
+    ),
+    withTimeout(
+      supabase.rpc('cw_get_booked_windows', { p_start_date: startDate, p_end_date: endDate }),
+      3000,
+      { data: [] } as any
+    ),
   ]);
+
+  const overrides = overridesRes.data || [];
+  const blocked = blockedRes.data || [];
+  const busyWindows = busyRes.data || [];
 
   const overrideMap = new Map<string, AvailabilitySlotOverride>();
   (overrides || []).forEach((o: any) => overrideMap.set(o.slot_date, o));

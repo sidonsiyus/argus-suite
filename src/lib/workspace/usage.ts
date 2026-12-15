@@ -7,6 +7,7 @@ import {
   DEFAULT_CAPACITY_SUMMARY,
   calculateEstimatedUsage,
   computeUsageStatusLevel,
+  withTimeout,
 } from './constants';
 export {
   DEFAULT_CAPACITY_SUMMARY,
@@ -18,21 +19,33 @@ export async function getCapacitySummary(): Promise<CapacitySummary> {
   if (!isSupabaseConfigured()) return DEFAULT_CAPACITY_SUMMARY;
   try {
     const supabase = createClient();
-    const { data, error } = await supabase.rpc('cw_get_capacity_summary');
-    if (!error && data) {
+    const rpcRes = await withTimeout(
+      supabase.rpc('cw_get_capacity_summary'),
+      3000,
+      { data: null, error: { message: 'timeout' } } as any
+    );
+
+    if (!rpcRes.error && rpcRes.data) {
       return {
         ...DEFAULT_CAPACITY_SUMMARY,
-        ...(data as Partial<CapacitySummary>),
+        ...(rpcRes.data as Partial<CapacitySummary>),
       };
     }
 
-    // Fallback via service client if RPC hasn't been deployed yet
+    // Only attempt table fallback if RPC was missing (not on network/fetch timeout)
+    const errMsg = String(rpcRes.error?.message || '').toLowerCase();
+    if (errMsg.includes('fetch failed') || errMsg.includes('timeout')) {
+      return DEFAULT_CAPACITY_SUMMARY;
+    }
+
     const db = getServiceOrServerClient();
-    const [{ data: settings }, { data: reservations }] = await Promise.all([
-      db.from('claude_usage_settings').select('*').eq('id', 'default').maybeSingle(),
-      db.from('claude_usage_reservations').select('reserved_units').eq('status', 'ACTIVE'),
+    const [settingsRes, reservationsRes] = await Promise.all([
+      withTimeout(db.from('claude_usage_settings').select('*').eq('id', 'default').maybeSingle(), 2500, { data: null } as any),
+      withTimeout(db.from('claude_usage_reservations').select('reserved_units').eq('status', 'ACTIVE'), 2500, { data: null } as any),
     ]);
 
+    const settings = settingsRes.data;
+    const reservations = reservationsRes.data;
     if (!settings) return DEFAULT_CAPACITY_SUMMARY;
     const reserved = (reservations || []).reduce((sum: number, r: any) => sum + Number(r.reserved_units || 0), 0);
     const total = Number(settings.total_capacity || 0);
