@@ -7,6 +7,7 @@ import Link from "next/link";
 import {
   addDaysKey,
   estimateUsage,
+  usagePct,
   fmtDateIST,
   fmtDateTimeIST,
   generateSlots,
@@ -106,7 +107,7 @@ export default function GuestBookClient({
     if (!selectedSlot) return setError("Pick an available time slot.");
     if (insufficient)
       return setError(
-        `This session needs ~${estimate} usage units, but only ${capacity.available_capacity} remain. Try a shorter session or book after the allowance resets.`
+        `This session needs ~${usagePct(estimate, capacity.total_capacity)} of the weekly allowance, but only ${usagePct(capacity.available_capacity, capacity.total_capacity)} remains. Try a shorter session or book after the allowance resets.`
       );
     setBusy(true);
     try {
@@ -337,8 +338,8 @@ export default function GuestBookClient({
         <div className="mt-3 rounded border border-surface-border bg-surface-muted/60 p-3">
           <CapacityBar capacity={capacity} compact />
           <p className="mt-2 text-[13px] text-ink-secondary">
-            Estimated usage: <span className="font-semibold text-aviation-950">~{estimate} units</span> · remaining after booking:{" "}
-            <span className={`font-semibold ${insufficient ? "text-rose-700" : "text-aviation-950"}`}>{remainingAfter} units</span>
+            Estimated usage: <span className="font-semibold text-aviation-950">~{usagePct(estimate, capacity.total_capacity)}</span> of weekly allowance · remaining after booking:{" "}
+            <span className={`font-semibold ${insufficient ? "text-rose-700" : "text-aviation-950"}`}>{usagePct(remainingAfter, capacity.total_capacity)}</span>
           </p>
           {insufficient ? (
             <p className="mt-1 text-[13px] text-rose-700">

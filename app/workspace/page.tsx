@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getPublicWorkspaceData } from "@/lib/workspace/data";
-import { addDaysKey, estimateUsage, fmtDateIST, generateSlots, istDateKey } from "@/lib/workspace/format";
+import { addDaysKey, estimateUsage, fmtDateIST, generateSlots, istDateKey, usagePct } from "@/lib/workspace/format";
 import { CapacityBar, SetupNotice, btnPrimary, btnSecondary } from "@/components/workspace/ui";
 
 export const dynamic = "force-dynamic";
@@ -62,7 +62,7 @@ export default async function WorkspaceLandingPage() {
               {cat.description ? <span className="text-ink-muted"> — {cat.description}</span> : null}
             </span>
             <span className="whitespace-nowrap text-xs text-ink-muted">
-              from ~{estimateUsage(cat, settings.durations[0] ?? 30)} units ·{" "}
+              from ~{usagePct(estimateUsage(cat, settings.durations[0] ?? 30), capacity.total_capacity)} of weekly allowance ·{" "}
               <Link
                 href={`/workspace/book?category=${encodeURIComponent(cat.slug)}`}
                 className="font-medium text-aviation-800 hover:underline"

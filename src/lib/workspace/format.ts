@@ -75,6 +75,13 @@ export function estimateUsage(
   return Math.ceil((per30 * durationMinutes) / 30);
 }
 
+/** Usage value as a percentage of total capacity, for display (e.g. "10%"). */
+export function usagePct(value: number, totalCapacity: number): string {
+  if (!totalCapacity || totalCapacity <= 0) return `${value}%`;
+  const pct = (value / totalCapacity) * 100;
+  return `${Number.isInteger(pct) ? pct : pct.toFixed(1)}%`;
+}
+
 export type CapacityState = "normal" | "approaching" | "low" | "exhausted";
 
 export function capacityState(cap: CwCapacity): { state: CapacityState; usedPct: number; label: string } {

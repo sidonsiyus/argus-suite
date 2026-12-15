@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getPublicWorkspaceData } from "@/lib/workspace/data";
-import { estimateUsage } from "@/lib/workspace/format";
+import { estimateUsage, usagePct } from "@/lib/workspace/format";
 import { CapacityBar, PageTitle, SetupNotice, btnPrimary } from "@/components/workspace/ui";
 
 export const dynamic = "force-dynamic";
@@ -42,8 +42,8 @@ export default async function WorkspaceServicesPage() {
               <p className="mt-0.5 text-xs text-ink-muted">{cat.examples.join(" · ")}</p>
             ) : null}
             <p className="mt-1 text-xs text-ink-muted">
-              {settings.durations.map((d) => `${d} min ≈ ${estimateUsage(cat, d)} units`).join(" · ")} (
-              {capacity.unit_label})
+              {settings.durations.map((d) => `${d} min ≈ ${usagePct(estimateUsage(cat, d), capacity.total_capacity)}`).join(" · ")} of
+              weekly Claude allowance
             </p>
           </li>
         ))}

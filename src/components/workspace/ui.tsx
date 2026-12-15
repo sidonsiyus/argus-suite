@@ -1,7 +1,7 @@
 // Argus Workspace — minimal shared UI. Small, plain, straight to the point.
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { capacityState } from "@/lib/workspace/format";
+import { capacityState, usagePct } from "@/lib/workspace/format";
 import { BOOKING_STATUS_LABELS, PROJECT_STATUS_LABELS, type CwCapacity } from "@/lib/workspace/types";
 
 export const inputCls =
@@ -69,7 +69,7 @@ export function CapacityBar({ capacity, compact = false }: { capacity: CwCapacit
     <div>
       <div className="flex items-baseline justify-between gap-2 text-[13px]">
         <span className="text-aviation-950">
-          <strong className="font-semibold">{capacity.available_capacity}</strong> of {capacity.total_capacity} units available
+          <strong className="font-semibold">{usagePct(capacity.available_capacity, capacity.total_capacity)}</strong> of weekly Claude allowance available
         </span>
         <span className="text-xs text-ink-muted">{label}</span>
       </div>
@@ -78,9 +78,8 @@ export function CapacityBar({ capacity, compact = false }: { capacity: CwCapacit
       </div>
       {!compact ? (
         <div className="mt-1 flex flex-wrap gap-x-3 text-[11px] text-ink-muted">
-          <span>Used: {capacity.actual_usage}</span>
-          <span>Reserved: {capacity.reserved_capacity}</span>
-          <span>Unit: {capacity.unit_label}</span>
+          <span>Used: {usagePct(capacity.actual_usage, capacity.total_capacity)}</span>
+          <span>Reserved: {usagePct(capacity.reserved_capacity, capacity.total_capacity)}</span>
           {capacity.next_reset_at ? (
             <span>Resets: {new Date(capacity.next_reset_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</span>
           ) : null}
