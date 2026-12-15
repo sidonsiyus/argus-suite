@@ -92,7 +92,7 @@ export async function POST(request: Request) {
   if (mailConfigured()) {
     try {
       await sendReply({
-        to: body.email,
+        to: body.email, cc: undefined, html: undefined, uid: undefined, attachments: undefined,
         subject: `Booking confirmed — ${when} · Argus Workspace`,
         text: [
           `Hi ${body.name},`,
@@ -118,7 +118,7 @@ export async function POST(request: Request) {
     }
     try {
       await sendReply({
-        to: ADMIN_EMAIL,
+        to: ADMIN_EMAIL, cc: undefined, html: undefined, uid: undefined, attachments: undefined,
         subject: `New guest booking ${row.booking_code} — ${when}`,
         text: [
           `Guest: ${body.name} <${body.email}>${body.phone ? ` · ${body.phone}` : ""}`,
