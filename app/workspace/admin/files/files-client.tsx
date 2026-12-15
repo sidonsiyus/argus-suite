@@ -16,7 +16,7 @@ import {
 
 const KIND_STYLES: Record<string, string> = {
   submission: "border-sky-200 bg-sky-50 text-sky-700",
-  deliverable: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  deliverable: "border-argus-200 bg-argus-50 text-argus-700",
   draft: "border-violet-200 bg-violet-50 text-violet-700",
 };
 
@@ -143,8 +143,8 @@ export default function FilesClient({
               {filtered.map((f) => (
                 <tr key={f.id} className={rowCls}>
                   <td className={tdCls}>
-                    <span className="font-semibold text-aviation-950">{f.file_name}</span>
-                    {f.mime_type ? <span className="block text-xs text-ink-muted">{f.mime_type}</span> : null}
+                    <span className="font-semibold text-argus-900">{f.file_name}</span>
+                    {f.mime_type ? <span className="block text-xs text-slate-500">{f.mime_type}</span> : null}
                   </td>
                   <td className={tdCls}>
                     <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold capitalize ${KIND_STYLES[f.kind] ?? "border-gray-200 bg-gray-50 text-gray-600"}`}>
@@ -153,7 +153,7 @@ export default function FilesClient({
                   </td>
                   <td className={tdCls}>{clientName(profilesById[f.client_id])}</td>
                   <td className={tdCls}>
-                    <Link href={`/workspace/admin/projects/${f.project_id}`} className="font-medium text-aviation-800 hover:underline">
+                    <Link href={`/workspace/admin/projects/${f.project_id}`} className="font-medium text-argus-700 hover:underline">
                       {projectsById[f.project_id]?.title ?? "Open project"}
                     </Link>
                   </td>
@@ -175,7 +175,7 @@ export default function FilesClient({
           </table>
         </div>
       )}
-      <p className="mt-2 text-xs text-ink-muted">
+      <p className="mt-2 text-xs text-slate-500">
         {filtered.length} of {files.length} files · {formatBytes(totalBytes)} total. Downloads use short-lived signed links.
       </p>
     </div>

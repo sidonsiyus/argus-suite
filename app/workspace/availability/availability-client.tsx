@@ -88,7 +88,7 @@ export default function AvailabilityClient({
     <div className="grid gap-3 lg:grid-cols-5">
       <Card className="lg:col-span-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-aviation-950">
+          <h2 className="text-sm font-semibold text-argus-900">
             {MONTHS[vm]} {vy}
           </h2>
           <div className="flex gap-1.5">
@@ -114,16 +114,16 @@ export default function AvailabilityClient({
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Session length</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Session length</span>
           {settings.durations.map((d) => (
             <button
               key={d}
               type="button"
               onClick={() => setDuration(d)}
-              className={`rounded border px-2 py-0.5 text-xs ${
+              className={`rounded-full border px-3 py-1 text-[13px] font-medium transition ${
                 duration === d
-                  ? "border-aviation bg-aviation text-white"
-                  : "border-surface-border bg-white text-aviation-900 hover:bg-surface-muted"
+                  ? "border-argus-600 bg-argus-600 text-white shadow-sm"
+                  : "border-slate-300 bg-white text-argus-900 hover:border-argus-300 hover:bg-argus-50"
               }`}
             >
               {d} min
@@ -131,7 +131,7 @@ export default function AvailabilityClient({
           ))}
         </div>
 
-        <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+        <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wide text-slate-500">
           {WEEKDAYS.map((w) => (
             <div key={w} className="py-1">{w}</div>
           ))}
@@ -149,12 +149,12 @@ export default function AvailabilityClient({
             const full = !closed && info.available === 0;
             const isSelected = dateKey === selected;
             const cls = isPast
-              ? "border-surface-border bg-surface-muted text-gray-400"
+              ? "border-slate-200 bg-slate-100 text-gray-400"
               : closed
                 ? "border-gray-200 bg-gray-50 text-gray-400"
                 : full
                   ? "border-rose-200 bg-rose-50 text-rose-700"
-                  : "border-emerald-200 bg-emerald-50 text-emerald-800 hover:border-emerald-400";
+                  : "border-argus-200 bg-argus-50 text-argus-800 hover:border-argus-400";
             return (
               <button
                 key={dateKey}
@@ -162,7 +162,7 @@ export default function AvailabilityClient({
                 disabled={isPast}
                 onClick={() => setSelected(dateKey)}
                 className={`rounded-lg border px-1 py-2 text-sm font-semibold transition ${cls} ${
-                  isSelected ? "ring-2 ring-aviation-600 ring-offset-1" : ""
+                  isSelected ? "ring-2 ring-argus-600 ring-offset-1" : ""
                 } disabled:cursor-not-allowed`}
                 aria-label={`${fmtDateIST(`${dateKey}T12:00:00+05:30`)}: ${
                   isPast ? "past" : closed ? "closed" : full ? "fully booked" : `${info.available} slots open`
@@ -177,9 +177,9 @@ export default function AvailabilityClient({
           })}
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
+        <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded bg-emerald-200" /> Slots available
+            <span className="h-2.5 w-2.5 rounded bg-argus-200" /> Slots available
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded bg-rose-200" /> Fully booked / unavailable
@@ -191,13 +191,13 @@ export default function AvailabilityClient({
       </Card>
 
       <Card className="lg:col-span-2">
-        <h2 className="text-sm font-semibold text-aviation-950">{fmtDateIST(`${selected}T12:00:00+05:30`)}</h2>
-        <p className="mt-1 text-xs text-ink-muted">
+        <h2 className="text-base font-semibold text-argus-900">{fmtDateIST(`${selected}T12:00:00+05:30`)}</h2>
+        <p className="mt-1 text-sm text-slate-500">
           {duration}-minute slots, IST. Booked slots show no client details.
           {selectedOverride?.note ? <> Note: {selectedOverride.note}</> : null}
         </p>
         {selectedSlots.length === 0 ? (
-          <p className="mt-4 rounded bg-surface-muted p-4 text-sm text-ink-muted">
+          <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
             Closed on this day. Pick another date to see open slots.
           </p>
         ) : (
@@ -207,17 +207,17 @@ export default function AvailabilityClient({
                 key={slot.startISO}
                 className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm ${
                   slot.status === "available"
-                    ? "border-emerald-200 bg-emerald-50"
+                    ? "border-argus-200 bg-argus-50"
                     : slot.status === "booked"
                       ? "border-rose-200 bg-rose-50"
                       : "border-gray-200 bg-gray-50"
                 }`}
               >
-                <span className="font-medium text-aviation-950">{slot.label} IST</span>
+                <span className="font-medium text-argus-900">{slot.label} IST</span>
                 <span
                   className={`text-xs font-semibold ${
                     slot.status === "available"
-                      ? "text-emerald-700"
+                      ? "text-argus-700"
                       : slot.status === "booked"
                         ? "text-rose-700"
                         : "text-gray-500"
@@ -238,7 +238,7 @@ export default function AvailabilityClient({
         <Link href={`/workspace/book?date=${selected}`} className={`${btnPrimary} mt-5 w-full`}>
           Book a Session
         </Link>
-        <p className="mt-2 text-center text-xs text-ink-muted">
+        <p className="mt-2 text-center text-xs text-slate-500">
           Bookings open {settings.min_advance_hours} hours ahead · max {settings.max_bookings_per_day} sessions/day.
         </p>
       </Card>

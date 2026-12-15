@@ -148,26 +148,26 @@ export default function GuestBookClient({
   if (confirmation) {
     return (
       <Card className="mx-auto max-w-2xl text-center">
-        <h2 className="mt-2 text-base font-semibold text-aviation-950">Session booked</h2>
-        <p className="mt-1 text-sm text-ink-muted">
+        <h2 className="mt-2 text-xl font-bold tracking-tight text-argus-900">Session booked</h2>
+        <p className="mt-1 text-sm text-slate-500">
           Booking code{" "}
-          <span className="font-mono font-semibold text-aviation-950">{confirmation.bookingCode}</span>
+          <span className="font-mono font-semibold text-argus-900">{confirmation.bookingCode}</span>
         </p>
         <dl className="mx-auto mt-4 max-w-md space-y-2 text-left text-sm">
           <div className="flex justify-between gap-3">
-            <dt className="text-ink-muted">Work</dt>
-            <dd className="font-medium text-aviation-950">{title.trim()} ({confirmation.categoryName})</dd>
+            <dt className="text-slate-500">Work</dt>
+            <dd className="font-medium text-argus-900">{title.trim()} ({confirmation.categoryName})</dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt className="text-ink-muted">When</dt>
-            <dd className="font-medium text-aviation-950">{fmtDateTimeIST(confirmation.startsAt)}</dd>
+            <dt className="text-slate-500">When</dt>
+            <dd className="font-medium text-argus-900">{fmtDateTimeIST(confirmation.startsAt)}</dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt className="text-ink-muted">Duration</dt>
-            <dd className="font-medium text-aviation-950">{confirmation.duration} minutes</dd>
+            <dt className="text-slate-500">Duration</dt>
+            <dd className="font-medium text-argus-900">{confirmation.duration} minutes</dd>
           </div>
         </dl>
-        <p className="mx-auto mt-4 max-w-md text-sm text-ink-secondary">
+        <p className="mx-auto mt-4 max-w-md text-sm text-slate-600">
           {confirmation.emailSent ? (
             <>Confirmation email sent to <strong>{email.trim()}</strong> with a link to view or cancel this booking.</>
           ) : (
@@ -175,7 +175,7 @@ export default function GuestBookClient({
           )}
         </p>
         <p className="mt-2 break-all text-xs">
-          <a href={confirmation.manageUrl} className="font-medium text-aviation-800 hover:underline">
+          <a href={confirmation.manageUrl} className="font-medium text-argus-700 hover:underline">
             {confirmation.manageUrl}
           </a>
         </p>
@@ -189,15 +189,15 @@ export default function GuestBookClient({
   return (
     <form onSubmit={onSubmit} noValidate>
       {error ? (
-        <p role="alert" className="mb-3 rounded border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+        <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {error}
         </p>
       ) : null}
 
       <Card>
-        <h2 className="text-sm font-semibold text-aviation-950">Your details</h2>
-        <p className="mt-0.5 text-xs text-ink-muted">No account needed. We email your confirmation and a link to manage the booking.</p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <h2 className="flex items-center gap-2.5 text-base font-semibold text-argus-900"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-argus-600 text-xs font-bold text-white">1</span>Your details</h2>
+        <p className="mt-1.5 text-sm text-slate-500">No account needed. We email your confirmation and a link to manage the booking.</p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="name" className={labelCls}>Name *</label>
             <input id="name" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} autoComplete="name" maxLength={120} />
@@ -213,22 +213,22 @@ export default function GuestBookClient({
         </div>
       </Card>
 
-      <Card className="mt-3">
-        <h2 className="text-sm font-semibold text-aviation-950">The work</h2>
-        <div className="mt-2 divide-y divide-surface-border border-y border-surface-border">
+      <Card className="mt-4">
+        <h2 className="flex items-center gap-2.5 text-base font-semibold text-argus-900"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-argus-600 text-xs font-bold text-white">2</span>The work</h2>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {categories.map((cat) => (
             <button
               key={cat.id}
               type="button"
               onClick={() => setCategoryId(cat.id)}
-              className={`block w-full px-2 py-2 text-left ${cat.id === categoryId ? "bg-aviation-50" : "bg-white hover:bg-surface-muted"}`}
+              className={`block w-full rounded-xl border px-4 py-3 text-left transition ${cat.id === categoryId ? "border-argus-500 bg-argus-50 ring-1 ring-argus-200" : "border-slate-200 bg-white hover:border-argus-200 hover:bg-argus-50/50"}`}
             >
-              <span className="text-[13px] font-semibold text-aviation-950">{cat.name}</span>
-              {cat.description ? <span className="block text-xs text-ink-muted">{cat.description}</span> : null}
+              <span className="text-sm font-semibold text-argus-900">{cat.name}</span>
+              {cat.description ? <span className="mt-0.5 block text-[13px] leading-relaxed text-slate-500">{cat.description}</span> : null}
             </button>
           ))}
         </div>
-        <div className="mt-3 space-y-3">
+        <div className="mt-4 space-y-4">
           <div>
             <label htmlFor="title" className={labelCls}>Title *</label>
             <input id="title" value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls} placeholder="e.g. Chapter 4 — Thermodynamics notes" maxLength={200} />
@@ -240,9 +240,9 @@ export default function GuestBookClient({
         </div>
       </Card>
 
-      <Card className="mt-3">
-        <h2 className="text-sm font-semibold text-aviation-950">Date, duration and slot</h2>
-        <p className="mt-0.5 text-xs text-ink-muted">
+      <Card className="mt-4">
+        <h2 className="flex items-center gap-2.5 text-base font-semibold text-argus-900"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-argus-600 text-xs font-bold text-white">3</span>Date, duration and slot</h2>
+        <p className="mt-1.5 text-sm text-slate-500">
           All times IST. Book at least {settings.min_advance_hours} hours ahead.
         </p>
         <span className={`${labelCls} mt-3`}>Date (next 30 days)</span>
@@ -266,13 +266,13 @@ export default function GuestBookClient({
                 type="button"
                 disabled={closed}
                 onClick={() => { setDateKey(key); setSlotStart(null); }}
-                className={`w-[64px] shrink-0 rounded border px-2 py-2 text-center ${
+                className={`w-[68px] shrink-0 rounded-xl border px-2 py-2.5 text-center transition ${
                   active
-                    ? "border-aviation bg-aviation text-white"
+                    ? "border-argus-600 bg-argus-600 text-white"
                     : closed
                       ? "border-gray-200 bg-gray-50 text-gray-400"
                       : open > 0
-                        ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                        ? "border-argus-200 bg-argus-50 text-argus-900 hover:border-argus-400"
                         : "border-rose-200 bg-rose-50 text-rose-800"
                 } disabled:cursor-not-allowed`}
               >
@@ -294,8 +294,8 @@ export default function GuestBookClient({
               key={d}
               type="button"
               onClick={() => { setDuration(d); setSlotStart(null); }}
-              className={`rounded-full border px-3 py-1 text-[13px] font-medium ${
-                duration === d ? "border-aviation bg-aviation text-white" : "border-surface-border bg-white text-aviation-900 hover:bg-surface-muted"
+              className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${
+                duration === d ? "border-argus-600 bg-argus-600 text-white shadow-sm" : "border-slate-300 bg-white text-argus-900 hover:border-argus-300 hover:bg-argus-50"
               }`}
             >
               {d} minutes
@@ -305,7 +305,7 @@ export default function GuestBookClient({
 
         <span className={`${labelCls} mt-3`}>Slots — {fmtDateIST(`${dateKey}T12:00:00+05:30`)}</span>
         {slots.length === 0 ? (
-          <p className="rounded bg-surface-muted p-3 text-sm text-ink-muted">Closed on this day. Please pick another date.</p>
+          <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Closed on this day. Please pick another date.</p>
         ) : (
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {slots.map((slot) => {
@@ -317,11 +317,11 @@ export default function GuestBookClient({
                   type="button"
                   disabled={!available}
                   onClick={() => setSlotStart(slot.startISO)}
-                  className={`rounded border px-3 py-2 text-left text-[13px] ${
+                  className={`rounded-xl border px-3.5 py-2.5 text-left text-sm transition ${
                     active
-                      ? "border-aviation bg-aviation text-white"
+                      ? "border-argus-600 bg-argus-600 text-white shadow-sm"
                       : available
-                        ? "border-emerald-200 bg-emerald-50"
+                        ? "border-argus-200 bg-argus-50 text-argus-900 hover:border-argus-400"
                         : "border-gray-200 bg-gray-50 text-gray-400"
                   } disabled:cursor-not-allowed`}
                 >
@@ -335,11 +335,11 @@ export default function GuestBookClient({
           </div>
         )}
 
-        <div className="mt-3 rounded border border-surface-border bg-surface-muted/60 p-3">
+        <div className="mt-5 rounded-xl border border-argus-100 bg-argus-50/70 p-4">
           <CapacityBar capacity={capacity} compact />
-          <p className="mt-2 text-[13px] text-ink-secondary">
-            Estimated usage: <span className="font-semibold text-aviation-950">~{usagePct(estimate, capacity.total_capacity)}</span> of weekly allowance · remaining after booking:{" "}
-            <span className={`font-semibold ${insufficient ? "text-rose-700" : "text-aviation-950"}`}>{usagePct(remainingAfter, capacity.total_capacity)}</span>
+          <p className="mt-2.5 text-sm text-slate-600">
+            Estimated usage: <span className="font-semibold text-argus-900">~{usagePct(estimate, capacity.total_capacity)}</span> of weekly allowance · remaining after booking:{" "}
+            <span className={`font-semibold ${insufficient ? "text-rose-700" : "text-argus-900"}`}>{usagePct(remainingAfter, capacity.total_capacity)}</span>
           </p>
           {insufficient ? (
             <p className="mt-1 text-[13px] text-rose-700">
@@ -349,13 +349,13 @@ export default function GuestBookClient({
         </div>
       </Card>
 
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <Link href="/workspace/availability" className="text-xs text-ink-muted hover:underline">Check availability</Link>
+      <div className="mt-5 flex items-center justify-between gap-3">
+        <Link href="/workspace/availability" className="text-sm font-medium text-argus-600 hover:underline">Check availability</Link>
         <button type="submit" disabled={busy || insufficient || !selectedSlot} className={btnPrimary}>
           {busy ? "Booking…" : "Confirm booking"}
         </button>
       </div>
-      <p className="mt-2 text-right text-xs text-ink-muted">
+      <p className="mt-2 text-right text-xs text-slate-500">
         Cancellation is free up to {settings.cancel_cutoff_hours} hours before the session, from the link in your confirmation email.
       </p>
     </form>

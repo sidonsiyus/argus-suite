@@ -254,8 +254,8 @@ export default function BookingsClient({
         </div>
 
         {showCreate ? (
-          <div className="mt-4 rounded border border-surface-border bg-surface-muted/50 p-4">
-            <h3 className="mb-3 text-sm font-semibold text-aviation-950">Create booking manually</h3>
+          <div className="mt-4 rounded border border-slate-200 bg-slate-100/50 p-4">
+            <h3 className="mb-3 text-sm font-semibold text-argus-900">Create booking manually</h3>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <div>
                 <label className={labelCls}>Client *</label>
@@ -317,7 +317,7 @@ export default function BookingsClient({
               </button>
               <button type="button" className={btnSecondary} onClick={() => setShowCreate(false)}>Close</button>
             </div>
-            <p className="mt-2 text-xs text-ink-muted">
+            <p className="mt-2 text-xs text-slate-500">
               Availability, capacity and conflicts are re-validated by the database when the booking is created.
             </p>
           </div>
@@ -345,25 +345,25 @@ export default function BookingsClient({
                   {filtered.map((b) => (
                     <tr
                       key={b.id}
-                      className={`${rowCls} cursor-pointer ${b.id === selectedId ? "bg-aviation-50" : ""}`}
+                      className={`${rowCls} cursor-pointer ${b.id === selectedId ? "bg-argus-50" : ""}`}
                       onClick={() => setSelectedId(b.id === selectedId ? null : b.id)}
                     >
                       <td className={tdCls}>
-                        <span className="font-semibold text-aviation-950">{b.booking_code}</span>
-                        <span className="block max-w-[220px] truncate text-xs text-ink-muted">{b.cw_projects?.title}</span>
+                        <span className="font-semibold text-argus-900">{b.booking_code}</span>
+                        <span className="block max-w-[220px] truncate text-xs text-slate-500">{b.cw_projects?.title}</span>
                       </td>
                       <td className={tdCls}>
                         {clientName(b.cw_profiles)}
-                        <span className="block text-xs text-ink-muted">{b.cw_profiles?.email}</span>
+                        <span className="block text-xs text-slate-500">{b.cw_profiles?.email}</span>
                       </td>
                       <td className={tdCls}>
                         {fmtDateTimeIST(b.starts_at)}
-                        <span className="block text-xs text-ink-muted">to {fmtTimeIST(b.ends_at)} · {b.duration_minutes} min</span>
+                        <span className="block text-xs text-slate-500">to {fmtTimeIST(b.ends_at)} · {b.duration_minutes} min</span>
                       </td>
                       <td className={tdCls}>{b.cw_categories?.name ?? "—"}</td>
                       <td className={tdCls}>
                         est {b.estimated_usage}
-                        {b.actual_usage != null ? <span className="block text-xs text-ink-muted">actual {b.actual_usage}</span> : null}
+                        {b.actual_usage != null ? <span className="block text-xs text-slate-500">actual {b.actual_usage}</span> : null}
                       </td>
                       <td className={tdCls}><StatusBadge status={b.status} /></td>
                     </tr>
@@ -372,15 +372,15 @@ export default function BookingsClient({
               </table>
             </div>
           )}
-          <p className="mt-2 text-xs text-ink-muted">{filtered.length} of {bookings.length} bookings shown. Click a row for details and actions.</p>
+          <p className="mt-2 text-xs text-slate-500">{filtered.length} of {bookings.length} bookings shown. Click a row for details and actions.</p>
         </div>
 
         {selected ? (
           <Card className="xl:sticky xl:top-20">
             <div className="mb-3 flex items-start justify-between gap-2">
               <div>
-                <h3 className="text-base font-semibold text-aviation-950">{selected.booking_code}</h3>
-                <Link href={`/workspace/admin/projects/${selected.project_id}`} className="text-xs font-semibold text-aviation-700 underline">
+                <h3 className="text-base font-semibold text-argus-900">{selected.booking_code}</h3>
+                <Link href={`/workspace/admin/projects/${selected.project_id}`} className="text-xs font-semibold text-argus-700 underline">
                   {selected.cw_projects?.title ?? "Open project"}
                 </Link>
               </div>
@@ -446,9 +446,9 @@ export default function BookingsClient({
             ) : null}
 
             {["confirmed", "reschedule_requested", "cancel_requested"].includes(selected.status) ? (
-              <div className="mt-5 space-y-5 border-t border-surface-border pt-4">
+              <div className="mt-5 space-y-5 border-t border-slate-200 pt-4">
                 <div>
-                  <h4 className="mb-2 text-sm font-semibold text-aviation-950">Reschedule</h4>
+                  <h4 className="mb-2 text-sm font-semibold text-argus-900">Reschedule</h4>
                   <div className="flex gap-2">
                     <input type="datetime-local" className={inputCls} value={rescheduleAt} onChange={(e) => setRescheduleAt(e.target.value)} />
                     <button
@@ -461,11 +461,11 @@ export default function BookingsClient({
                       Move
                     </button>
                   </div>
-                  <p className="mt-1 text-xs text-ink-muted">New start in IST. Conflicts and blocked periods are checked by the database.</p>
+                  <p className="mt-1 text-xs text-slate-500">New start in IST. Conflicts and blocked periods are checked by the database.</p>
                 </div>
 
                 <div>
-                  <h4 className="mb-2 text-sm font-semibold text-aviation-950">Edit category / duration</h4>
+                  <h4 className="mb-2 text-sm font-semibold text-argus-900">Edit category / duration</h4>
                   <div className="grid grid-cols-2 gap-2">
                     <select className={inputCls} value={editCategory} onChange={(e) => setEditCategory(e.target.value)}>
                       {categories.map((c) => (
@@ -494,7 +494,7 @@ export default function BookingsClient({
                 </div>
 
                 <div>
-                  <h4 className="mb-2 text-sm font-semibold text-aviation-950">Usage allocation</h4>
+                  <h4 className="mb-2 text-sm font-semibold text-argus-900">Usage allocation</h4>
                   <div className="flex gap-2">
                     <input type="number" min="0" className={inputCls} value={allocation} onChange={(e) => setAllocation(e.target.value)} aria-label="Allocated usage units" />
                     <button
@@ -510,7 +510,7 @@ export default function BookingsClient({
                 </div>
 
                 <div>
-                  <h4 className="mb-2 text-sm font-semibold text-aviation-950">Complete session</h4>
+                  <h4 className="mb-2 text-sm font-semibold text-argus-900">Complete session</h4>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className={labelCls}>Actual usage (units)</label>
@@ -537,7 +537,7 @@ export default function BookingsClient({
                 </div>
 
                 <div>
-                  <h4 className="mb-2 text-sm font-semibold text-aviation-950">Cancel booking</h4>
+                  <h4 className="mb-2 text-sm font-semibold text-argus-900">Cancel booking</h4>
                   <div className="flex gap-2">
                     <input className={inputCls} placeholder="Reason (shown to client)" value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} />
                     <button
@@ -557,19 +557,19 @@ export default function BookingsClient({
               </div>
             ) : null}
 
-            <div className="mt-5 border-t border-surface-border pt-4">
-              <h4 className="mb-2 text-sm font-semibold text-aviation-950">Project files</h4>
+            <div className="mt-5 border-t border-slate-200 pt-4">
+              <h4 className="mb-2 text-sm font-semibold text-argus-900">Project files</h4>
               {detailLoading ? (
-                <p className="text-sm text-ink-muted">Loading…</p>
+                <p className="text-sm text-slate-500">Loading…</p>
               ) : detail.files.length === 0 ? (
-                <p className="text-sm text-ink-muted">No files on this project yet.</p>
+                <p className="text-sm text-slate-500">No files on this project yet.</p>
               ) : (
                 <ul className="space-y-1.5">
                   {detail.files.map((f) => (
                     <li key={f.id} className="flex items-center justify-between gap-2 text-sm">
                       <span className="min-w-0">
                         <span className="block truncate font-medium">{f.file_name}</span>
-                        <span className="block text-xs capitalize text-ink-muted">{f.kind} · {formatBytes(f.size_bytes)}</span>
+                        <span className="block text-xs capitalize text-slate-500">{f.kind} · {formatBytes(f.size_bytes)}</span>
                       </span>
                       <button type="button" className={btnSmall} onClick={() => download(f)}>
                         <Download className="h-3.5 w-3.5" /> Download
@@ -580,8 +580,8 @@ export default function BookingsClient({
               )}
             </div>
 
-            <div className="mt-5 border-t border-surface-border pt-4">
-              <h4 className="mb-2 text-sm font-semibold text-aviation-950">Private notes</h4>
+            <div className="mt-5 border-t border-slate-200 pt-4">
+              <h4 className="mb-2 text-sm font-semibold text-argus-900">Private notes</h4>
               <div className="flex gap-2">
                 <input className={inputCls} placeholder="Add a private note…" value={noteBody} onChange={(e) => setNoteBody(e.target.value)} />
                 <button
@@ -605,27 +605,27 @@ export default function BookingsClient({
               {detail.notes.length ? (
                 <ul className="mt-2 space-y-2">
                   {detail.notes.map((n) => (
-                    <li key={n.id} className="rounded-lg bg-surface-muted/70 px-3 py-2 text-sm">
+                    <li key={n.id} className="rounded-lg bg-slate-100/70 px-3 py-2 text-sm">
                       {n.body}
-                      <span className="block text-xs text-ink-muted">{fmtDateTimeIST(n.created_at)}</span>
+                      <span className="block text-xs text-slate-500">{fmtDateTimeIST(n.created_at)}</span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-2 text-sm text-ink-muted">No private notes for this booking.</p>
+                <p className="mt-2 text-sm text-slate-500">No private notes for this booking.</p>
               )}
             </div>
 
-            <div className="mt-5 border-t border-surface-border pt-4">
-              <h4 className="mb-2 text-sm font-semibold text-aviation-950">Activity history</h4>
+            <div className="mt-5 border-t border-slate-200 pt-4">
+              <h4 className="mb-2 text-sm font-semibold text-argus-900">Activity history</h4>
               {detail.activity.length === 0 ? (
-                <p className="text-sm text-ink-muted">No activity recorded for this booking yet.</p>
+                <p className="text-sm text-slate-500">No activity recorded for this booking yet.</p>
               ) : (
                 <ul className="space-y-2">
                   {detail.activity.map((a) => (
                     <li key={a.id} className="text-sm">
                       {a.description}
-                      <span className="block text-xs capitalize text-ink-muted">
+                      <span className="block text-xs capitalize text-slate-500">
                         {a.type.replace(/_/g, " ")} · {a.visibility} · {fmtDateTimeIST(a.created_at)}
                       </span>
                     </li>

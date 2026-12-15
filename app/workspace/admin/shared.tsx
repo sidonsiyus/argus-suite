@@ -4,16 +4,17 @@
 import { istWallToUtc } from "@/lib/workspace/format";
 
 export const thCls =
-  "whitespace-nowrap px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-ink-muted";
-export const tdCls = "px-3 py-2.5 align-top text-sm text-ink";
-export const tableWrapCls = "overflow-x-auto rounded border border-surface-border bg-white ";
+  "whitespace-nowrap px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500";
+export const tdCls = "px-3 py-2.5 align-top text-sm text-slate-800";
+export const tableWrapCls =
+  "overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(11,42,74,0.06)]";
 export const tableCls = "w-full min-w-[640px] border-collapse";
-export const theadCls = "border-b border-surface-border bg-surface-muted/60";
-export const rowCls = "border-b border-surface-border/70 last:border-0 hover:bg-surface-muted/40";
+export const theadCls = "border-b border-slate-200 bg-argus-50";
+export const rowCls = "border-b border-slate-100 last:border-0 transition hover:bg-argus-50/60";
 
 export const CHART_COLORS = [
-  "#0b6e4f", "#2d5a50", "#b7791f", "#2563eb",
-  "#e11d48", "#7c3aed", "#0891b2", "#65a30d",
+  "#2563eb", "#0b2a4a", "#b7791f", "#0891b2",
+  "#e11d48", "#7c3aed", "#0ea5e9", "#64748b",
 ];
 
 export type Feedback = { kind: "ok" | "err"; msg: string } | null;
@@ -23,9 +24,9 @@ export function FeedbackBanner({ feedback }: { feedback: Feedback }) {
   return (
     <div
       role="status"
-      className={`mb-4 rounded border px-4 py-3 text-sm ${
+      className={`mb-4 rounded-xl border px-4 py-3 text-sm ${
         feedback.kind === "ok"
-          ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+          ? "border-argus-200 bg-argus-50 text-argus-800"
           : "border-rose-200 bg-rose-50 text-rose-700"
       }`}
     >
@@ -37,7 +38,7 @@ export function FeedbackBanner({ feedback }: { feedback: Feedback }) {
 export function ErrorBanner({ message }: { message: string | null | undefined }) {
   if (!message) return null;
   return (
-    <div role="alert" className="mb-4 rounded border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+    <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
       {message}
     </div>
   );

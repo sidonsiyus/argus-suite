@@ -74,22 +74,22 @@ export default function ProjectsClient({ projects, categories }: { projects: any
               {filtered.map((p) => (
                 <tr key={p.id} className={rowCls}>
                   <td className={tdCls}>
-                    <Link href={`/workspace/admin/projects/${p.id}`} className="font-semibold text-aviation-900 hover:underline">
+                    <Link href={`/workspace/admin/projects/${p.id}`} className="font-semibold text-argus-900 hover:underline">
                       {p.title}
                     </Link>
                     {p.description ? (
-                      <span className="block max-w-[320px] truncate text-xs text-ink-muted">{p.description}</span>
+                      <span className="block max-w-[320px] truncate text-xs text-slate-500">{p.description}</span>
                     ) : null}
                   </td>
                   <td className={tdCls}>
                     {clientName(p.cw_profiles)}
-                    <span className="block text-xs text-ink-muted">{p.cw_profiles?.email}</span>
+                    <span className="block text-xs text-slate-500">{p.cw_profiles?.email}</span>
                   </td>
                   <td className={tdCls}>{p.cw_categories?.name ?? "—"}</td>
                   <td className={tdCls}><StatusBadge status={p.status} /></td>
                   <td className={tdCls}>
                     {p.estimated_usage ?? "—"}
-                    {p.actual_usage != null ? <span className="block text-xs text-ink-muted">actual {p.actual_usage}</span> : null}
+                    {p.actual_usage != null ? <span className="block text-xs text-slate-500">actual {p.actual_usage}</span> : null}
                   </td>
                   <td className={tdCls}>{fmtDateIST(p.created_at)}</td>
                 </tr>
@@ -98,7 +98,7 @@ export default function ProjectsClient({ projects, categories }: { projects: any
           </table>
         </div>
       )}
-      <p className="mt-2 text-xs text-ink-muted">{filtered.length} of {projects.length} projects shown.</p>
+      <p className="mt-2 text-xs text-slate-500">{filtered.length} of {projects.length} projects shown.</p>
     </div>
   );
 }

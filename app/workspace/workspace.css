@@ -2,39 +2,39 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Argus Workspace design tokens (matches tailwind.config aviation/surface) */
-:root {
+/* Argus Workspace design tokens — clean professional blue theme.
+   Scoped to .argus-workspace so the rest of the site keeps its themes. */
+.argus-workspace {
   color-scheme: light;
-  --bg-workspace: #fbfbfa;
-  --bg-surface-subtle: #f7f7f5;
-  --bg-surface-hover: #f3f3f0;
-  --border-subtle: #eae9e4;
-  --border-strong: #dcdad4;
-  --text-primary: #191918;
-  --text-secondary: #575653;
-  --text-muted: #8a877f;
-  --emerald-nav: #062820;
-  --emerald-nav-surface: #0a352a;
-  --emerald-nav-border: #13453a;
-  --emerald-nav-hover: #0d4034;
-  --emerald-nav-text: #eef4f1;
-  --emerald-nav-muted: #9db8ae;
-  --accent-emerald: #0b6e4f;
-  --accent-emerald-subtle: #e3f0ea;
+  --bg-workspace: #f5f9ff;
+  --bg-surface-subtle: #eef4fc;
+  --bg-surface-hover: #e3edfa;
+  --border-subtle: #dbe5f1;
+  --border-strong: #c3d4e8;
+  --text-primary: #0f2439;
+  --text-secondary: #3d556e;
+  --text-muted: #64748b;
+  --emerald-nav: #0b2a4a;
+  --emerald-nav-surface: #103a63;
+  --emerald-nav-border: #1d4e7e;
+  --emerald-nav-hover: #16497a;
+  --emerald-nav-text: #eaf2fb;
+  --emerald-nav-muted: #9db9d6;
+  --accent-emerald: #2563eb;
+  --accent-emerald-subtle: #dbeafe;
   --accent-amber: #b7791f;
   --accent-amber-subtle: #faf0dc;
   --accent-blue: #2563eb;
-  --accent-blue-subtle: #e3ebfd;
+  --accent-blue-subtle: #dbeafe;
   --accent-rose: #e11d48;
   --accent-rose-subtle: #fde4ea;
-  --shadow-card: 0 1px 2px rgba(6, 40, 32, 0.06);
-}
+  --shadow-card: 0 1px 3px rgba(11, 42, 74, 0.06);
 
-.argus-workspace {
-  background: #fbfbfa;
-  color: #191918;
+  background: linear-gradient(180deg, #eef5ff 0, #f5f9ff 220px, #f8fbff 100%);
+  color: #1e293b;
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   min-height: 100vh;
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }

@@ -57,9 +57,9 @@ export default function WorkspaceResetPasswordPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-6">
-      <h1 className="text-base font-semibold tracking-tight text-aviation-950">Set a new password</h1>
-      <p className="mt-1 text-sm text-ink-muted">Choose a new password for your Argus Workspace account.</p>
+    <div className="mx-auto max-w-md px-4 py-10">
+      <h1 className="text-base font-semibold tracking-tight text-argus-900">Set a new password</h1>
+      <p className="mt-1 text-sm text-slate-500">Choose a new password for your Argus Workspace account.</p>
       {!configured ? (
         <div className="mt-4">
           <SetupNotice />
@@ -68,11 +68,11 @@ export default function WorkspaceResetPasswordPage() {
       <Card className="mt-4">
         {done ? (
           <div className="text-center">
-            <p className="mt-3 font-semibold text-aviation-950">Password updated</p>
-            <p className="mt-1 text-sm text-ink-muted">Taking you to the admin portal…</p>
+            <p className="mt-3 font-semibold text-argus-900">Password updated</p>
+            <p className="mt-1 text-sm text-slate-500">Taking you to the admin portal…</p>
           </div>
         ) : sessionState === "checking" ? (
-          <p className="text-sm text-ink-muted">Checking your reset link…</p>
+          <p className="text-sm text-slate-500">Checking your reset link…</p>
         ) : sessionState === "missing" ? (
           <div>
             <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
@@ -82,8 +82,8 @@ export default function WorkspaceResetPasswordPage() {
             <Link href="/workspace/forgot-password" className={`${btnPrimary} mt-4 w-full`}>
               Request a new reset link
             </Link>
-            <p className="mt-3 text-center text-sm text-ink-muted">
-              <Link href="/workspace/login" className="font-semibold text-aviation-800 hover:underline">
+            <p className="mt-3 text-center text-sm text-slate-500">
+              <Link href="/workspace/login" className="font-semibold text-argus-700 hover:underline">
                 Back to Login
               </Link>
             </p>
