@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { Download, Plus, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { signedDownloadUrl } from "@/lib/workspace/files";
-import { estimateUsage, fmtDateTimeIST, fmtTimeIST, formatBytes, istDateKey } from "@/lib/workspace/format";
+import { estimateUsage, fmtDateTimeIST, fmtTimeIST, formatBytes, istDateKey, usagePct } from "@/lib/workspace/format";
 import { BOOKING_STATUS_LABELS } from "@/lib/workspace/types";
 import {
   Card, EmptyState, StatusBadge,
@@ -16,6 +16,7 @@ import {
 } from "@/components/workspace/ui";
 import {
   FeedbackBanner, clientName, datetimeLocalToUtcISO, errMsg, rowCls, tableCls, tableWrapCls, tdCls, thCls, theadCls,
+  utcToDatetimeLocalIST,
   type Feedback,
 } from "../shared";
 
@@ -25,6 +26,7 @@ export default function BookingsClient({
   categories,
   projects,
   durations,
+  totalCapacity,
   adminId,
 }: {
   bookings: any[];
@@ -32,8 +34,17 @@ export default function BookingsClient({
   categories: any[];
   projects: any[];
   durations: number[];
+  totalCapacity: number;
   adminId: string | null;
 }) {
+  // Usage is stored in units (total capacity = 100% of weekly allowance)
+  // but shown/entered as percent everywhere on this page.
+  const total = totalCapacity > 0 ? totalCapacity : 100;
+  const pctOf = (units: number | null | undefined) =>
+    units == null ? "—" : usagePct(Number(units), total);
+  const pctNum = (units: number | null | undefined) =>
+    units == null ? "" : String(Math.round((Number(units) / total) * 1000) / 10);
+  const unitsOf = (pct: string) => (Number(pct) / 100) * total;
   const router = useRouter();
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [busy, setBusy] = useState(false);
@@ -65,7 +76,7 @@ export default function BookingsClient({
     [bookings, fClient, fCategory, fDate, fStatus, search]
   );
 
-  async function run(fn: (supabase: any) => Promise<{ error: any }>, okMsg: string) {
+  async function run(fn: (supabase: any) => Promise<{ error: any }>, okMsg: string): Promise<boolean> {
     setBusy(true);
     setFeedback(null);
     try {
@@ -74,8 +85,10 @@ export default function BookingsClient({
       setFeedback({ kind: "ok", msg: okMsg });
       router.refresh();
       setDetailTick((t) => t + 1);
+      return true;
     } catch (e: any) {
       setFeedback({ kind: "err", msg: errMsg(e) });
+      return false;
     } finally {
       setBusy(false);
     }
@@ -130,8 +143,8 @@ export default function BookingsClient({
       setEditCategory(selected.category_id);
       setEditDuration(String(selected.duration_minutes));
       setActualDuration(String(selected.duration_minutes));
-      setActualUsage(selected.actual_usage != null ? String(selected.actual_usage) : String(selected.estimated_usage ?? ""));
-      setAllocation(String(selected.estimated_usage ?? ""));
+      setActualUsage(pctNum(selected.actual_usage ?? selected.estimated_usage));
+      setAllocation(pctNum(selected.estimated_usage));
       setRescheduleAt("");
       setCancelReason("");
     }
@@ -155,6 +168,10 @@ export default function BookingsClient({
 
   // ---- manual create ----
   const [showCreate, setShowCreate] = useState(false);
+  const [cMode, setCMode] = useState<"client" | "guest">("guest");
+  const [cGuestName, setCGuestName] = useState("");
+  const [cGuestEmail, setCGuestEmail] = useState("");
+  const [cGuestPhone, setCGuestPhone] = useState("");
   const [cClient, setCClient] = useState("");
   const [cCategory, setCCategory] = useState("");
   const [cProject, setCProject] = useState("");
@@ -169,30 +186,104 @@ export default function BookingsClient({
     Number(cDuration) || 60
   );
 
+  // On-spot default: now (IST), rounded up to the next 30 minutes.
+  function nextSlotLocalIST(): string {
+    const rounded = new Date(Math.ceil(Date.now() / (30 * 60_000)) * 30 * 60_000);
+    return utcToDatetimeLocalIST(rounded.toISOString());
+  }
+
+  function toggleCreate() {
+    setShowCreate((open) => {
+      if (!open && !cStart) setCStart(nextSlotLocalIST());
+      return !open;
+    });
+  }
+
   async function createBooking() {
     const startsAt = datetimeLocalToUtcISO(cStart);
-    if (!cClient || !cCategory || !startsAt || (!cProject && !cTitle.trim())) {
-      setFeedback({ kind: "err", msg: "Client, category, start time and a title (or existing project) are required." });
-      return;
+    const estimated = cUsage === "" ? null : unitsOf(cUsage);
+    let ok = false;
+    if (cMode === "guest") {
+      if (!cGuestName.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cGuestEmail.trim()) || !cCategory || !startsAt || !cTitle.trim()) {
+        setFeedback({ kind: "err", msg: "Guest name, a valid email, category, start time and a title are required." });
+        return;
+      }
+      ok = await run(
+        (supabase) =>
+          supabase.rpc("cw_admin_create_guest_booking", {
+            p_name: cGuestName.trim(),
+            p_email: cGuestEmail.trim(),
+            p_phone: cGuestPhone.trim() || null,
+            p_category_id: cCategory,
+            p_title: cTitle.trim(),
+            p_description: cDescription.trim() || null,
+            p_starts_at: startsAt,
+            p_duration_minutes: Number(cDuration),
+            p_estimated_usage: estimated,
+          }),
+        "On-spot booking created. Complete it below to record the actual usage."
+      );
+    } else {
+      if (!cClient || !cCategory || !startsAt || (!cProject && !cTitle.trim())) {
+        setFeedback({ kind: "err", msg: "Client, category, start time and a title (or existing project) are required." });
+        return;
+      }
+      ok = await run(
+        (supabase) =>
+          supabase.rpc("cw_admin_create_booking", {
+            p_client_id: cClient,
+            p_category_id: cCategory,
+            p_title: cTitle.trim() || null,
+            p_description: cDescription.trim() || null,
+            p_starts_at: startsAt,
+            p_duration_minutes: Number(cDuration),
+            p_project_id: cProject || null,
+            p_estimated_usage: estimated,
+          }),
+        "Booking created and the client has been notified."
+      );
     }
-    await run(
-      (supabase) =>
-        supabase.rpc("cw_admin_create_booking", {
-          p_client_id: cClient,
-          p_category_id: cCategory,
-          p_title: cTitle.trim() || null,
-          p_description: cDescription.trim() || null,
-          p_starts_at: startsAt,
-          p_duration_minutes: Number(cDuration),
-          p_project_id: cProject || null,
-          p_estimated_usage: cUsage === "" ? null : Number(cUsage),
+    if (ok) {
+      setShowCreate(false);
+      setCTitle("");
+      setCDescription("");
+      setCUsage("");
+      setCGuestName("");
+      setCGuestEmail("");
+      setCGuestPhone("");
+      setCStart("");
+    }
+  }
+
+  async function completeBooking() {
+    if (!selected) return;
+    setBusy(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/workspace/admin/complete-booking", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          booking_id: selected.id,
+          actual_usage: actualUsage === "" ? selected.estimated_usage : unitsOf(actualUsage),
+          actual_duration_minutes: actualDuration === "" ? null : Number(actualDuration),
         }),
-      "Booking created and the client has been notified."
-    );
-    setShowCreate(false);
-    setCTitle("");
-    setCDescription("");
-    setCUsage("");
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error || "Could not complete the session.");
+      setFeedback({
+        kind: "ok",
+        msg: data?.email_sent
+          ? `Session completed, usage updated, email sent to ${data.email_to}.`
+          : "Session completed and usage updated, but the completion email could not be sent.",
+      });
+      router.refresh();
+      setDetailTick((t) => t + 1);
+    } catch (e: any) {
+      setFeedback({ kind: "err", msg: errMsg(e) });
+    } finally {
+      setBusy(false);
+    }
   }
 
   const pending = bookings.filter((b) => ["reschedule_requested", "cancel_requested"].includes(b.status));
@@ -247,7 +338,7 @@ export default function BookingsClient({
             </select>
           </div>
           <div className="flex items-end">
-            <button type="button" className={btnPrimary} onClick={() => setShowCreate((s) => !s)}>
+            <button type="button" className={btnPrimary} onClick={toggleCreate}>
               <Plus className="h-4 w-4" /> New booking
             </button>
           </div>
@@ -256,7 +347,39 @@ export default function BookingsClient({
         {showCreate ? (
           <div className="mt-4 rounded border border-white/10 bg-white/[0.04] p-4">
             <h3 className="mb-3 text-sm font-semibold text-white">Create booking manually</h3>
+            <div className="mb-3 inline-flex rounded-md border border-white/10 p-0.5" role="tablist" aria-label="Booking type">
+              <button
+                type="button" role="tab" aria-selected={cMode === "guest"}
+                className={`rounded px-3 py-1.5 text-sm font-medium transition ${cMode === "guest" ? "bg-argus-600 text-white" : "text-slate-300 hover:text-white"}`}
+                onClick={() => setCMode("guest")}
+              >
+                On-spot guest
+              </button>
+              <button
+                type="button" role="tab" aria-selected={cMode === "client"}
+                className={`rounded px-3 py-1.5 text-sm font-medium transition ${cMode === "client" ? "bg-argus-600 text-white" : "text-slate-300 hover:text-white"}`}
+                onClick={() => setCMode("client")}
+              >
+                Existing client
+              </button>
+            </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {cMode === "guest" ? (
+                <>
+                  <div>
+                    <label className={labelCls}>Guest name *</label>
+                    <input className={inputCls} value={cGuestName} onChange={(e) => setCGuestName(e.target.value)} placeholder="Full name" autoComplete="off" />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Guest email *</label>
+                    <input type="email" className={inputCls} value={cGuestEmail} onChange={(e) => setCGuestEmail(e.target.value)} placeholder="name@example.com" autoComplete="off" />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Phone (optional)</label>
+                    <input type="tel" className={inputCls} value={cGuestPhone} onChange={(e) => setCGuestPhone(e.target.value)} placeholder="+91…" autoComplete="off" />
+                  </div>
+                </>
+              ) : (
               <div>
                 <label className={labelCls}>Client *</label>
                 <select className={inputCls} value={cClient} onChange={(e) => { setCClient(e.target.value); setCProject(""); }}>
@@ -268,6 +391,7 @@ export default function BookingsClient({
                   ))}
                 </select>
               </div>
+              )}
               <div>
                 <label className={labelCls}>Category *</label>
                 <select className={inputCls} value={cCategory} onChange={(e) => setCCategory(e.target.value)}>
@@ -277,6 +401,7 @@ export default function BookingsClient({
                   ))}
                 </select>
               </div>
+              {cMode === "client" ? (
               <div>
                 <label className={labelCls}>Existing project (optional)</label>
                 <select className={inputCls} value={cProject} onChange={(e) => setCProject(e.target.value)} disabled={!cClient}>
@@ -286,8 +411,9 @@ export default function BookingsClient({
                   ))}
                 </select>
               </div>
+              ) : null}
               <div>
-                <label className={labelCls}>Project title {cProject ? "(optional)" : "*"}</label>
+                <label className={labelCls}>Project title {cMode === "client" && cProject ? "(optional)" : "*"}</label>
                 <input className={inputCls} value={cTitle} onChange={(e) => setCTitle(e.target.value)} placeholder="e.g. Lab report chapter 3" />
               </div>
               <div>
@@ -307,8 +433,8 @@ export default function BookingsClient({
                 <textarea className={inputCls} rows={2} value={cDescription} onChange={(e) => setCDescription(e.target.value)} />
               </div>
               <div>
-                <label className={labelCls}>Usage override (units)</label>
-                <input type="number" min="0" className={inputCls} value={cUsage} onChange={(e) => setCUsage(e.target.value)} placeholder={`Auto ≈ ${suggestedUsage}`} />
+                <label className={labelCls}>Estimated usage (% of weekly allowance)</label>
+                <input type="number" min="0" step="0.1" className={inputCls} value={cUsage} onChange={(e) => setCUsage(e.target.value)} placeholder={`Auto ≈ ${pctOf(suggestedUsage)}`} />
               </div>
             </div>
             <div className="mt-3 flex gap-2">
@@ -318,7 +444,9 @@ export default function BookingsClient({
               <button type="button" className={btnSecondary} onClick={() => setShowCreate(false)}>Close</button>
             </div>
             <p className="mt-2 text-xs text-slate-400">
-              Availability, capacity and conflicts are re-validated by the database when the booking is created.
+              {cMode === "guest"
+                ? "On-spot: start time defaults to now (IST) and can be earlier today. Working hours, conflicts and capacity are still checked."
+                : "Availability, capacity and conflicts are re-validated by the database when the booking is created."}
             </p>
           </div>
         ) : null}
@@ -337,7 +465,7 @@ export default function BookingsClient({
                     <th className={thCls}>Client</th>
                     <th className={thCls}>When (IST)</th>
                     <th className={thCls}>Category</th>
-                    <th className={thCls}>Usage</th>
+                    <th className={thCls}>Usage (% allowance)</th>
                     <th className={thCls}>Status</th>
                   </tr>
                 </thead>
@@ -362,8 +490,8 @@ export default function BookingsClient({
                       </td>
                       <td className={tdCls}>{b.cw_categories?.name ?? "—"}</td>
                       <td className={tdCls}>
-                        est {b.estimated_usage}
-                        {b.actual_usage != null ? <span className="block text-xs text-slate-400">actual {b.actual_usage}</span> : null}
+                        est {pctOf(b.estimated_usage)}
+                        {b.actual_usage != null ? <span className="block text-xs text-slate-400">actual {pctOf(b.actual_usage)}</span> : null}
                       </td>
                       <td className={tdCls}><StatusBadge status={b.status} /></td>
                     </tr>
@@ -396,9 +524,9 @@ export default function BookingsClient({
               <div>
                 <dt className={labelCls}>Usage</dt>
                 <dd>
-                  Estimated {selected.estimated_usage} units
-                  {selected.actual_usage != null ? ` · Actual ${selected.actual_usage}` : ""}
-                  {detail.reservation ? ` · Reserved ${detail.reservation.amount}` : ""}
+                  Estimated {pctOf(selected.estimated_usage)} of weekly allowance
+                  {selected.actual_usage != null ? ` · Actual ${pctOf(selected.actual_usage)}` : ""}
+                  {detail.reservation ? ` · Reserved ${pctOf(detail.reservation.amount)}` : ""}
                 </dd>
               </div>
               {selected.requirements ? (
@@ -494,13 +622,13 @@ export default function BookingsClient({
                 </div>
 
                 <div>
-                  <h4 className="mb-2 text-sm font-semibold text-white">Usage allocation</h4>
+                  <h4 className="mb-2 text-sm font-semibold text-white">Usage allocation (% of weekly allowance)</h4>
                   <div className="flex gap-2">
-                    <input type="number" min="0" className={inputCls} value={allocation} onChange={(e) => setAllocation(e.target.value)} aria-label="Allocated usage units" />
+                    <input type="number" min="0" step="0.1" className={inputCls} value={allocation} onChange={(e) => setAllocation(e.target.value)} aria-label="Allocated usage percent" />
                     <button
                       type="button" className={btnSecondary} disabled={busy || allocation === ""}
                       onClick={() => run(
-                        (s) => s.rpc("cw_update_allocation", { p_booking_id: selected.id, p_amount: Number(allocation), p_reason: "Admin allocation update" }),
+                        (s) => s.rpc("cw_update_allocation", { p_booking_id: selected.id, p_amount: unitsOf(allocation), p_reason: "Admin allocation update" }),
                         "Usage allocation updated."
                       )}
                     >
@@ -513,8 +641,8 @@ export default function BookingsClient({
                   <h4 className="mb-2 text-sm font-semibold text-white">Complete session</h4>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className={labelCls}>Actual usage (units)</label>
-                      <input type="number" min="0" className={inputCls} value={actualUsage} onChange={(e) => setActualUsage(e.target.value)} />
+                      <label className={labelCls}>Actual usage for this session (% of weekly allowance)</label>
+                      <input type="number" min="0" step="0.1" className={inputCls} value={actualUsage} onChange={(e) => setActualUsage(e.target.value)} />
                     </div>
                     <div>
                       <label className={labelCls}>Actual duration (min)</label>
@@ -523,17 +651,13 @@ export default function BookingsClient({
                   </div>
                   <button
                     type="button" className={`${btnPrimary} mt-2`} disabled={busy}
-                    onClick={() => run(
-                      (s) => s.rpc("cw_complete_booking", {
-                        p_booking_id: selected.id,
-                        p_actual_usage: actualUsage === "" ? selected.estimated_usage : Number(actualUsage),
-                        p_actual_duration_minutes: actualDuration === "" ? null : Number(actualDuration),
-                      }),
-                      "Session completed and usage reconciled."
-                    )}
+                    onClick={completeBooking}
                   >
                     Mark completed
                   </button>
+                  <p className="mt-1 text-xs text-slate-400">
+                    This replaces the reserved estimate, updates overall usage/capacity immediately, and emails the guest their usage consumed.
+                  </p>
                 </div>
 
                 <div>
