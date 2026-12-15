@@ -15,9 +15,10 @@ import { addDaysToDateStr, computeDayAvailability, getNowIST } from './time';
 import {
   DEFAULT_AVAILABILITY_SETTINGS,
   DEFAULT_WEEKLY_SCHEDULE,
+  DEFAULT_WORK_CATEGORIES,
   withTimeout,
 } from './constants';
-export { DEFAULT_AVAILABILITY_SETTINGS, DEFAULT_WEEKLY_SCHEDULE };
+export { DEFAULT_AVAILABILITY_SETTINGS, DEFAULT_WEEKLY_SCHEDULE, DEFAULT_WORK_CATEGORIES };
 
 export async function getAvailabilitySettings(): Promise<AvailabilitySettings> {
   if (!isSupabaseConfigured()) return DEFAULT_AVAILABILITY_SETTINGS;
@@ -44,18 +45,18 @@ export async function getAvailabilitySettings(): Promise<AvailabilitySettings> {
 }
 
 export async function getWorkCategories(includeInactive = false): Promise<WorkCategory[]> {
-  if (!isSupabaseConfigured()) return [];
+  if (!isSupabaseConfigured()) return DEFAULT_WORK_CATEGORIES;
   try {
     const db = includeInactive ? getServiceOrServerClient() : createClient();
     let query = db.from('work_categories').select('*').order('sort_order', { ascending: true });
     if (!includeInactive) {
       query = query.eq('is_active', true);
     }
-    const { data, error } = await withTimeout(query, 3000, { data: null, error: null } as any);
-    if (error || !data) return [];
+    const { data, error } = await withTimeout(query, 3000, { data: null, error: { message: 'timeout' } } as any);
+    if (error || !data || data.length === 0) return DEFAULT_WORK_CATEGORIES;
     return data as WorkCategory[];
   } catch {
-    return [];
+    return DEFAULT_WORK_CATEGORIES;
   }
 }
 

@@ -15,9 +15,11 @@ import {
 } from 'lucide-react';
 import {
   CapacitySummary,
+  ComputedSlot,
   DayAvailabilitySummary,
   WorkCategory,
 } from '@/lib/workspace/types';
+import { formatISTDate, formatTime12h } from '@/lib/workspace/time';
 import { CapacityIndicator } from './CapacityIndicator';
 import { InteractiveCalendar } from './InteractiveCalendar';
 import { CategoryIcon } from './StatusBadge';
@@ -70,6 +72,7 @@ export function LandingClient({
   const [days, setDays] = useState<DayAvailabilitySummary[]>(initialDays);
   const [capacity, setCapacity] = useState<CapacitySummary>(initialCapacity);
   const [selectedDate, setSelectedDate] = useState<string>(initialDate);
+  const [selectedSlot, setSelectedSlot] = useState<ComputedSlot | null>(null);
 
   const handleMonthChange = async (start: string, end: string) => {
     try {
@@ -219,7 +222,13 @@ export function LandingClient({
                   </div>
 
                   <Link
-                    href={isLoggedIn ? `/workspace/portal/book?category=${cat.id}` : '/workspace/register'}
+                    href={
+                      isLoggedIn
+                        ? cat.id.startsWith('default-')
+                          ? '/workspace/portal/book'
+                          : `/workspace/portal/book?category=${cat.id}`
+                        : '/workspace/register'
+                    }
                     className="mt-5 w-full py-2.5 px-3 rounded-xl border border-[#EAE9E4] bg-white hover:bg-[#062820] hover:text-white text-xs font-semibold text-[#062820] text-center transition-colors"
                   >
                     Book {cat.name}
@@ -295,9 +304,40 @@ export function LandingClient({
               days={days}
               capacity={capacity}
               selectedDate={selectedDate}
-              onSelectDate={setSelectedDate}
+              onSelectDate={(d) => {
+                setSelectedDate(d);
+                setSelectedSlot(null);
+              }}
+              selectedSlot={selectedSlot?.start_time || null}
+              onSelectSlot={(d, slot) => {
+                setSelectedDate(d);
+                setSelectedSlot(slot);
+              }}
               onMonthChange={handleMonthChange}
             />
+
+            {selectedSlot && (
+              <div className="p-4 rounded-2xl bg-[#F0F5F3] border border-[#062820]/20 flex flex-wrap items-center justify-between gap-3">
+                <div className="text-xs text-[#062820]">
+                  Selected slot:{' '}
+                  <strong>
+                    {formatISTDate(selectedDate)} · {formatTime12h(selectedSlot.start_time)} –{' '}
+                    {formatTime12h(selectedSlot.end_time)} IST
+                  </strong>
+                </div>
+                <Link
+                  href={
+                    isLoggedIn
+                      ? `/workspace/portal/book?date=${selectedDate}&time=${selectedSlot.start_time}`
+                      : `/workspace/register`
+                  }
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#062820] text-white text-xs font-semibold hover:bg-[#0A352C]"
+                >
+                  {isLoggedIn ? 'Book This Slot' : 'Register & Book This Slot'}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            )}
           </div>
         </section>
       </main>

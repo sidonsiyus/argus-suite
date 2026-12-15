@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Clock } from 'lucide-react';
-import { AvailabilitySettings, CapacitySummary, DayAvailabilitySummary } from '@/lib/workspace/types';
+import { AvailabilitySettings, CapacitySummary, ComputedSlot, DayAvailabilitySummary } from '@/lib/workspace/types';
+import { formatISTDate, formatTime12h } from '@/lib/workspace/time';
 import { CapacityIndicator } from './CapacityIndicator';
 import { InteractiveCalendar } from './InteractiveCalendar';
 import { PublicHeader } from './PublicHeader';
@@ -26,6 +27,7 @@ export function AvailabilityBrowserClient({
   const [days, setDays] = useState<DayAvailabilitySummary[]>(initialDays);
   const [capacity, setCapacity] = useState<CapacitySummary>(initialCapacity);
   const [selectedDate, setSelectedDate] = useState<string>(initialDate);
+  const [selectedSlot, setSelectedSlot] = useState<ComputedSlot | null>(null);
   const [duration, setDuration] = useState<number>(settings.default_duration_minutes || 60);
   const [range, setRange] = useState<{ start: string; end: string }>({
     start: initialDays[0]?.date || initialDate,
@@ -103,12 +105,43 @@ export function AvailabilityBrowserClient({
           days={days}
           capacity={capacity}
           selectedDate={selectedDate}
-          onSelectDate={setSelectedDate}
+          onSelectDate={(d) => {
+            setSelectedDate(d);
+            setSelectedSlot(null);
+          }}
+          selectedSlot={selectedSlot?.start_time || null}
+          onSelectSlot={(d, slot) => {
+            setSelectedDate(d);
+            setSelectedSlot(slot);
+          }}
           onMonthChange={(s, e) => {
             setRange({ start: s, end: e });
             reloadAvailability(s, e, duration);
           }}
         />
+
+        {selectedSlot && (
+          <div className="p-4 rounded-2xl bg-[#F0F5F3] border border-[#062820]/20 flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs text-[#062820]">
+              Selected slot:{' '}
+              <strong>
+                {formatISTDate(selectedDate)} · {formatTime12h(selectedSlot.start_time)} –{' '}
+                {formatTime12h(selectedSlot.end_time)} IST
+              </strong>
+            </div>
+            <Link
+              href={
+                isLoggedIn
+                  ? `/workspace/portal/book?date=${selectedDate}&time=${selectedSlot.start_time}`
+                  : `/workspace/register`
+              }
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#062820] text-white text-xs font-semibold hover:bg-[#0A352C]"
+            >
+              {isLoggedIn ? 'Book This Slot' : 'Register & Book This Slot'}
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        )}
       </main>
     </div>
   );
