@@ -60,10 +60,10 @@ export default function ProfileClient({
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-5">
+    <div className="grid gap-3 lg:grid-cols-5">
       <Card className="lg:col-span-3">
-        <h2 className="text-lg font-bold text-aviation-950">Your details</h2>
-        <form onSubmit={onSubmit} className="mt-4 space-y-4" noValidate>
+        <h2 className="text-sm font-semibold text-aviation-950">Your details</h2>
+        <form onSubmit={onSubmit} className="mt-4 space-y-3" noValidate>
           <div>
             <label htmlFor="fullName" className={labelCls}>Full name</label>
             <input
@@ -124,15 +124,15 @@ export default function ProfileClient({
         </form>
       </Card>
 
-      <div className="space-y-4 lg:col-span-2">
+      <div className="space-y-3 lg:col-span-2">
         <Card>
-          <h2 className="text-lg font-bold text-aviation-950">Account</h2>
+          <h2 className="text-sm font-semibold text-aviation-950">Account</h2>
           <dl className="mt-3 space-y-2 text-sm">
-            <div className="flex justify-between gap-4">
+            <div className="flex justify-between gap-3">
               <dt className="text-ink-muted">Account type</dt>
               <dd className="font-medium capitalize text-aviation-950">{role ?? "client"}</dd>
             </div>
-            <div className="flex justify-between gap-4">
+            <div className="flex justify-between gap-3">
               <dt className="text-ink-muted">Status</dt>
               <dd className={`font-medium ${suspended ? "text-rose-700" : "text-emerald-700"}`}>
                 {suspended ? "Suspended" : "Active"}
@@ -152,7 +152,7 @@ export default function ProfileClient({
           </div>
         </Card>
         <Card>
-          <h2 className="text-lg font-bold text-aviation-950">Quick links</h2>
+          <h2 className="text-sm font-semibold text-aviation-950">Quick links</h2>
           <div className="mt-3 flex flex-col gap-2">
             <Link href="/workspace/book" className={btnSecondary}>Book a Session</Link>
             <Link href="/workspace/bookings" className={btnSecondary}>My Bookings</Link>

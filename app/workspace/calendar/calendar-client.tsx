@@ -158,7 +158,7 @@ export default function CalendarClient({
       {view === "month" ? (
         <Card>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold text-aviation-950">
+            <h2 className="text-sm font-semibold text-aviation-950">
               {MONTHS[vm]} {vy}
             </h2>
             <div className="flex gap-1.5">
@@ -215,7 +215,7 @@ export default function CalendarClient({
       {view === "week" ? (
         <Card>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-bold text-aviation-950">
+            <h2 className="text-sm font-semibold text-aviation-950">
               Week of {fmtDateIST(`${weekStart}T12:00:00+05:30`)}
             </h2>
             <div className="flex gap-1.5">
@@ -233,16 +233,16 @@ export default function CalendarClient({
               const state = dayState(dateKey);
               const bookable = dateKey >= todayKey && state.available > 0;
               return (
-                <div key={dateKey} className={`rounded-xl border p-3 ${cellClasses(dateKey, state)}`}>
+                <div key={dateKey} className={`rounded border p-3 ${cellClasses(dateKey, state)}`}>
                   <button type="button" className="w-full text-left"
                     onClick={() => { setAnchor(dateKey); setView("day"); }}>
                     <span className="block text-[11px] font-semibold uppercase">{WEEKDAYS[weekdayOfKey(dateKey)]}</span>
-                    <span className="block text-lg font-bold leading-tight">{Number(dateKey.split("-")[2])}</span>
+                    <span className="block text-sm font-semibold leading-tight">{Number(dateKey.split("-")[2])}</span>
                     <span className="block text-xs font-medium">{cellLabel(dateKey, state)}</span>
                   </button>
                   {state.own.map((b) => (
                     <div key={b.id} className="mt-2 rounded-lg bg-white/80 p-2 text-xs text-aviation-950">
-                      <span className="font-mono font-bold">{b.booking_code}</span>
+                      <span className="font-mono font-semibold">{b.booking_code}</span>
                       <span className="block truncate">{b.title}</span>
                       <span className="block text-ink-muted">{fmtTimeIST(b.starts_at)} IST</span>
                     </div>
@@ -263,7 +263,7 @@ export default function CalendarClient({
       {view === "day" ? (
         <Card>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-bold text-aviation-950">
+            <h2 className="text-sm font-semibold text-aviation-950">
               {fmtDateIST(`${anchor}T12:00:00+05:30`)}
             </h2>
             <div className="flex items-center gap-1.5">
@@ -282,11 +282,11 @@ export default function CalendarClient({
 
           {anchorState.own.length ? (
             <div className="mt-4 space-y-2">
-              <h3 className="text-sm font-bold uppercase tracking-wide text-ink-muted">Your bookings</h3>
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-ink-muted">Your bookings</h3>
               {anchorState.own.map((b) => (
-                <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-aviation-200 bg-aviation-50 px-3 py-2.5 text-sm">
+                <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-aviation-200 bg-aviation-50 px-3 py-2.5 text-sm">
                   <span>
-                    <span className="font-mono font-bold text-aviation-950">{b.booking_code}</span>{" "}
+                    <span className="font-mono font-semibold text-aviation-950">{b.booking_code}</span>{" "}
                     <span className="font-medium text-aviation-950">{b.title}</span>
                     {b.categoryName ? <span className="text-ink-muted"> · {b.categoryName}</span> : null}
                     <span className="block text-xs text-ink-muted">
@@ -313,11 +313,11 @@ export default function CalendarClient({
             </ul>
           ) : null}
 
-          <h3 className="mt-5 text-sm font-bold uppercase tracking-wide text-ink-muted">
+          <h3 className="mt-5 text-sm font-semibold uppercase tracking-wide text-ink-muted">
             {settings.default_duration}-minute slots
           </h3>
           {anchorState.slots.length === 0 ? (
-            <p className="mt-2 rounded-xl bg-surface-muted p-4 text-sm text-ink-muted">
+            <p className="mt-2 rounded bg-surface-muted p-4 text-sm text-ink-muted">
               Closed on this day{overrideFor(anchor)?.note ? ` — ${overrideFor(anchor)?.note}` : ""}.
             </p>
           ) : (

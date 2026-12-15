@@ -202,7 +202,7 @@ export default function BookingsClient({
       <FeedbackBanner feedback={feedback} />
 
       {pending.length > 0 ? (
-        <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="mb-4 rounded border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <span className="font-semibold">{pending.length} pending client request{pending.length === 1 ? "" : "s"}:</span>{" "}
           {pending.map((b) => `${b.booking_code} (${BOOKING_STATUS_LABELS[b.status]})`).join(", ")} — open a
           booking below to approve.
@@ -254,8 +254,8 @@ export default function BookingsClient({
         </div>
 
         {showCreate ? (
-          <div className="mt-4 rounded-xl border border-surface-border bg-surface-muted/50 p-4">
-            <h3 className="mb-3 text-sm font-bold text-aviation-950">Create booking manually</h3>
+          <div className="mt-4 rounded border border-surface-border bg-surface-muted/50 p-4">
+            <h3 className="mb-3 text-sm font-semibold text-aviation-950">Create booking manually</h3>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <div>
                 <label className={labelCls}>Client *</label>
@@ -324,7 +324,7 @@ export default function BookingsClient({
         ) : null}
       </Card>
 
-      <div className={`grid items-start gap-4 ${selected ? "xl:grid-cols-[minmax(0,1fr)_420px]" : ""}`}>
+      <div className={`grid items-start gap-3 ${selected ? "xl:grid-cols-[minmax(0,1fr)_420px]" : ""}`}>
         <div>
           {filtered.length === 0 ? (
             <EmptyState title="No bookings match" hint="Try widening the filters, or create a booking manually." />
@@ -379,7 +379,7 @@ export default function BookingsClient({
           <Card className="xl:sticky xl:top-20">
             <div className="mb-3 flex items-start justify-between gap-2">
               <div>
-                <h3 className="text-base font-bold text-aviation-950">{selected.booking_code}</h3>
+                <h3 className="text-base font-semibold text-aviation-950">{selected.booking_code}</h3>
                 <Link href={`/workspace/admin/projects/${selected.project_id}`} className="text-xs font-semibold text-aviation-700 underline">
                   {selected.cw_projects?.title ?? "Open project"}
                 </Link>
@@ -410,7 +410,7 @@ export default function BookingsClient({
             </dl>
 
             {selected.status === "reschedule_requested" && selected.reschedule_requested_start ? (
-              <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              <div className="mt-4 rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
                 Client requested a move to <strong>{fmtDateTimeIST(selected.reschedule_requested_start)}</strong>.
                 <div className="mt-2 flex gap-2">
                   <button
@@ -426,7 +426,7 @@ export default function BookingsClient({
               </div>
             ) : null}
             {selected.status === "cancel_requested" ? (
-              <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
+              <div className="mt-4 rounded border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
                 Client requested cancellation{selected.cancel_reason ? `: ${selected.cancel_reason}` : ""}.
                 <div className="mt-2">
                   <button
@@ -448,7 +448,7 @@ export default function BookingsClient({
             {["confirmed", "reschedule_requested", "cancel_requested"].includes(selected.status) ? (
               <div className="mt-5 space-y-5 border-t border-surface-border pt-4">
                 <div>
-                  <h4 className="mb-2 text-sm font-bold text-aviation-950">Reschedule</h4>
+                  <h4 className="mb-2 text-sm font-semibold text-aviation-950">Reschedule</h4>
                   <div className="flex gap-2">
                     <input type="datetime-local" className={inputCls} value={rescheduleAt} onChange={(e) => setRescheduleAt(e.target.value)} />
                     <button
@@ -465,7 +465,7 @@ export default function BookingsClient({
                 </div>
 
                 <div>
-                  <h4 className="mb-2 text-sm font-bold text-aviation-950">Edit category / duration</h4>
+                  <h4 className="mb-2 text-sm font-semibold text-aviation-950">Edit category / duration</h4>
                   <div className="grid grid-cols-2 gap-2">
                     <select className={inputCls} value={editCategory} onChange={(e) => setEditCategory(e.target.value)}>
                       {categories.map((c) => (
@@ -494,7 +494,7 @@ export default function BookingsClient({
                 </div>
 
                 <div>
-                  <h4 className="mb-2 text-sm font-bold text-aviation-950">Usage allocation</h4>
+                  <h4 className="mb-2 text-sm font-semibold text-aviation-950">Usage allocation</h4>
                   <div className="flex gap-2">
                     <input type="number" min="0" className={inputCls} value={allocation} onChange={(e) => setAllocation(e.target.value)} aria-label="Allocated usage units" />
                     <button
@@ -510,7 +510,7 @@ export default function BookingsClient({
                 </div>
 
                 <div>
-                  <h4 className="mb-2 text-sm font-bold text-aviation-950">Complete session</h4>
+                  <h4 className="mb-2 text-sm font-semibold text-aviation-950">Complete session</h4>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className={labelCls}>Actual usage (units)</label>
@@ -537,7 +537,7 @@ export default function BookingsClient({
                 </div>
 
                 <div>
-                  <h4 className="mb-2 text-sm font-bold text-aviation-950">Cancel booking</h4>
+                  <h4 className="mb-2 text-sm font-semibold text-aviation-950">Cancel booking</h4>
                   <div className="flex gap-2">
                     <input className={inputCls} placeholder="Reason (shown to client)" value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} />
                     <button
@@ -558,7 +558,7 @@ export default function BookingsClient({
             ) : null}
 
             <div className="mt-5 border-t border-surface-border pt-4">
-              <h4 className="mb-2 text-sm font-bold text-aviation-950">Project files</h4>
+              <h4 className="mb-2 text-sm font-semibold text-aviation-950">Project files</h4>
               {detailLoading ? (
                 <p className="text-sm text-ink-muted">Loading…</p>
               ) : detail.files.length === 0 ? (
@@ -581,7 +581,7 @@ export default function BookingsClient({
             </div>
 
             <div className="mt-5 border-t border-surface-border pt-4">
-              <h4 className="mb-2 text-sm font-bold text-aviation-950">Private notes</h4>
+              <h4 className="mb-2 text-sm font-semibold text-aviation-950">Private notes</h4>
               <div className="flex gap-2">
                 <input className={inputCls} placeholder="Add a private note…" value={noteBody} onChange={(e) => setNoteBody(e.target.value)} />
                 <button
@@ -617,7 +617,7 @@ export default function BookingsClient({
             </div>
 
             <div className="mt-5 border-t border-surface-border pt-4">
-              <h4 className="mb-2 text-sm font-bold text-aviation-950">Activity history</h4>
+              <h4 className="mb-2 text-sm font-semibold text-aviation-950">Activity history</h4>
               {detail.activity.length === 0 ? (
                 <p className="text-sm text-ink-muted">No activity recorded for this booking yet.</p>
               ) : (

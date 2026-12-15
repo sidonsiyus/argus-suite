@@ -48,7 +48,7 @@ export default async function AdminSettingsPage() {
 
       <Card className="mb-4">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-bold text-aviation-950">Claude usage summary</h2>
+          <h2 className="text-sm font-semibold text-aviation-950">Claude usage summary</h2>
           <Link href="/workspace/admin/usage" className={btnSecondary}>
             Open usage management
           </Link>

@@ -1,7 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { MailCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { Card, SetupNotice, btnPrimary, inputCls, labelCls } from "@/components/workspace/ui";
@@ -37,20 +36,19 @@ export default function WorkspaceForgotPasswordPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12">
-      <h1 className="text-2xl font-bold tracking-tight text-aviation-950">Forgot your password?</h1>
+    <div className="mx-auto max-w-md px-4 py-6">
+      <h1 className="text-base font-semibold tracking-tight text-aviation-950">Forgot your password?</h1>
       <p className="mt-1 text-sm text-ink-muted">
         Enter your account email and we will send you a link to set a new password.
       </p>
       {!configured ? (
-        <div className="mt-6">
+        <div className="mt-4">
           <SetupNotice />
         </div>
       ) : null}
-      <Card className="mt-6">
+      <Card className="mt-4">
         {sent ? (
           <div className="text-center">
-            <MailCheck className="mx-auto h-10 w-10 text-aviation-600" />
             <p className="mt-3 font-semibold text-aviation-950">Check your email</p>
             <p className="mt-1 text-sm text-ink-muted">
               If an account exists for <span className="font-medium text-aviation-950">{email.trim()}</span>, a
@@ -61,7 +59,7 @@ export default function WorkspaceForgotPasswordPage() {
             </Link>
           </div>
         ) : (
-          <form onSubmit={onSubmit} className="space-y-4" noValidate>
+          <form onSubmit={onSubmit} className="space-y-3" noValidate>
             <div>
               <label htmlFor="email" className={labelCls}>Email</label>
               <input

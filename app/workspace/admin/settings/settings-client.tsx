@@ -109,7 +109,7 @@ function GeneralSettings({ settings }: { settings: any }) {
 
   return (
     <Card className="mb-4">
-      <h2 className="mb-3 text-sm font-bold text-aviation-950">General &amp; booking rules</h2>
+      <h2 className="mb-3 text-sm font-semibold text-aviation-950">General &amp; booking rules</h2>
       <FeedbackBanner feedback={feedback} />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <div>
@@ -235,7 +235,7 @@ function OverridesManager({ overrides }: { overrides: any[] }) {
 
   return (
     <Card className="mb-4">
-      <h2 className="mb-1 text-sm font-bold text-aviation-950">Availability overrides</h2>
+      <h2 className="mb-1 text-sm font-semibold text-aviation-950">Availability overrides</h2>
       <p className="mb-3 text-xs text-ink-muted">
         Open a normally-closed day, close a working day, or set custom hours for one date (IST).
       </p>
@@ -373,7 +373,7 @@ function BlockedManager({ blockedPeriods }: { blockedPeriods: any[] }) {
 
   return (
     <Card className="mb-4">
-      <h2 className="mb-1 text-sm font-bold text-aviation-950">Blocked periods &amp; holidays</h2>
+      <h2 className="mb-1 text-sm font-semibold text-aviation-950">Blocked periods &amp; holidays</h2>
       <p className="mb-3 text-xs text-ink-muted">
         Breaks, holidays and blocked time (IST). Existing bookings inside a new block are not auto-cancelled.
       </p>
@@ -538,7 +538,7 @@ function CategoriesManager({ categories }: { categories: any[] }) {
   return (
     <Card className="mb-4">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-bold text-aviation-950">Service categories</h2>
+        <h2 className="text-sm font-semibold text-aviation-950">Service categories</h2>
         <button type="button" className={btnSecondary} onClick={() => { resetForm(); setShowForm(true); }}>
           <Plus className="h-4 w-4" /> Add category
         </button>
@@ -550,8 +550,8 @@ function CategoriesManager({ categories }: { categories: any[] }) {
       <FeedbackBanner feedback={feedback} />
 
       {showForm ? (
-        <div className="mb-4 rounded-xl border border-surface-border bg-surface-muted/50 p-4">
-          <h3 className="mb-3 text-sm font-bold text-aviation-950">{editingId ? "Edit category" : "New category"}</h3>
+        <div className="mb-4 rounded border border-surface-border bg-surface-muted/50 p-4">
+          <h3 className="mb-3 text-sm font-semibold text-aviation-950">{editingId ? "Edit category" : "New category"}</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className={labelCls}>Name *</label>

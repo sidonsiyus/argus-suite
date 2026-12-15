@@ -63,21 +63,21 @@ function LoginForm() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12">
-      <h1 className="text-2xl font-bold tracking-tight text-aviation-950">Client Login</h1>
+    <div className="mx-auto max-w-md px-4 py-6">
+      <h1 className="text-base font-semibold tracking-tight text-aviation-950">Client Login</h1>
       <p className="mt-1 text-sm text-ink-muted">Sign in to book sessions and track your work.</p>
       {!configured ? (
-        <div className="mt-6">
+        <div className="mt-4">
           <SetupNotice />
         </div>
       ) : null}
-      <Card className="mt-6">
+      <Card className="mt-4">
         {linkError ? (
           <p role="alert" className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
             {linkError}
           </p>
         ) : null}
-        <form onSubmit={onSubmit} className="space-y-4" noValidate>
+        <form onSubmit={onSubmit} className="space-y-3" noValidate>
           <div>
             <label htmlFor="email" className={labelCls}>Email</label>
             <input
@@ -133,7 +133,7 @@ function LoginForm() {
 
 export default function WorkspaceLoginPage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-md px-4 py-12 text-sm text-ink-muted">Loading…</div>}>
+    <Suspense fallback={<div className="mx-auto max-w-md px-4 py-6 text-sm text-ink-muted">Loading…</div>}>
       <LoginForm />
     </Suspense>
   );

@@ -85,10 +85,10 @@ export default function AvailabilityClient({
   const selectedOverride = overrideFor(selected);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-5">
+    <div className="grid gap-3 lg:grid-cols-5">
       <Card className="lg:col-span-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-aviation-950">
+          <h2 className="text-sm font-semibold text-aviation-950">
             {MONTHS[vm]} {vy}
           </h2>
           <div className="flex gap-1.5">
@@ -120,7 +120,7 @@ export default function AvailabilityClient({
               key={d}
               type="button"
               onClick={() => setDuration(d)}
-              className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+              className={`rounded border px-2 py-0.5 text-xs ${
                 duration === d
                   ? "border-aviation bg-aviation text-white"
                   : "border-surface-border bg-white text-aviation-900 hover:bg-surface-muted"
@@ -191,13 +191,13 @@ export default function AvailabilityClient({
       </Card>
 
       <Card className="lg:col-span-2">
-        <h2 className="text-lg font-bold text-aviation-950">{fmtDateIST(`${selected}T12:00:00+05:30`)}</h2>
+        <h2 className="text-sm font-semibold text-aviation-950">{fmtDateIST(`${selected}T12:00:00+05:30`)}</h2>
         <p className="mt-1 text-xs text-ink-muted">
           {duration}-minute slots, IST. Booked slots show no client details.
           {selectedOverride?.note ? <> Note: {selectedOverride.note}</> : null}
         </p>
         {selectedSlots.length === 0 ? (
-          <p className="mt-4 rounded-xl bg-surface-muted p-4 text-sm text-ink-muted">
+          <p className="mt-4 rounded bg-surface-muted p-4 text-sm text-ink-muted">
             Closed on this day. Pick another date to see open slots.
           </p>
         ) : (

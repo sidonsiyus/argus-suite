@@ -2,7 +2,6 @@
 import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { MailCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { Card, SetupNotice, btnPrimary, inputCls, labelCls } from "@/components/workspace/ui";
@@ -64,10 +63,9 @@ function RegisterForm() {
 
   if (sentTo) {
     return (
-      <div className="mx-auto max-w-md px-4 py-12">
+      <div className="mx-auto max-w-md px-4 py-6">
         <Card className="text-center">
-          <MailCheck className="mx-auto h-10 w-10 text-aviation-600" />
-          <h1 className="mt-3 text-xl font-bold text-aviation-950">Check your email to verify</h1>
+          <h1 className="mt-3 text-base font-semibold text-aviation-950">Check your email to verify</h1>
           <p className="mt-2 text-sm leading-relaxed text-ink-muted">
             We sent a verification link to <span className="font-semibold text-aviation-950">{sentTo}</span>.
             Open it to confirm your account — email verification is required before you can book a session.
@@ -81,18 +79,18 @@ function RegisterForm() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12">
-      <h1 className="text-2xl font-bold tracking-tight text-aviation-950">Create your account</h1>
+    <div className="mx-auto max-w-md px-4 py-6">
+      <h1 className="text-base font-semibold tracking-tight text-aviation-950">Create your account</h1>
       <p className="mt-1 text-sm text-ink-muted">
         Register to book Claude-assisted work sessions and track deliverables.
       </p>
       {!configured ? (
-        <div className="mt-6">
+        <div className="mt-4">
           <SetupNotice />
         </div>
       ) : null}
-      <Card className="mt-6">
-        <form onSubmit={onSubmit} className="space-y-4" noValidate>
+      <Card className="mt-4">
+        <form onSubmit={onSubmit} className="space-y-3" noValidate>
           <div>
             <label htmlFor="fullName" className={labelCls}>Full name</label>
             <input
@@ -187,7 +185,7 @@ function RegisterForm() {
 
 export default function WorkspaceRegisterPage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-md px-4 py-12 text-sm text-ink-muted">Loading…</div>}>
+    <Suspense fallback={<div className="mx-auto max-w-md px-4 py-6 text-sm text-ink-muted">Loading…</div>}>
       <RegisterForm />
     </Suspense>
   );

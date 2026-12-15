@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowRight, CalendarPlus, FolderOpen } from "lucide-react";
 import { requireCwUser } from "@/lib/workspace/auth";
 import { getPublicWorkspaceData } from "@/lib/workspace/data";
 import { createClient } from "@/lib/supabase/server";
@@ -31,7 +30,7 @@ export default async function WorkspaceDashboardPage() {
   if (!session.configured || !session.user) {
     return (
       <PortalShell title="Client Portal" nav={CLIENT_NAV} userLabel={userLabel}>
-        <PageTitle title="Dashboard" subtitle="Your bookings, projects and deliverables." />
+        <PageTitle title="Dashboard" subtitle="Bookings, projects, deliverables." />
         <SetupNotice />
       </PortalShell>
     );
@@ -89,11 +88,11 @@ export default async function WorkspaceDashboardPage() {
     <PortalShell title="Client Portal" nav={CLIENT_NAV} userLabel={userLabel}>
       <PageTitle
         title={firstName ? `Welcome, ${firstName}` : "Dashboard"}
-        subtitle="Your bookings, projects and deliverables at a glance."
+        subtitle="Bookings, projects, deliverables."
         action={
           <div className="flex gap-2">
             <Link href="/workspace/book" className={btnPrimary}>
-              <CalendarPlus className="h-4 w-4" /> Book a Session
+              Book a session
             </Link>
             <SignOutButton />
           </div>
@@ -101,22 +100,22 @@ export default async function WorkspaceDashboardPage() {
       />
       {!session.user.emailConfirmed ? <VerifyBanner email={session.user.email} /> : null}
       {loadError ? (
-        <p className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <p className="mb-4 rounded border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           Some of your data could not be loaded: {loadError}
         </p>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <StatCard label="Total bookings" value={bookings.length} hint={`${upcoming.length} upcoming`} />
         <StatCard label="Active projects" value={activeProjects} />
         <StatCard label="Pending projects" value={pendingProjects} hint="Requested, awaiting scheduling" />
         <StatCard label="Completed projects" value={completedProjects} />
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-5">
+      <div className="mt-4 grid gap-3 lg:grid-cols-5">
         <Card className="lg:col-span-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold text-aviation-950">Next session</h2>
+            <h2 className="text-sm font-semibold text-aviation-950">Next session</h2>
             <Link href="/workspace/bookings" className="text-sm font-semibold text-aviation-800 hover:underline">
               My Bookings →
             </Link>
@@ -124,7 +123,7 @@ export default async function WorkspaceDashboardPage() {
           {nextBooking ? (
             <div className="mt-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-sm font-bold text-aviation-950">{nextBooking.booking_code}</span>
+                <span className="font-mono text-sm font-semibold text-aviation-950">{nextBooking.booking_code}</span>
                 <StatusBadge status={nextBooking.status} />
               </div>
               <p className="mt-2 font-semibold text-aviation-950">
@@ -147,24 +146,24 @@ export default async function WorkspaceDashboardPage() {
             <div className="mt-3">
               <p className="text-sm text-ink-muted">No upcoming sessions booked.</p>
               <Link href="/workspace/book" className={`${btnPrimary} mt-3`}>
-                Book a Session <ArrowRight className="h-4 w-4" />
+                Book a session
               </Link>
             </div>
           )}
 
-          <h3 className="mt-6 text-sm font-bold uppercase tracking-wide text-ink-muted">Quick actions</h3>
+          <h3 className="mt-4 text-xs font-medium text-ink-muted">Quick links</h3>
           <div className="mt-2 flex flex-wrap gap-2">
             <Link href="/workspace/calendar" className={btnSecondary}>Calendar</Link>
             <Link href="/workspace/projects" className={btnSecondary}>
-              <FolderOpen className="h-4 w-4" /> My Projects
+              Projects
             </Link>
-            <Link href="/workspace/files" className={btnSecondary}>Files & Deliverables</Link>
+            <Link href="/workspace/files" className={btnSecondary}>Files</Link>
             <Link href="/workspace/availability" className={btnSecondary}>Availability</Link>
           </div>
         </Card>
 
         <Card className="lg:col-span-2">
-          <h2 className="text-lg font-bold text-aviation-950">Claude capacity</h2>
+          <h2 className="text-sm font-semibold text-aviation-950">Claude capacity</h2>
           <p className="mt-1 text-xs text-ink-muted">Shared weekly allowance for all sessions.</p>
           <div className="mt-4">
             <CapacityBar capacity={capacity} />
@@ -172,9 +171,9 @@ export default async function WorkspaceDashboardPage() {
         </Card>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid gap-3 lg:grid-cols-2">
         <Card>
-          <h2 className="text-lg font-bold text-aviation-950">Recent activity</h2>
+          <h2 className="text-sm font-semibold text-aviation-950">Recent activity</h2>
           {activity.length ? (
             <ul className="mt-3 space-y-3">
               {activity.map((a) => (
@@ -193,7 +192,7 @@ export default async function WorkspaceDashboardPage() {
 
         <Card>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold text-aviation-950">Recent deliverables</h2>
+            <h2 className="text-sm font-semibold text-aviation-950">Recent deliverables</h2>
             <Link href="/workspace/files" className="text-sm font-semibold text-aviation-800 hover:underline">
               All files →
             </Link>

@@ -77,7 +77,7 @@ export default function NotificationsClient({
         <p className="text-sm text-ink-muted">
           {unread ? (
             <>
-              <span className="font-bold text-aviation-950">{unread}</span> unread notification
+              <span className="font-semibold text-aviation-950">{unread}</span> unread notification
               {unread === 1 ? "" : "s"}
             </>
           ) : (
@@ -94,7 +94,7 @@ export default function NotificationsClient({
         </button>
       </div>
       {error ? (
-        <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <p role="alert" className="mb-4 rounded border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {error}
         </p>
       ) : null}
@@ -116,10 +116,10 @@ export default function NotificationsClient({
                   <Bell className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className={`text-sm ${n.is_read ? "font-medium" : "font-bold"} text-aviation-950`}>
+                  <p className={`text-sm ${n.is_read ? "font-medium" : "font-semibold"} text-aviation-950`}>
                     {n.title}
                     {!n.is_read ? (
-                      <span className="ml-2 rounded-full bg-aviation px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                      <span className="ml-2 rounded-full bg-aviation px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
                         New
                       </span>
                     ) : null}

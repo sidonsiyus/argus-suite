@@ -53,7 +53,7 @@ export default async function WorkspaceProjectDetailPage({
       return (
         <PortalShell title="Client Portal" nav={CLIENT_NAV} userLabel={userLabel}>
           <PageTitle title="Project" />
-          <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          <p className="rounded border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
             This project could not be loaded: {projectError.message}
           </p>
         </PortalShell>
@@ -150,33 +150,33 @@ export default async function WorkspaceProjectDetailPage({
         <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
           <div>
             <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Sessions</dt>
-            <dd className="mt-0.5 font-bold text-aviation-950">{bookings.length}</dd>
+            <dd className="mt-0.5 font-semibold text-aviation-950">{bookings.length}</dd>
           </div>
           <div>
             <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Est. duration</dt>
-            <dd className="mt-0.5 font-bold text-aviation-950">
+            <dd className="mt-0.5 font-semibold text-aviation-950">
               {project.estimated_duration_minutes != null ? `${project.estimated_duration_minutes} min` : "—"}
             </dd>
           </div>
           <div>
             <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Est. usage</dt>
-            <dd className="mt-0.5 font-bold text-aviation-950">
+            <dd className="mt-0.5 font-semibold text-aviation-950">
               {project.estimated_usage != null ? `~${project.estimated_usage} units` : "—"}
             </dd>
           </div>
           <div>
             <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Actual usage</dt>
-            <dd className="mt-0.5 font-bold text-aviation-950">
+            <dd className="mt-0.5 font-semibold text-aviation-950">
               {project.actual_usage != null ? `${project.actual_usage} units` : "—"}
             </dd>
           </div>
         </dl>
       </Card>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid gap-3 lg:grid-cols-2">
         <Card>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold text-aviation-950">Sessions</h2>
+            <h2 className="text-sm font-semibold text-aviation-950">Sessions</h2>
             <Link href="/workspace/bookings" className="text-sm font-semibold text-aviation-800 hover:underline">
               Manage bookings →
             </Link>
@@ -186,9 +186,9 @@ export default async function WorkspaceProjectDetailPage({
           ) : bookings.length ? (
             <ul className="mt-3 space-y-2.5">
               {bookings.map((b) => (
-                <li key={b.id} className="rounded-xl border border-surface-border px-3 py-2.5">
+                <li key={b.id} className="rounded border border-surface-border px-3 py-2.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-aviation-950">{b.booking_code}</span>
+                    <span className="font-mono text-sm font-semibold text-aviation-950">{b.booking_code}</span>
                     <StatusBadge status={b.status} />
                   </div>
                   <p className="mt-1 text-sm text-ink-muted">
@@ -214,7 +214,7 @@ export default async function WorkspaceProjectDetailPage({
         </Card>
 
         <Card>
-          <h2 className="text-lg font-bold text-aviation-950">Timeline</h2>
+          <h2 className="text-sm font-semibold text-aviation-950">Timeline</h2>
           {activityRes.error ? (
             <p className="mt-3 text-sm text-rose-700">Timeline could not be loaded: {activityRes.error.message}</p>
           ) : activity.length ? (
@@ -235,20 +235,20 @@ export default async function WorkspaceProjectDetailPage({
       </div>
 
       <Card className="mt-4">
-        <h2 className="text-lg font-bold text-aviation-950">Files</h2>
+        <h2 className="text-sm font-semibold text-aviation-950">Files</h2>
         {filesRes.error ? (
           <p className="mt-3 text-sm text-rose-700">Files could not be loaded: {filesRes.error.message}</p>
         ) : (
           <>
-            <h3 className="mt-4 text-sm font-bold uppercase tracking-wide text-ink-muted">Deliverables</h3>
+            <h3 className="mt-4 text-sm font-semibold uppercase tracking-wide text-ink-muted">Deliverables</h3>
             {fileList(deliverables, "No deliverables yet — finished work will appear here.")}
             {drafts.length ? (
               <>
-                <h3 className="mt-5 text-sm font-bold uppercase tracking-wide text-ink-muted">Drafts</h3>
+                <h3 className="mt-5 text-sm font-semibold uppercase tracking-wide text-ink-muted">Drafts</h3>
                 {fileList(drafts, "")}
               </>
             ) : null}
-            <h3 className="mt-5 text-sm font-bold uppercase tracking-wide text-ink-muted">Your submissions</h3>
+            <h3 className="mt-5 text-sm font-semibold uppercase tracking-wide text-ink-muted">Your submissions</h3>
             {fileList(submissions, "You have not uploaded any files for this project yet.")}
           </>
         )}

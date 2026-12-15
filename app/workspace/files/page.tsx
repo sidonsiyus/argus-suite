@@ -66,7 +66,7 @@ export default async function WorkspaceFilesPage() {
 
   const section = (title: string, rows: FileRow[], emptyText: string) => (
     <Card>
-      <h2 className="text-lg font-bold text-aviation-950">
+      <h2 className="text-sm font-semibold text-aviation-950">
         {title} <span className="text-sm font-medium text-ink-muted">({rows.length})</span>
       </h2>
       {rows.length ? (
@@ -97,14 +97,14 @@ export default async function WorkspaceFilesPage() {
       {header}
       {!session.user.emailConfirmed ? <VerifyBanner email={session.user.email} /> : null}
       {filesRes.error ? (
-        <p className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <p className="mb-4 rounded border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           Your files could not be loaded: {filesRes.error.message}
         </p>
       ) : null}
 
       <FilesUploadClient clientId={uid} projects={projects} />
 
-      <div className="mt-4 space-y-4">
+      <div className="mt-4 space-y-3">
         {section("Deliverables", deliverables, "No deliverables yet — finished work from your sessions will appear here.")}
         {drafts.length ? section("Drafts", drafts, "") : null}
         {section("Your Submissions", submissions, "You have not uploaded any files yet.")}

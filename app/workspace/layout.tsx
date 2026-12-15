@@ -18,8 +18,8 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
     <div className="argus-workspace">
       <PublicHeader signedIn={Boolean(session.user)} isAdmin={session.isAdmin} />
       {children}
-      <footer className="border-t border-surface-border py-8">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 text-xs text-ink-muted">
+      <footer className="border-t border-surface-border py-3">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 text-xs text-ink-muted">
           <span>Argus Workspace · madebysid.space</span>
           <span>All session times shown in IST (Asia/Kolkata).</span>
         </div>

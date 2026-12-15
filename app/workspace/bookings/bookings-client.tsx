@@ -176,7 +176,7 @@ export default function BookingsClient({
     <div className="space-y-8">
       {groups.map((group) => (
         <section key={group.title}>
-          <h2 className="mb-3 text-base font-bold text-aviation-950">
+          <h2 className="mb-3 text-base font-semibold text-aviation-950">
             {group.title} <span className="text-sm font-medium text-ink-muted">({group.rows.length})</span>
           </h2>
           <div className="space-y-3">
@@ -204,7 +204,7 @@ export default function BookingsClient({
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-sm font-bold text-aviation-950">{b.booking_code}</span>
+                        <span className="font-mono text-sm font-semibold text-aviation-950">{b.booking_code}</span>
                         <StatusBadge status={b.status} />
                       </div>
                       <p className="mt-1.5 font-semibold text-aviation-950">
@@ -278,7 +278,7 @@ export default function BookingsClient({
                   ) : null}
 
                   {panel === "cancel" ? (
-                    <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50/60 p-4">
+                    <div className="mt-4 rounded border border-rose-200 bg-rose-50/60 p-4">
                       <label htmlFor={`reason-${b.id}`} className={labelCls}>
                         Cancellation reason (optional)
                       </label>
@@ -324,7 +324,7 @@ export default function BookingsClient({
                   ) : null}
 
                   {panel === "reschedule" ? (
-                    <div className="mt-4 rounded-xl border border-surface-border bg-surface-muted/50 p-4">
+                    <div className="mt-4 rounded border border-surface-border bg-surface-muted/50 p-4">
                       <p className="text-sm font-semibold text-aviation-950">
                         Request a new time ({b.duration_minutes} minutes, IST)
                       </p>
@@ -356,7 +356,7 @@ export default function BookingsClient({
                                 setReschedDate(key);
                                 setReschedSlot(null);
                               }}
-                              className={`w-[62px] shrink-0 rounded-xl border px-2 py-2 text-center transition ${
+                              className={`w-[62px] shrink-0 rounded border px-2 py-2 text-center transition ${
                                 key === reschedDate
                                   ? "border-aviation bg-aviation text-white"
                                   : closed
@@ -369,7 +369,7 @@ export default function BookingsClient({
                               <span className="block text-[11px] font-semibold uppercase">
                                 {WEEKDAY_SHORT[weekdayOfKey(key)]}
                               </span>
-                              <span className="block text-base font-bold leading-tight">{d}</span>
+                              <span className="block text-base font-semibold leading-tight">{d}</span>
                               <span className="block text-[10px]">
                                 {new Date(Date.UTC(2000, m - 1, 1)).toLocaleDateString("en-IN", {
                                   month: "short",
@@ -399,7 +399,7 @@ export default function BookingsClient({
                                 type="button"
                                 disabled={!available}
                                 onClick={() => setReschedSlot(slot.startISO)}
-                                className={`rounded-xl border px-3 py-2 text-left text-sm transition ${
+                                className={`rounded border px-3 py-2 text-left text-sm transition ${
                                   active
                                     ? "border-aviation bg-aviation text-white"
                                     : available

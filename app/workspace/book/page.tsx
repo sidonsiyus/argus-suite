@@ -41,7 +41,7 @@ export default async function WorkspaceBookPage({
 
   if (!configured) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-10">
+      <div className="mx-auto max-w-4xl px-4 py-5">
         {header}
         <SetupNotice />
         <Card className="mt-4">
@@ -63,10 +63,10 @@ export default async function WorkspaceBookPage({
 
   if (!session.user) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-10">
+      <div className="mx-auto max-w-4xl px-4 py-5">
         {header}
         <Card className="text-center">
-          <h2 className="text-lg font-bold text-aviation-950">Sign in to book your session</h2>
+          <h2 className="text-sm font-semibold text-aviation-950">Sign in to book your session</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">
             Booking needs an account so your projects, files and deliverables stay private to you. Sign in —
             we will bring you straight back here.
@@ -142,7 +142,7 @@ export default async function WorkspaceBookPage({
     <PortalShell title="Client Portal" nav={CLIENT_NAV} userLabel={userLabel}>
       {header}
       {loadError ? (
-        <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <p className="mb-4 rounded border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           Your existing projects could not be loaded ({loadError}). You can still book a new project below.
         </p>
       ) : null}

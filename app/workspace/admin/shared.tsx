@@ -6,7 +6,7 @@ import { istWallToUtc } from "@/lib/workspace/format";
 export const thCls =
   "whitespace-nowrap px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-ink-muted";
 export const tdCls = "px-3 py-2.5 align-top text-sm text-ink";
-export const tableWrapCls = "overflow-x-auto rounded-2xl border border-surface-border bg-white shadow-sm";
+export const tableWrapCls = "overflow-x-auto rounded border border-surface-border bg-white ";
 export const tableCls = "w-full min-w-[640px] border-collapse";
 export const theadCls = "border-b border-surface-border bg-surface-muted/60";
 export const rowCls = "border-b border-surface-border/70 last:border-0 hover:bg-surface-muted/40";
@@ -23,7 +23,7 @@ export function FeedbackBanner({ feedback }: { feedback: Feedback }) {
   return (
     <div
       role="status"
-      className={`mb-4 rounded-xl border px-4 py-3 text-sm ${
+      className={`mb-4 rounded border px-4 py-3 text-sm ${
         feedback.kind === "ok"
           ? "border-emerald-200 bg-emerald-50 text-emerald-800"
           : "border-rose-200 bg-rose-50 text-rose-700"
@@ -37,7 +37,7 @@ export function FeedbackBanner({ feedback }: { feedback: Feedback }) {
 export function ErrorBanner({ message }: { message: string | null | undefined }) {
   if (!message) return null;
   return (
-    <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+    <div role="alert" className="mb-4 rounded border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
       {message}
     </div>
   );

@@ -31,7 +31,7 @@ export default async function WorkspaceProfilePage() {
       {header}
       {!session.user.emailConfirmed ? <VerifyBanner email={session.user.email} /> : null}
       {!session.profile ? (
-        <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <p className="mb-4 rounded border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           Your profile record has not been created yet. Saving your details below may fail until it exists —
           if it does, sign out and back in, or contact the workspace admin.
         </p>

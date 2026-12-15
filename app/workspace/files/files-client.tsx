@@ -22,7 +22,7 @@ export default function FilesUploadClient({
   if (!projects.length) {
     return (
       <Card>
-        <h2 className="text-lg font-bold text-aviation-950">Upload a file</h2>
+        <h2 className="text-sm font-semibold text-aviation-950">Upload a file</h2>
         <p className="mt-1 text-sm text-ink-muted">
           Files belong to a project. Book a session first, then upload your source files here.
         </p>
@@ -35,7 +35,7 @@ export default function FilesUploadClient({
 
   return (
     <Card>
-      <h2 className="text-lg font-bold text-aviation-950">Upload a file</h2>
+      <h2 className="text-sm font-semibold text-aviation-950">Upload a file</h2>
       <p className="mt-1 text-sm text-ink-muted">Choose the project this file belongs to.</p>
       <div className="mt-4 max-w-md">
         <label htmlFor="uploadProject" className={labelCls}>Project</label>

@@ -75,7 +75,7 @@ export default async function WorkspaceProjectsPage() {
       {header}
       {!session.user.emailConfirmed ? <VerifyBanner email={session.user.email} /> : null}
       {projectsRes.error ? (
-        <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <p className="rounded border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           Your projects could not be loaded: {projectsRes.error.message}
         </p>
       ) : !projects.length ? (
@@ -95,7 +95,7 @@ export default async function WorkspaceProjectsPage() {
             if (!rows.length) return null;
             return (
               <section key={group.title}>
-                <h2 className="mb-3 text-base font-bold text-aviation-950">
+                <h2 className="mb-3 text-base font-semibold text-aviation-950">
                   {group.title} <span className="text-sm font-medium text-ink-muted">({rows.length})</span>
                 </h2>
                 <div className="grid gap-3 md:grid-cols-2">
@@ -107,7 +107,7 @@ export default async function WorkspaceProjectsPage() {
                           <span className="text-xs font-medium text-ink-muted">{p.cw_categories.name}</span>
                         ) : null}
                       </div>
-                      <h3 className="mt-2 font-bold text-aviation-950">{p.title}</h3>
+                      <h3 className="mt-2 font-semibold text-aviation-950">{p.title}</h3>
                       {p.description ? (
                         <p className="mt-1 line-clamp-2 flex-1 text-sm text-ink-muted">{p.description}</p>
                       ) : (

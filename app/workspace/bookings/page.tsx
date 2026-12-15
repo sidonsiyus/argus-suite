@@ -76,7 +76,7 @@ export default async function WorkspaceBookingsPage() {
       {header}
       {!session.user.emailConfirmed ? <VerifyBanner email={session.user.email} /> : null}
       {error ? (
-        <p className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <p className="mb-4 rounded border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           Your bookings could not be loaded: {error.message}
         </p>
       ) : (

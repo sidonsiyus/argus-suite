@@ -2,7 +2,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { KeyRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { Card, SetupNotice, btnPrimary, inputCls, labelCls } from "@/components/workspace/ui";
@@ -58,18 +57,17 @@ export default function WorkspaceResetPasswordPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12">
-      <h1 className="text-2xl font-bold tracking-tight text-aviation-950">Set a new password</h1>
+    <div className="mx-auto max-w-md px-4 py-6">
+      <h1 className="text-base font-semibold tracking-tight text-aviation-950">Set a new password</h1>
       <p className="mt-1 text-sm text-ink-muted">Choose a new password for your Argus Workspace account.</p>
       {!configured ? (
-        <div className="mt-6">
+        <div className="mt-4">
           <SetupNotice />
         </div>
       ) : null}
-      <Card className="mt-6">
+      <Card className="mt-4">
         {done ? (
           <div className="text-center">
-            <KeyRound className="mx-auto h-10 w-10 text-aviation-600" />
             <p className="mt-3 font-semibold text-aviation-950">Password updated</p>
             <p className="mt-1 text-sm text-ink-muted">Taking you to your dashboard…</p>
           </div>
@@ -91,7 +89,7 @@ export default function WorkspaceResetPasswordPage() {
             </p>
           </div>
         ) : (
-          <form onSubmit={onSubmit} className="space-y-4" noValidate>
+          <form onSubmit={onSubmit} className="space-y-3" noValidate>
             <div>
               <label htmlFor="password" className={labelCls}>New password</label>
               <input

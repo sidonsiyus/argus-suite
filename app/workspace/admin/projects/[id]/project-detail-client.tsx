@@ -209,8 +209,8 @@ export default function ProjectDetailClient({
   return (
     <div>
       <FeedbackBanner feedback={feedback} />
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="space-y-4">
+      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="space-y-3">
           <Card>
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={project.status} />
@@ -245,7 +245,7 @@ export default function ProjectDetailClient({
           </Card>
 
           <Card>
-            <h2 className="mb-3 text-sm font-bold text-aviation-950">Sessions</h2>
+            <h2 className="mb-3 text-sm font-semibold text-aviation-950">Sessions</h2>
             {bookings.length === 0 ? (
               <p className="text-sm text-ink-muted">No sessions booked for this project yet.</p>
             ) : (
@@ -267,8 +267,8 @@ export default function ProjectDetailClient({
           </Card>
 
           <Card>
-            <h2 className="mb-3 text-sm font-bold text-aviation-950">Files</h2>
-            <div className="mb-4 rounded-xl border border-surface-border bg-surface-muted/50 p-3">
+            <h2 className="mb-3 text-sm font-semibold text-aviation-950">Files</h2>
+            <div className="mb-4 rounded border border-surface-border bg-surface-muted/50 p-3">
               <label className={labelCls}>Upload deliverable / draft</label>
               <div className="flex flex-wrap items-center gap-2">
                 <select className={`${inputCls} !w-36`} value={uploadKind} onChange={(e) => setUploadKind(e.target.value as any)}>
@@ -311,13 +311,13 @@ export default function ProjectDetailClient({
           </Card>
 
           <Card>
-            <h2 className="mb-3 text-sm font-bold text-aviation-950">Timeline</h2>
+            <h2 className="mb-3 text-sm font-semibold text-aviation-950">Timeline</h2>
             {timeline.length === 0 ? (
               <EmptyState title="No activity yet" hint="Status changes, updates and uploads will build the timeline." />
             ) : (
               <ul className="space-y-3">
                 {timeline.map((item) => (
-                  <li key={item.id} className={`rounded-xl px-3 py-2.5 text-sm ${item.private ? "bg-amber-50" : "bg-surface-muted/60"}`}>
+                  <li key={item.id} className={`rounded px-3 py-2.5 text-sm ${item.private ? "bg-amber-50" : "bg-surface-muted/60"}`}>
                     <p className="whitespace-pre-wrap">{item.title}</p>
                     <p className="mt-0.5 text-xs capitalize text-ink-muted">
                       {item.meta} · {fmtDateTimeIST(item.at)}
@@ -329,9 +329,9 @@ export default function ProjectDetailClient({
           </Card>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3">
           <Card>
-            <h2 className="mb-3 text-sm font-bold text-aviation-950">Status workflow</h2>
+            <h2 className="mb-3 text-sm font-semibold text-aviation-950">Status workflow</h2>
             <label className={labelCls}>Project status</label>
             <select className={inputCls} value={status} onChange={(e) => setStatus(e.target.value)}>
               {Object.entries(PROJECT_STATUS_LABELS).map(([v, l]) => (
@@ -344,7 +344,7 @@ export default function ProjectDetailClient({
           </Card>
 
           <Card>
-            <h2 className="mb-1 text-sm font-bold text-aviation-950">Client-visible update</h2>
+            <h2 className="mb-1 text-sm font-semibold text-aviation-950">Client-visible update</h2>
             <p className="mb-3 text-xs text-ink-muted">Posted to the project timeline the client sees, with a notification.</p>
             <textarea
               className={inputCls} rows={4} value={updateBody} onChange={(e) => setUpdateBody(e.target.value)}
@@ -356,7 +356,7 @@ export default function ProjectDetailClient({
           </Card>
 
           <Card>
-            <h2 className="mb-1 text-sm font-bold text-aviation-950">Private notes</h2>
+            <h2 className="mb-1 text-sm font-semibold text-aviation-950">Private notes</h2>
             <p className="mb-3 text-xs text-ink-muted">Only admins see these. They also appear (marked private) in the timeline.</p>
             <textarea
               className={inputCls} rows={3} value={noteBody} onChange={(e) => setNoteBody(e.target.value)}

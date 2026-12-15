@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeCapacity } from "@/lib/workspace/data";
-import { addDaysKey, fmtDateTimeIST, istDateKey, weekdayOfKey } from "@/lib/workspace/format";
+import { fmtDateTimeIST, istDateKey } from "@/lib/workspace/format";
 import { BOOKING_STATUS_LABELS, DEFAULT_CAPACITY } from "@/lib/workspace/types";
 import {
   CapacityBar, Card, EmptyState, PageTitle, StatCard,
   btnPrimary, btnSecondary, inputCls, labelCls,
 } from "@/components/workspace/ui";
-import OverviewCharts, { type OverviewChartData } from "./overview-charts";
 import { ErrorBanner, clientName } from "./shared";
 
 export const dynamic = "force-dynamic";
@@ -16,13 +15,6 @@ function shortLabel(dateKey: string): string {
   const [y, m, d] = dateKey.split("-").map(Number);
   return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }).format(
     new Date(Date.UTC(y, m - 1, d))
-  );
-}
-
-function monthLabel(dateKey: string): string {
-  const [y, m] = dateKey.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" }).format(
-    new Date(Date.UTC(y, m - 1, 1))
   );
 }
 
@@ -111,89 +103,6 @@ export default async function AdminOverviewPage({
       .filter((b) => b.status === "completed")
       .reduce((sum, b) => sum + (b.duration_minutes ?? 0), 0) / 60;
 
-  // ---- chart series (from real rows only) ----
-  const catName = (id: string) => categories.find((c) => c.id === id)?.name ?? "Other";
-  const byCategoryMap = new Map<string, number>();
-  const hoursMap = new Map<string, number>();
-  for (const b of filteredBookings) {
-    if (b.status === "cancelled") continue;
-    const name = b.cw_categories?.name ?? catName(b.category_id);
-    byCategoryMap.set(name, (byCategoryMap.get(name) ?? 0) + 1);
-    if (b.status === "completed") {
-      hoursMap.set(name, (hoursMap.get(name) ?? 0) + (b.duration_minutes ?? 0) / 60);
-    }
-  }
-
-  const dailyEnd = to && to < todayKey ? to : todayKey;
-  const dailyVolume = Array.from({ length: 14 }, (_, i) => {
-    const key = addDaysKey(dailyEnd, i - 13);
-    return {
-      label: shortLabel(key),
-      bookings: filteredBookings.filter(
-        (b) => istDateKey(new Date(b.starts_at)) === key && b.status !== "cancelled"
-      ).length,
-    };
-  });
-
-  const weekStartKey = (key: string) => addDaysKey(key, -((weekdayOfKey(key) + 6) % 7));
-  const weeklyActivity = Array.from({ length: 8 }, (_, i) => {
-    const start = addDaysKey(weekStartKey(todayKey), (i - 7) * 7);
-    const end = addDaysKey(start, 6);
-    const rows = filteredBookings.filter((b) => {
-      const k = istDateKey(new Date(b.starts_at));
-      return k >= start && k <= end && b.status !== "cancelled";
-    });
-    return {
-      label: shortLabel(start),
-      bookings: rows.length,
-      completed: rows.filter((b) => b.status === "completed").length,
-    };
-  });
-
-  const monthlyActivity = Array.from({ length: 6 }, (_, i) => {
-    const [y, m] = todayKey.split("-").map(Number);
-    const dt = new Date(Date.UTC(y, m - 1 - (5 - i), 1));
-    const prefix = dt.toISOString().slice(0, 7);
-    const rows = filteredBookings.filter(
-      (b) => istDateKey(new Date(b.starts_at)).startsWith(prefix) && b.status !== "cancelled"
-    );
-    return {
-      label: monthLabel(`${prefix}-01`),
-      bookings: rows.length,
-      completed: rows.filter((b) => b.status === "completed").length,
-    };
-  });
-
-  const usageTrend = transactions
-    .filter((t) => inRange(t.created_at) && t.new_actual != null)
-    .slice(-60)
-    .map((t) => ({ label: shortLabel(istDateKey(new Date(t.created_at))), actual: Number(t.new_actual) }));
-
-  const outcomeSplit = [
-    { name: "Completed", value: filteredBookings.filter((b) => b.status === "completed").length },
-    {
-      name: "Pending / upcoming",
-      value: filteredBookings.filter((b) =>
-        ["confirmed", "reschedule_requested", "cancel_requested"].includes(b.status)
-      ).length,
-    },
-    { name: "Cancelled", value: filteredBookings.filter((b) => b.status === "cancelled").length },
-    { name: "No show", value: filteredBookings.filter((b) => b.status === "no_show").length },
-  ].filter((r) => r.value > 0);
-
-  const chartData: OverviewChartData = {
-    byCategory: [...byCategoryMap.entries()].map(([name, bookings]) => ({ name, bookings })),
-    dailyVolume,
-    weeklyActivity,
-    monthlyActivity,
-    usageTrend,
-    outcomeSplit,
-    hoursByCategory: [...hoursMap.entries()].map(([name, hours]) => ({
-      name,
-      hours: Math.round(hours * 10) / 10,
-    })),
-  };
-
   // ---- activity feed: activity logs + new registrations ----
   const projectCategory = new Map(projects.map((p) => [p.id, p.category_id]));
   const feed = [
@@ -229,7 +138,7 @@ export default async function AdminOverviewPage({
     <div>
       <PageTitle
         title="Admin Overview"
-        subtitle="Bookings, projects, clients and Claude usage at a glance (IST)."
+        subtitle="IST"
         action={
           <Link href="/workspace/admin/bookings" className={btnPrimary}>
             Manage bookings
@@ -274,7 +183,7 @@ export default async function AdminOverviewPage({
       </Card>
 
       {pendingRequests.length > 0 ? (
-        <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="mb-4 rounded border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           {pendingRequests.length} client request{pendingRequests.length === 1 ? "" : "s"} waiting
           (reschedule / cancellation).{" "}
           <Link href="/workspace/admin/bookings" className="font-semibold underline">
@@ -283,7 +192,7 @@ export default async function AdminOverviewPage({
         </div>
       ) : null}
 
-      <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <StatCard label="Today's bookings" value={todaysBookings} hint={shortLabel(todayKey) + " IST"} />
         <StatCard label="Upcoming bookings" value={upcoming} />
         <StatCard label="Total clients" value={filteredClients.length} hint={from || to ? "Registered in range" : undefined} />
@@ -300,7 +209,7 @@ export default async function AdminOverviewPage({
 
       <Card className="mb-4">
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-sm font-bold text-aviation-950">Claude usage capacity</h2>
+          <h2 className="text-sm font-semibold text-aviation-950">Claude usage capacity</h2>
           <Link href="/workspace/admin/usage" className="text-xs font-semibold text-aviation-700 underline">
             Manage usage
           </Link>
@@ -308,10 +217,8 @@ export default async function AdminOverviewPage({
         <CapacityBar capacity={capacity} />
       </Card>
 
-      <OverviewCharts data={chartData} />
-
-      <Card className="mt-4">
-        <h2 className="mb-3 text-sm font-bold text-aviation-950">Recent activity</h2>
+      <Card>
+        <h2 className="mb-2 text-sm font-semibold text-aviation-950">Recent activity</h2>
         {feed.length === 0 ? (
           <EmptyState title="No activity yet" hint="Registrations, bookings and project updates will appear here." />
         ) : (

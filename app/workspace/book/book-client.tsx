@@ -4,8 +4,6 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
-  CalendarCheck,
-  CheckCircle2,
   FileUp,
   Trash2,
 } from "lucide-react";
@@ -237,36 +235,35 @@ export default function BookClient({
   if (confirmation) {
     return (
       <Card className="mx-auto max-w-2xl text-center">
-        <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
-        <h2 className="mt-3 text-2xl font-bold text-aviation-950">Session booked</h2>
+        <h2 className="mt-3 text-base font-semibold text-aviation-950">Session booked</h2>
         <p className="mt-1 text-sm text-ink-muted">
           Booking code{" "}
-          <span className="font-mono font-bold text-aviation-950">{confirmation.bookingCode}</span>
+          <span className="font-mono font-semibold text-aviation-950">{confirmation.bookingCode}</span>
         </p>
-        <dl className="mx-auto mt-6 max-w-md space-y-2 text-left text-sm">
-          <div className="flex justify-between gap-4">
+        <dl className="mx-auto mt-4 max-w-md space-y-2 text-left text-sm">
+          <div className="flex justify-between gap-3">
             <dt className="text-ink-muted">Project</dt>
             <dd className="font-medium text-aviation-950">{selectedProject?.title ?? title.trim()}</dd>
           </div>
-          <div className="flex justify-between gap-4">
+          <div className="flex justify-between gap-3">
             <dt className="text-ink-muted">Category</dt>
             <dd className="font-medium text-aviation-950">{category?.name}</dd>
           </div>
-          <div className="flex justify-between gap-4">
+          <div className="flex justify-between gap-3">
             <dt className="text-ink-muted">When</dt>
             <dd className="font-medium text-aviation-950">
               {selectedSlot ? fmtDateTimeIST(selectedSlot.startISO) : "—"}
             </dd>
           </div>
-          <div className="flex justify-between gap-4">
+          <div className="flex justify-between gap-3">
             <dt className="text-ink-muted">Duration</dt>
             <dd className="font-medium text-aviation-950">{duration} minutes</dd>
           </div>
-          <div className="flex justify-between gap-4">
+          <div className="flex justify-between gap-3">
             <dt className="text-ink-muted">Estimated usage reserved</dt>
             <dd className="font-medium text-aviation-950">{confirmation.estimatedUsage} units</dd>
           </div>
-          <div className="flex justify-between gap-4">
+          <div className="flex justify-between gap-3">
             <dt className="text-ink-muted">Capacity remaining after</dt>
             <dd className="font-medium text-aviation-950">{confirmation.availableAfter} units</dd>
           </div>
@@ -278,7 +275,7 @@ export default function BookClient({
             ))}
           </ul>
         ) : null}
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <div className="mt-4 flex flex-wrap justify-center gap-3">
           <Link href="/workspace/bookings" className={btnPrimary}>
             View My Bookings
           </Link>
@@ -298,20 +295,14 @@ export default function BookClient({
   return (
     <div>
       {/* Step indicator */}
-      <ol className="mb-6 flex flex-wrap gap-2">
+      <ol className="mb-3 flex flex-wrap gap-x-3 gap-y-1">
         {STEPS.map((label, i) => (
           <li key={label}>
             <button
               type="button"
               disabled={i > step}
               onClick={() => i < step && setStep(i)}
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
-                i === step
-                  ? "border-aviation bg-aviation text-white"
-                  : i < step
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                    : "border-surface-border bg-white text-ink-muted"
-              } disabled:cursor-not-allowed`}
+              className={`text-xs ${i === step ? "font-semibold text-aviation-950 underline" : i < step ? "text-aviation-800 hover:underline" : "text-ink-muted"} disabled:cursor-not-allowed`}
             >
               {i + 1}. {label}
             </button>
@@ -320,14 +311,14 @@ export default function BookClient({
       </ol>
 
       {error ? (
-        <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <p role="alert" className="mb-4 rounded border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {error}
         </p>
       ) : null}
 
       {step === 0 ? (
         <Card>
-          <h2 className="text-lg font-bold text-aviation-950">What kind of work is this?</h2>
+          <h2 className="text-sm font-semibold text-aviation-950">What kind of work is this?</h2>
           {projects.length ? (
             <div className="mt-4">
               <label htmlFor="existingProject" className={labelCls}>
@@ -356,7 +347,7 @@ export default function BookClient({
             </div>
           ) : null}
 
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          <div className="mt-3 divide-y divide-surface-border border-y border-surface-border">
             {categories.map((cat) => {
               const active = cat.id === categoryId;
               const locked = Boolean(selectedProject) && !active;
@@ -366,13 +357,13 @@ export default function BookClient({
                   type="button"
                   disabled={locked}
                   onClick={() => setCategoryId(cat.id)}
-                  className={`rounded-2xl border p-4 text-left transition ${
+                  className={`block w-full px-2 py-2 text-left ${
                     active
-                      ? "border-aviation bg-aviation-50 ring-2 ring-aviation-600 ring-offset-1"
-                      : "border-surface-border bg-white hover:border-aviation-300"
+                      ? "bg-aviation-50"
+                      : "bg-white hover:bg-surface-muted"
                   } disabled:cursor-not-allowed disabled:opacity-50`}
                 >
-                  <span className="font-bold text-aviation-950">{cat.name}</span>
+                  <span className="font-semibold text-aviation-950">{cat.name}</span>
                   <span className="mt-1 block text-sm text-ink-muted">{cat.description}</span>
                   <span className="mt-2 block text-xs font-medium text-ink-muted">
                     ~{cat.usage_per_30min} usage units per 30 minutes
@@ -391,8 +382,8 @@ export default function BookClient({
 
       {step === 1 ? (
         <Card>
-          <h2 className="text-lg font-bold text-aviation-950">Tell us about the work</h2>
-          <div className="mt-4 space-y-4">
+          <h2 className="text-sm font-semibold text-aviation-950">Tell us about the work</h2>
+          <div className="mt-4 space-y-3">
             {selectedProject ? (
               <div>
                 <span className={labelCls}>Project</span>
@@ -482,7 +473,7 @@ export default function BookClient({
 
       {step === 2 ? (
         <Card>
-          <h2 className="text-lg font-bold text-aviation-950">Pick a date, duration and slot</h2>
+          <h2 className="text-sm font-semibold text-aviation-950">Pick a date, duration and slot</h2>
           <p className="mt-1 text-xs text-ink-muted">
             All times IST. Book at least {settings.min_advance_hours} hours ahead · max{" "}
             {settings.max_bookings_per_day} sessions per day.
@@ -512,7 +503,7 @@ export default function BookClient({
                     setDateKey(key);
                     setSlotStart(null);
                   }}
-                  className={`w-[68px] shrink-0 rounded-xl border px-2 py-2.5 text-center transition ${
+                  className={`w-[68px] shrink-0 rounded border px-2 py-2.5 text-center transition ${
                     active
                       ? "border-aviation bg-aviation text-white"
                       : closed
@@ -525,7 +516,7 @@ export default function BookClient({
                   <span className="block text-[11px] font-semibold uppercase">
                     {WEEKDAY_SHORT[weekdayOfKey(key)]}
                   </span>
-                  <span className="block text-lg font-bold leading-tight">{d}</span>
+                  <span className="block text-sm font-semibold leading-tight">{d}</span>
                   <span className="block text-[11px]">
                     {new Date(Date.UTC(2000, m - 1, 1)).toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" })}
                   </span>
@@ -562,7 +553,7 @@ export default function BookClient({
             Slots — {fmtDateIST(`${dateKey}T12:00:00+05:30`)}
           </span>
           {slots.length === 0 ? (
-            <p className="rounded-xl bg-surface-muted p-4 text-sm text-ink-muted">
+            <p className="rounded bg-surface-muted p-4 text-sm text-ink-muted">
               Closed on this day. Please pick another date.
             </p>
           ) : (
@@ -576,7 +567,7 @@ export default function BookClient({
                     type="button"
                     disabled={!available}
                     onClick={() => setSlotStart(slot.startISO)}
-                    className={`rounded-xl border px-3 py-2.5 text-left text-sm transition ${
+                    className={`rounded border px-3 py-2.5 text-left text-sm transition ${
                       active
                         ? "border-aviation bg-aviation text-white"
                         : available
@@ -600,13 +591,13 @@ export default function BookClient({
             </div>
           )}
 
-          <div className="mt-6 rounded-xl border border-surface-border bg-surface-muted/60 p-4">
+          <div className="mt-4 rounded border border-surface-border bg-surface-muted/60 p-4">
             <CapacityBar capacity={capacity} compact />
             <p className="mt-3 text-sm text-ink-secondary">
               Estimated usage for this {duration}-minute {category?.name ?? ""} session:{" "}
-              <span className="font-bold text-aviation-950">~{estimate} units</span> · remaining after
+              <span className="font-semibold text-aviation-950">~{estimate} units</span> · remaining after
               booking:{" "}
-              <span className={`font-bold ${insufficient ? "text-rose-700" : "text-aviation-950"}`}>
+              <span className={`font-semibold ${insufficient ? "text-rose-700" : "text-aviation-950"}`}>
                 {remainingAfter} units
               </span>
             </p>
@@ -623,13 +614,13 @@ export default function BookClient({
 
       {step === 3 ? (
         <Card>
-          <h2 className="text-lg font-bold text-aviation-950">Review your booking</h2>
+          <h2 className="text-sm font-semibold text-aviation-950">Review your booking</h2>
           <dl className="mt-4 space-y-2.5 text-sm">
-            <div className="flex justify-between gap-4">
+            <div className="flex justify-between gap-3">
               <dt className="text-ink-muted">Category</dt>
               <dd className="font-medium text-aviation-950">{category?.name ?? "—"}</dd>
             </div>
-            <div className="flex justify-between gap-4">
+            <div className="flex justify-between gap-3">
               <dt className="text-ink-muted">Project</dt>
               <dd className="font-medium text-aviation-950">
                 {selectedProject ? `${selectedProject.title} (existing)` : title.trim() || "—"}
@@ -647,27 +638,27 @@ export default function BookClient({
                 <dd className="mt-0.5 whitespace-pre-wrap text-ink-secondary">{requirements.trim()}</dd>
               </div>
             ) : null}
-            <div className="flex justify-between gap-4">
+            <div className="flex justify-between gap-3">
               <dt className="text-ink-muted">Files to upload</dt>
               <dd className="font-medium text-aviation-950">
                 {files.length ? files.map((f) => f.name).join(", ") : "None"}
               </dd>
             </div>
-            <div className="flex justify-between gap-4">
+            <div className="flex justify-between gap-3">
               <dt className="text-ink-muted">When</dt>
               <dd className="font-medium text-aviation-950">
                 {selectedSlot ? fmtDateTimeIST(selectedSlot.startISO) : "No slot selected"}
               </dd>
             </div>
-            <div className="flex justify-between gap-4">
+            <div className="flex justify-between gap-3">
               <dt className="text-ink-muted">Duration</dt>
               <dd className="font-medium text-aviation-950">{duration} minutes</dd>
             </div>
-            <div className="flex justify-between gap-4">
+            <div className="flex justify-between gap-3">
               <dt className="text-ink-muted">Estimated usage</dt>
               <dd className="font-medium text-aviation-950">~{estimate} units</dd>
             </div>
-            <div className="flex justify-between gap-4">
+            <div className="flex justify-between gap-3">
               <dt className="text-ink-muted">Capacity remaining after</dt>
               <dd className={`font-medium ${insufficient ? "text-rose-700" : "text-aviation-950"}`}>
                 {remainingAfter} of {capacity.total_capacity} units
@@ -711,8 +702,7 @@ export default function BookClient({
             onClick={confirm}
             className={btnPrimary}
           >
-            <CalendarCheck className="h-4 w-4" />
-            {busy ? "Confirming…" : "Confirm Booking"}
+                        {busy ? "Confirming…" : "Confirm Booking"}
           </button>
         )}
       </div>

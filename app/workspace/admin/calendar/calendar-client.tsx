@@ -118,7 +118,7 @@ export default function CalendarClient({
     const inMonth = dateKey.slice(0, 7) === anchor.slice(0, 7);
     return (
       <div
-        className={`rounded-xl border p-2 ${
+        className={`rounded border p-2 ${
           tall ? "min-h-[220px]" : "min-h-[104px]"
         } ${
           blocked.length || closed
@@ -134,7 +134,7 @@ export default function CalendarClient({
             setAnchor(dateKey);
             setView("day");
           }}
-          className="mb-1 text-xs font-bold text-aviation-950 hover:underline"
+          className="mb-1 text-xs font-semibold text-aviation-950 hover:underline"
         >
           {Number(dateKey.slice(8, 10))}
           {dateKey === todayKey ? <span className="ml-1 font-semibold text-aviation-600">Today</span> : null}
@@ -190,7 +190,7 @@ export default function CalendarClient({
           <button type="button" className={btnSmall} onClick={() => move(1)} aria-label="Next">
             <ChevronRight className="h-4 w-4" />
           </button>
-          <h2 className="ml-1 text-base font-bold text-aviation-950">{title}</h2>
+          <h2 className="ml-1 text-base font-semibold text-aviation-950">{title}</h2>
         </div>
         <div className="flex overflow-hidden rounded-lg border border-surface-border text-xs font-semibold">
           {(["month", "week", "day"] as View[]).map((v) => (
@@ -273,12 +273,12 @@ export default function CalendarClient({
       {selected ? (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={() => setSelected(null)}>
           <div
-            className="h-full w-full max-w-sm overflow-y-auto bg-white p-5 shadow-xl"
+            className="h-full w-full max-w-sm overflow-y-auto bg-white p-3 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-start justify-between gap-2">
               <div>
-                <h3 className="text-base font-bold text-aviation-950">{selected.booking_code}</h3>
+                <h3 className="text-base font-semibold text-aviation-950">{selected.booking_code}</h3>
                 <p className="text-xs text-ink-muted">{selected.cw_projects?.title ?? "Project"}</p>
               </div>
               <button type="button" className={btnSmall} onClick={() => setSelected(null)} aria-label="Close">

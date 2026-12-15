@@ -163,7 +163,7 @@ export default function UsageClient({
     <div>
       <FeedbackBanner feedback={feedback} />
 
-      <div className="mb-4 flex items-start gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">
+      <div className="mb-4 flex items-start gap-3 rounded border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">
         <Info className="mt-0.5 h-5 w-5 shrink-0 text-sky-600" />
         <p>
           This is an <strong>admin-controlled tracker</strong>, not live Claude data. Bookings reserve estimated
@@ -180,7 +180,7 @@ export default function UsageClient({
 
       {state.state !== "normal" ? (
         <div
-          className={`mb-4 flex items-start gap-3 rounded-2xl border p-4 text-sm ${
+          className={`mb-4 flex items-start gap-3 rounded border p-4 text-sm ${
             state.state === "approaching"
               ? "border-amber-200 bg-amber-50 text-amber-900"
               : "border-rose-200 bg-rose-50 text-rose-800"
@@ -214,14 +214,14 @@ export default function UsageClient({
           <span>Reset: {capacity.reset_period}{capacity.next_reset_at ? ` · next ${fmtDateTimeIST(capacity.next_reset_at)}` : ""}</span>
         </div>
         {consumption.daily.some((d) => d.usage > 0) ? (
-          <div className="mt-4 h-44 w-full">
+          <div className="mt-3 h-28 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={consumption.daily} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#eae9e4" vertical={false} />
                 <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#8a877f" }} axisLine={false} tickLine={false} interval={1} />
                 <YAxis tick={{ fontSize: 11, fill: "#8a877f" }} axisLine={false} tickLine={false} />
                 <Tooltip />
-                <Bar dataKey="usage" name="Usage recorded" fill="#0b6e4f" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="usage" name="Usage recorded" fill="#0b6e4f" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -230,9 +230,9 @@ export default function UsageClient({
         )}
       </Card>
 
-      <div className="mb-4 grid gap-4 lg:grid-cols-2">
+      <div className="mb-4 grid gap-3 lg:grid-cols-2">
         <Card>
-          <h2 className="mb-1 text-sm font-bold text-aviation-950">Record actual usage from claude.ai</h2>
+          <h2 className="mb-1 text-sm font-semibold text-aviation-950">Record actual usage from claude.ai</h2>
           <p className="mb-3 text-xs text-ink-muted">
             Open claude.ai → Settings → Usage, read the percentage of your allowance used, and enter it here.
             It is converted to units against the total capacity ({capacity.total_capacity}).
@@ -253,7 +253,7 @@ export default function UsageClient({
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-sm font-bold text-aviation-950">Add / deduct / reset</h2>
+          <h2 className="mb-3 text-sm font-semibold text-aviation-950">Add / deduct / reset</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className={labelCls}>Units (+ add, − deduct)</label>
@@ -292,7 +292,7 @@ export default function UsageClient({
       </div>
 
       <Card className="mb-4">
-        <h2 className="mb-3 text-sm font-bold text-aviation-950">Capacity &amp; reset settings</h2>
+        <h2 className="mb-3 text-sm font-semibold text-aviation-950">Capacity &amp; reset settings</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className={labelCls}>Total capacity (units)</label>
@@ -345,7 +345,7 @@ export default function UsageClient({
         </button>
       </Card>
 
-      <h2 className="mb-2 text-sm font-bold text-aviation-950">Active per-booking allocations</h2>
+      <h2 className="mb-2 text-sm font-semibold text-aviation-950">Active per-booking allocations</h2>
       {reservations.length === 0 ? (
         <div className="mb-4">
           <EmptyState title="No active reservations" hint="Upcoming bookings reserve usage here until they complete or are cancelled." />
@@ -415,7 +415,7 @@ export default function UsageClient({
         </div>
       )}
 
-      <h2 className="mb-2 text-sm font-bold text-aviation-950">Usage history</h2>
+      <h2 className="mb-2 text-sm font-semibold text-aviation-950">Usage history</h2>
       {transactions.length === 0 ? (
         <EmptyState title="No usage transactions yet" hint="Recordings, adjustments, completions and resets will be logged here." />
       ) : (
