@@ -51,7 +51,7 @@ export default function WorkspaceResetPasswordPage() {
     }
     setDone(true);
     setTimeout(() => {
-      router.push("/workspace/dashboard");
+      router.push("/workspace/admin");
       router.refresh();
     }, 1500);
   }
@@ -69,7 +69,7 @@ export default function WorkspaceResetPasswordPage() {
         {done ? (
           <div className="text-center">
             <p className="mt-3 font-semibold text-aviation-950">Password updated</p>
-            <p className="mt-1 text-sm text-ink-muted">Taking you to your dashboard…</p>
+            <p className="mt-1 text-sm text-ink-muted">Taking you to the admin portal…</p>
           </div>
         ) : sessionState === "checking" ? (
           <p className="text-sm text-ink-muted">Checking your reset link…</p>

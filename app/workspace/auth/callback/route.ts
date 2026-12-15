@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 function safeNext(raw: string | null): string {
   if (raw && raw.startsWith("/workspace") && !raw.startsWith("//")) return raw;
-  return "/workspace/dashboard";
+  return "/workspace/admin";
 }
 
 /**

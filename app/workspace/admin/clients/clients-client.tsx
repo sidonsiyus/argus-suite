@@ -31,7 +31,8 @@ export default function ClientsClient({
   const filtered = useMemo(
     () =>
       profiles.filter((p) => {
-        if (roleFilter && p.role !== roleFilter) return false;
+        if (roleFilter === "guest" && !p.is_guest) return false;
+        if (roleFilter && roleFilter !== "guest" && p.role !== roleFilter) return false;
         if (search) {
           const q = search.toLowerCase();
           const hay = `${p.full_name ?? ""} ${p.email} ${p.phone ?? ""}`.toLowerCase();
@@ -71,6 +72,7 @@ export default function ClientsClient({
             <select className={inputCls} value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
               <option value="">All roles</option>
               <option value="client">Clients</option>
+              <option value="guest">Guests</option>
               <option value="admin">Admins</option>
             </select>
           </div>
@@ -78,7 +80,7 @@ export default function ClientsClient({
       </Card>
 
       {filtered.length === 0 ? (
-        <EmptyState title="No users match" hint="Registered clients will appear here once they sign up." />
+        <EmptyState title="No users match" hint="Guests who book will appear here." />
       ) : (
         <div className={tableWrapCls}>
           <table className={tableCls}>
@@ -104,10 +106,14 @@ export default function ClientsClient({
                     <td className={tdCls}>
                       <span className="font-semibold text-aviation-950">{clientName(p)}</span>
                       {isSelf ? <span className="block text-xs text-ink-muted">You</span> : null}
+                      {p.is_guest ? <span className="block text-xs text-ink-muted">Guest (no login)</span> : null}
                     </td>
                     <td className={tdCls}>{p.email}</td>
                     <td className={tdCls}>{p.phone ?? "—"}</td>
                     <td className={tdCls}>
+                      {p.is_guest ? (
+                        <span className="text-xs text-ink-muted">Guest</span>
+                      ) : (
                       <select
                         className={`${inputCls} !w-28 !py-1.5`}
                         value={p.role}
@@ -125,6 +131,7 @@ export default function ClientsClient({
                         <option value="client">Client</option>
                         <option value="admin">Admin</option>
                       </select>
+                      )}
                     </td>
                     <td className={tdCls}>
                       {p.suspended ? (
@@ -150,7 +157,7 @@ export default function ClientsClient({
                         <button
                           type="button" className={btnDanger} disabled={busy}
                           onClick={() => {
-                            if (!window.confirm(`Suspend ${clientName(p)}? They will lose portal access until unsuspended.`)) return;
+                            if (!window.confirm(`Suspend ${clientName(p)}? They will not be able to book until unsuspended.`)) return;
                             run(p.id, (s) => s.rpc("cw_set_client_suspended", { p_user_id: p.id, p_suspended: true }), `${clientName(p)} suspended.`);
                           }}
                         >

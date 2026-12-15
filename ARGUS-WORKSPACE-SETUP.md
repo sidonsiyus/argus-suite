@@ -1,9 +1,11 @@
 # Argus Workspace — Setup & Go-Live Guide
 
-Argus Workspace (`/workspace`) is a public-registration, usage-aware booking +
-project portal integrated into madebysid.space: clients book dedicated
-Claude-assisted work sessions (Coursework, Book Work, PowerPoint Presentations,
-Other Work), Sid manages everything from `/workspace/admin`.
+Argus Workspace (`/workspace`) is a guest-booking, usage-aware session portal
+integrated into madebysid.space. There is **no client login**: visitors book
+with name + email only and get a confirmation email with a private manage
+link (`/workspace/booking/<code>?token=…`) to view/cancel. The only login is
+the admin's (`/workspace/login` → `/workspace/admin`), where Sid manages
+bookings, guest clients, projects, files, usage and settings.
 
 Seeded defaults (all editable in Admin → Settings / Usage): Mon–Sat
 17:00–21:00 IST, 30/60/90-minute sessions, max 4 bookings/day, 12h minimum
@@ -30,18 +32,30 @@ In Vercel (project `argus-suite`) and locally in `.env.local`
 | `NEXT_PUBLIC_SUPABASE_URL` | Production + Preview | Supabase → Project Settings → API |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Production + Preview | Public key; RLS protects data |
 | `SUPABASE_SERVICE_ROLE_KEY` | Production (+ Preview if needed) | Server-only, never `NEXT_PUBLIC_`. Used by pre-existing coordinator routes; Argus Workspace itself uses RLS + RPCs |
+| `HOSTINGER_MAIL_TOKEN` | Production | Server-only. Sends guest confirmation + admin notification emails via `lib/hostinger-mail.js`. If unset/failing, bookings still succeed and the UI says the email could not be sent |
 
 Without the two public vars, `/workspace` renders with seeded defaults and a
-clear "not connected" setup notice; registration/booking stay disabled.
+clear "not connected" setup notice; booking stays disabled.
 No 500s in the unconfigured state.
 
 ## 2. Apply the database migration
 
-One migration, idempotent, safe to re-run:
+Two migrations, idempotent, safe to re-run, in order:
 
 ```
 supabase/migrations/20261215_argus_workspace.sql
+supabase/migrations/20261215_argus_workspace_guest_booking.sql
 ```
+
+The guest-booking migration drops the `cw_profiles → auth.users` FK (guest
+profiles have no auth user), adds `cw_profiles.is_guest` + a unique guest
+email index, adds `cw_bookings.guest_token_hash`, and creates the
+anon-callable RPCs `cw_create_guest_booking`, `cw_guest_booking` and
+`cw_guest_cancel_booking`. Anti-spam: max 3 active bookings and max 2
+bookings created per 24h per guest email; the admin email and any
+registered-account email are rejected in the guest flow; suspended guests
+cannot book; guests can never be promoted to admin. Only the SHA-256 hash
+of the manage token is stored.
 
 Apply it to the **existing** Supabase project (SQL Editor paste, or
 `supabase db push` if the CLI is linked). It creates only `cw_`-prefixed
@@ -73,16 +87,17 @@ require-coordinator fix.
 
 Dashboard → Authentication:
 
-- **Email confirmations: ON** (mandatory before booking; enforced again in
-  the `cw_create_booking` RPC via `email_confirmed_at`).
+- **Email confirmations: ON** (admin account hygiene; guests do not use
+  Supabase Auth at all).
 - **Site URL:** `https://www.madebysid.space`
 - **Redirect URLs:** add
   - `https://www.madebysid.space/workspace/auth/callback`
   - `https://madebysid.space/workspace/auth/callback`
   - preview equivalents, e.g. `https://*-<team>.vercel.app/workspace/auth/callback`
   - `http://localhost:3000/workspace/auth/callback` for local dev
-- Open registration stays **enabled** (anyone can sign up; role is forced to
-  client server-side).
+- Public sign-up is not used by Argus Workspace anymore (`/workspace/register`
+  redirects to the guest booking form; `/workspace/login` accepts admins only
+  and signs anyone else straight back out).
 - Optional: customise the confirmation/reset email templates with
   "Argus Workspace" branding; configure custom SMTP for deliverability.
 
@@ -96,10 +111,12 @@ setup needed; verify in Dashboard → Storage that `cw-files` is **private**.
 
 ## 5. Admin provisioning
 
-1. Register at `/workspace/register` with **sgsjawah@gmail.com** (or sign in
-   if the auth user already exists — the migration backfill already granted
-   admin to that email).
-2. Verify the email, log in → redirected to `/workspace/admin`.
+1. Sign in at `/workspace/login` with **sgsjawah@gmail.com** (the migration
+   backfill already granted admin to that email; use Forgot password if
+   needed).
+2. You land on `/workspace/admin`. Guests appear in Admin → Clients marked
+   "Guest (no login)"; suspending a guest blocks further bookings from that
+   email.
 3. Confirm defaults in Admin → Settings (working days/hours/durations/
    cutoffs), Admin → Settings → Categories (usage per 30 min), and
    Admin → Claude Usage (total capacity, reset schedule, thresholds).
@@ -127,10 +144,17 @@ Cancel releases the reservation; completion reconciles estimated vs actual
 usage into `cw_usage_transactions` (full history, never overwritten).
 All times stored UTC, displayed Asia/Kolkata.
 
-Known limits: rate limiting is enforced indirectly (max bookings/day,
-advance window, auth rate limits in Supabase); there is no per-IP limiter on
-the RPCs. Email notifications are prepared (in-app notifications exist;
-`cw_notifications` is the outbox) but no email provider is wired yet.
+Guest flow: `POST /api/workspace/guest-booking` (zod validation + per-IP
+rate limit) calls `cw_create_guest_booking`, then emails the guest a
+confirmation with the manage link and emails the admin a short notification,
+both via Hostinger (`HOSTINGER_MAIL_TOKEN`). Email failure never fails the
+booking; the response/UI report `email_sent` honestly. Guests cannot upload
+files or track projects — deliverables are handled by the admin (Admin →
+Projects/Files) and shared outside the portal or by email.
+
+Known limits: the per-IP limiter is the existing tracking limiter
+(20 requests/minute, database-backed with in-memory fallback); the hard
+anti-spam limits are the per-email caps in the RPC.
 
 ## 8. Acceptance checklist
 

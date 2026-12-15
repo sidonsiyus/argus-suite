@@ -9,6 +9,7 @@ export interface CwProfile {
   full_name: string | null;
   phone: string | null;
   role: CwRole;
+  is_guest?: boolean;
   suspended: boolean;
   created_at: string;
   updated_at: string;

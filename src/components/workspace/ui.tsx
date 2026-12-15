@@ -126,16 +126,10 @@ export function PublicHeader({ signedIn = false, isAdmin = false }: { signedIn?:
           <Link href="/workspace/services" className="hover:text-aviation-800">Services</Link>
           <Link href="/workspace/availability" className="hover:text-aviation-800">Availability</Link>
           <Link href="/workspace/book" className="hover:text-aviation-800">Book</Link>
-          {signedIn ? (
-            <>
-              {isAdmin ? <Link href="/workspace/admin" className="hover:text-aviation-800">Admin</Link> : null}
-              <Link href="/workspace/dashboard" className="font-medium text-aviation-900 hover:underline">Dashboard</Link>
-            </>
+          {signedIn && isAdmin ? (
+            <Link href="/workspace/admin" className="font-medium text-aviation-900 hover:underline">Admin</Link>
           ) : (
-            <>
-              <Link href="/workspace/login" className="hover:text-aviation-800">Login</Link>
-              <Link href="/workspace/register" className="font-medium text-aviation-900 hover:underline">Register</Link>
-            </>
+            <Link href="/workspace/login" className="text-xs text-ink-muted hover:text-aviation-800">Admin login</Link>
           )}
         </nav>
       </div>
@@ -178,14 +172,9 @@ export function PortalShell({
 }
 
 export const CLIENT_NAV: NavItem[] = [
-  { href: "/workspace/dashboard", label: "Dashboard" },
   { href: "/workspace/book", label: "Book" },
-  { href: "/workspace/calendar", label: "Calendar" },
-  { href: "/workspace/bookings", label: "Bookings" },
-  { href: "/workspace/projects", label: "Projects" },
-  { href: "/workspace/files", label: "Files" },
-  { href: "/workspace/notifications", label: "Notifications" },
-  { href: "/workspace/profile", label: "Profile" },
+  { href: "/workspace/availability", label: "Availability" },
+  { href: "/workspace/services", label: "Services" },
 ];
 
 export const ADMIN_NAV: NavItem[] = [
