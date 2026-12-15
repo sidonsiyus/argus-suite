@@ -240,5 +240,6 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/workspace/admin/files", label: "Files" },
   { href: "/workspace/admin/reports", label: "Reports" },
   { href: "/workspace/admin/notifications", label: "Notifications" },
+  { href: "/workspace/admin/settings#availability", label: "Availability" },
   { href: "/workspace/admin/settings", label: "Settings" },
 ];

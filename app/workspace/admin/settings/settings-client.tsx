@@ -108,8 +108,10 @@ function GeneralSettings({ settings }: { settings: any }) {
   }
 
   return (
-    <Card className="mb-4">
-      <h2 className="mb-3 text-sm font-semibold text-white">General &amp; booking rules</h2>
+    <Card className="mb-4" >
+      <div id="availability" className="scroll-mt-24" />
+      <h2 className="mb-1 text-sm font-semibold text-white">Availability &amp; slot timings</h2>
+      <p className="mb-3 text-[13px] text-slate-400">Working days, daily start/end time, session durations and slot interval. Changes apply to the public booking page immediately after saving. Use overrides and blocked periods below for holidays or one-off changes.</p>
       <FeedbackBanner feedback={feedback} />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <div>
