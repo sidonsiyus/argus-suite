@@ -138,14 +138,9 @@ export function PublicHeader({ signedIn = false, isAdmin = false }: { signedIn?:
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0a0c10]">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
-        <Link href="/workspace" className="group flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-argus-600 text-sm font-semibold text-white">
-            A
-          </span>
-          <span className="leading-tight">
-            <span className="block text-[15px] font-bold tracking-tight text-white">Argus Workspace</span>
-            <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Your Work, Powered by Claude</span>
-          </span>
+        <Link href="/workspace" className="flex items-baseline gap-1.5">
+          <span className="text-lg font-medium tracking-tight text-white">Workspace</span>
+          <span className="h-1.5 w-1.5 rounded-full bg-argus-500" aria-hidden="true" />
         </Link>
         <nav className="flex items-center gap-1 text-sm font-medium text-slate-300">
           <Link href="/workspace/services" className="aw-nav-link rounded-lg px-3 py-1.5 hover:bg-white/[0.05] hover:text-white">
