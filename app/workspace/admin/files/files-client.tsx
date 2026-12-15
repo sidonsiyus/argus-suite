@@ -15,9 +15,9 @@ import {
 } from "../shared";
 
 const KIND_STYLES: Record<string, string> = {
-  submission: "border-sky-200 bg-sky-50 text-sky-700",
-  deliverable: "border-argus-200 bg-argus-50 text-argus-700",
-  draft: "border-violet-200 bg-violet-50 text-violet-700",
+  submission: "border-sky-400/30 bg-sky-400/10 text-sky-300",
+  deliverable: "border-argus-400/30 bg-argus-500/10 text-argus-300",
+  draft: "border-violet-400/30 bg-violet-400/10 text-violet-300",
 };
 
 export default function FilesClient({
@@ -143,17 +143,17 @@ export default function FilesClient({
               {filtered.map((f) => (
                 <tr key={f.id} className={rowCls}>
                   <td className={tdCls}>
-                    <span className="font-semibold text-argus-900">{f.file_name}</span>
-                    {f.mime_type ? <span className="block text-xs text-slate-500">{f.mime_type}</span> : null}
+                    <span className="font-semibold text-white">{f.file_name}</span>
+                    {f.mime_type ? <span className="block text-xs text-slate-400">{f.mime_type}</span> : null}
                   </td>
                   <td className={tdCls}>
-                    <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold capitalize ${KIND_STYLES[f.kind] ?? "border-gray-200 bg-gray-50 text-gray-600"}`}>
+                    <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold capitalize ${KIND_STYLES[f.kind] ?? "border-white/10 bg-white/[0.03] text-slate-300"}`}>
                       {f.kind}
                     </span>
                   </td>
                   <td className={tdCls}>{clientName(profilesById[f.client_id])}</td>
                   <td className={tdCls}>
-                    <Link href={`/workspace/admin/projects/${f.project_id}`} className="font-medium text-argus-700 hover:underline">
+                    <Link href={`/workspace/admin/projects/${f.project_id}`} className="font-medium text-argus-300 hover:underline">
                       {projectsById[f.project_id]?.title ?? "Open project"}
                     </Link>
                   </td>
@@ -175,7 +175,7 @@ export default function FilesClient({
           </table>
         </div>
       )}
-      <p className="mt-2 text-xs text-slate-500">
+      <p className="mt-2 text-xs text-slate-400">
         {filtered.length} of {files.length} files · {formatBytes(totalBytes)} total. Downloads use short-lived signed links.
       </p>
     </div>

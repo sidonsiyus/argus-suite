@@ -57,9 +57,9 @@ export default function WorkspaceResetPasswordPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-10">
-      <h1 className="text-base font-semibold tracking-tight text-argus-900">Set a new password</h1>
-      <p className="mt-1 text-sm text-slate-500">Choose a new password for your Argus Workspace account.</p>
+    <div className="aw-fade-up mx-auto max-w-md px-4 py-12">
+      <h1 className="text-base font-semibold tracking-tight text-white">Set a new password</h1>
+      <p className="mt-1 text-sm text-slate-400">Choose a new password for your Argus Workspace account.</p>
       {!configured ? (
         <div className="mt-4">
           <SetupNotice />
@@ -68,22 +68,22 @@ export default function WorkspaceResetPasswordPage() {
       <Card className="mt-4">
         {done ? (
           <div className="text-center">
-            <p className="mt-3 font-semibold text-argus-900">Password updated</p>
-            <p className="mt-1 text-sm text-slate-500">Taking you to the admin portal…</p>
+            <p className="mt-3 font-semibold text-white">Password updated</p>
+            <p className="mt-1 text-sm text-slate-400">Taking you to the admin portal…</p>
           </div>
         ) : sessionState === "checking" ? (
-          <p className="text-sm text-slate-500">Checking your reset link…</p>
+          <p className="text-sm text-slate-400">Checking your reset link…</p>
         ) : sessionState === "missing" ? (
           <div>
-            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            <p className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-sm text-amber-200">
               This page needs a valid password-reset link (or an active signed-in session). The link may have
               expired — request a fresh one.
             </p>
             <Link href="/workspace/forgot-password" className={`${btnPrimary} mt-4 w-full`}>
               Request a new reset link
             </Link>
-            <p className="mt-3 text-center text-sm text-slate-500">
-              <Link href="/workspace/login" className="font-semibold text-argus-700 hover:underline">
+            <p className="mt-3 text-center text-sm text-slate-400">
+              <Link href="/workspace/login" className="font-semibold text-argus-300 hover:underline">
                 Back to Login
               </Link>
             </p>
@@ -119,7 +119,7 @@ export default function WorkspaceResetPasswordPage() {
               />
             </div>
             {error ? (
-              <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+              <p role="alert" className="rounded-lg border border-rose-400/30 bg-rose-400/10 px-3 py-2 text-sm text-rose-300">
                 {error}
               </p>
             ) : null}

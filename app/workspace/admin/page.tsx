@@ -183,7 +183,7 @@ export default async function AdminOverviewPage({
       </Card>
 
       {pendingRequests.length > 0 ? (
-        <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="mb-4 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
           {pendingRequests.length} client request{pendingRequests.length === 1 ? "" : "s"} waiting
           (reschedule / cancellation).{" "}
           <Link href="/workspace/admin/bookings" className="font-semibold underline">
@@ -209,8 +209,8 @@ export default async function AdminOverviewPage({
 
       <Card className="mb-4">
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-base font-semibold text-argus-900">Claude usage capacity</h2>
-          <Link href="/workspace/admin/usage" className="text-xs font-semibold text-argus-700 underline">
+          <h2 className="text-base font-semibold text-white">Claude usage capacity</h2>
+          <Link href="/workspace/admin/usage" className="text-xs font-semibold text-argus-300 underline">
             Manage usage
           </Link>
         </div>
@@ -218,18 +218,18 @@ export default async function AdminOverviewPage({
       </Card>
 
       <Card>
-        <h2 className="mb-2 text-base font-semibold text-argus-900">Recent activity</h2>
+        <h2 className="mb-2 text-base font-semibold text-white">Recent activity</h2>
         {feed.length === 0 ? (
           <EmptyState title="No activity yet" hint="Registrations, bookings and project updates will appear here." />
         ) : (
-          <ul className="divide-y divide-slate-200/70">
+          <ul className="divide-y divide-white/[0.07]">
             {feed.map((item) => (
               <li key={item.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
                 <div className="min-w-0">
-                  <p className="text-sm text-slate-800">{item.title}</p>
-                  <p className="text-xs capitalize text-slate-500">{item.meta}</p>
+                  <p className="text-sm text-slate-200">{item.title}</p>
+                  <p className="text-xs capitalize text-slate-400">{item.meta}</p>
                 </div>
-                <span className="whitespace-nowrap text-xs text-slate-500">{fmtDateTimeIST(item.at)}</span>
+                <span className="whitespace-nowrap text-xs text-slate-400">{fmtDateTimeIST(item.at)}</span>
               </li>
             ))}
           </ul>

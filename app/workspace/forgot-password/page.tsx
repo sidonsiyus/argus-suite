@@ -36,9 +36,9 @@ export default function WorkspaceForgotPasswordPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-10">
-      <h1 className="text-base font-semibold tracking-tight text-argus-900">Forgot your password?</h1>
-      <p className="mt-1 text-sm text-slate-500">
+    <div className="aw-fade-up mx-auto max-w-md px-4 py-12">
+      <h1 className="text-base font-semibold tracking-tight text-white">Forgot your password?</h1>
+      <p className="mt-1 text-sm text-slate-400">
         Enter your account email and we will send you a link to set a new password.
       </p>
       {!configured ? (
@@ -49,9 +49,9 @@ export default function WorkspaceForgotPasswordPage() {
       <Card className="mt-4">
         {sent ? (
           <div className="text-center">
-            <p className="mt-3 font-semibold text-argus-900">Check your email</p>
-            <p className="mt-1 text-sm text-slate-500">
-              If an account exists for <span className="font-medium text-argus-900">{email.trim()}</span>, a
+            <p className="mt-3 font-semibold text-white">Check your email</p>
+            <p className="mt-1 text-sm text-slate-400">
+              If an account exists for <span className="font-medium text-white">{email.trim()}</span>, a
               password-reset link is on its way. The link expires soon, so use it promptly.
             </p>
             <Link href="/workspace/login" className={`${btnPrimary} mt-5`}>
@@ -75,7 +75,7 @@ export default function WorkspaceForgotPasswordPage() {
               />
             </div>
             {error ? (
-              <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+              <p role="alert" className="rounded-lg border border-rose-400/30 bg-rose-400/10 px-3 py-2 text-sm text-rose-300">
                 {error}
               </p>
             ) : null}
@@ -84,9 +84,9 @@ export default function WorkspaceForgotPasswordPage() {
             </button>
           </form>
         )}
-        <p className="mt-4 text-center text-sm text-slate-500">
+        <p className="mt-4 text-center text-sm text-slate-400">
           Remembered it?{" "}
-          <Link href="/workspace/login" className="font-semibold text-argus-700 hover:underline">
+          <Link href="/workspace/login" className="font-semibold text-argus-300 hover:underline">
             Sign in
           </Link>
         </p>

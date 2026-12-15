@@ -109,7 +109,7 @@ function GeneralSettings({ settings }: { settings: any }) {
 
   return (
     <Card className="mb-4">
-      <h2 className="mb-3 text-sm font-semibold text-argus-900">General &amp; booking rules</h2>
+      <h2 className="mb-3 text-sm font-semibold text-white">General &amp; booking rules</h2>
       <FeedbackBanner feedback={feedback} />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <div>
@@ -123,7 +123,7 @@ function GeneralSettings({ settings }: { settings: any }) {
         <div>
           <label className={labelCls}>Timezone</label>
           <input className={inputCls} value={`${settings.timezone ?? "Asia/Kolkata"} (IST)`} disabled />
-          <p className="mt-1 text-xs text-slate-500">All session times are shown and booked in IST.</p>
+          <p className="mt-1 text-xs text-slate-400">All session times are shown and booked in IST.</p>
         </div>
       </div>
 
@@ -139,8 +139,8 @@ function GeneralSettings({ settings }: { settings: any }) {
                 onClick={() => toggleDay(d.value)}
                 className={`rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${
                   active
-                    ? "border-argus-600 bg-argus-600 text-white"
-                    : "border-slate-200 bg-white text-slate-500 hover:bg-slate-100"
+                    ? "border-argus-400 bg-gradient-to-b from-argus-500 to-argus-600 text-white shadow-[0_0_20px_rgba(37,99,235,0.5)]"
+                    : "border-white/10 bg-white/[0.04] text-slate-400 hover:bg-white/[0.05]"
                 }`}
               >
                 {d.label}
@@ -235,8 +235,8 @@ function OverridesManager({ overrides }: { overrides: any[] }) {
 
   return (
     <Card className="mb-4">
-      <h2 className="mb-1 text-sm font-semibold text-argus-900">Availability overrides</h2>
-      <p className="mb-3 text-xs text-slate-500">
+      <h2 className="mb-1 text-sm font-semibold text-white">Availability overrides</h2>
+      <p className="mb-3 text-xs text-slate-400">
         Open a normally-closed day, close a working day, or set custom hours for one date (IST).
       </p>
       <FeedbackBanner feedback={feedback} />
@@ -275,7 +275,7 @@ function OverridesManager({ overrides }: { overrides: any[] }) {
       </div>
 
       {overrides.length === 0 ? (
-        <p className="mt-4 text-sm text-slate-500">No overrides — the regular working days and hours apply.</p>
+        <p className="mt-4 text-sm text-slate-400">No overrides — the regular working days and hours apply.</p>
       ) : (
         <div className={`${tableWrapCls} mt-4`}>
           <table className={tableCls}>
@@ -294,9 +294,9 @@ function OverridesManager({ overrides }: { overrides: any[] }) {
                   <td className={tdCls}>{fmtDateIST(istWallToUtc(o.date, "12:00"))}</td>
                   <td className={tdCls}>
                     {o.is_open ? (
-                      <span className="inline-flex rounded-full border border-argus-200 bg-argus-50 px-2 py-0.5 text-[11px] font-semibold text-argus-700">Open</span>
+                      <span className="inline-flex rounded-full border border-argus-400/30 bg-argus-500/10 px-2 py-0.5 text-[11px] font-semibold text-argus-300">Open</span>
                     ) : (
-                      <span className="inline-flex rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700">Closed</span>
+                      <span className="inline-flex rounded-full border border-rose-400/30 bg-rose-400/10 px-2 py-0.5 text-[11px] font-semibold text-rose-300">Closed</span>
                     )}
                   </td>
                   <td className={tdCls}>
@@ -373,8 +373,8 @@ function BlockedManager({ blockedPeriods }: { blockedPeriods: any[] }) {
 
   return (
     <Card className="mb-4">
-      <h2 className="mb-1 text-sm font-semibold text-argus-900">Blocked periods &amp; holidays</h2>
-      <p className="mb-3 text-xs text-slate-500">
+      <h2 className="mb-1 text-sm font-semibold text-white">Blocked periods &amp; holidays</h2>
+      <p className="mb-3 text-xs text-slate-400">
         Breaks, holidays and blocked time (IST). Existing bookings inside a new block are not auto-cancelled.
       </p>
       <FeedbackBanner feedback={feedback} />
@@ -410,7 +410,7 @@ function BlockedManager({ blockedPeriods }: { blockedPeriods: any[] }) {
       </div>
 
       {blockedPeriods.length === 0 ? (
-        <p className="mt-4 text-sm text-slate-500">No blocked periods scheduled.</p>
+        <p className="mt-4 text-sm text-slate-400">No blocked periods scheduled.</p>
       ) : (
         <div className={`${tableWrapCls} mt-4`}>
           <table className={tableCls}>
@@ -538,20 +538,20 @@ function CategoriesManager({ categories }: { categories: any[] }) {
   return (
     <Card className="mb-4">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-argus-900">Service categories</h2>
+        <h2 className="text-sm font-semibold text-white">Service categories</h2>
         <button type="button" className={btnSecondary} onClick={() => { resetForm(); setShowForm(true); }}>
           <Plus className="h-4 w-4" /> Add category
         </button>
       </div>
-      <p className="mb-3 text-xs text-slate-500">
+      <p className="mb-3 text-xs text-slate-400">
         Usage per 30 minutes drives the estimated units reserved for each booking. Deactivated categories
         disappear from the booking form but keep their history.
       </p>
       <FeedbackBanner feedback={feedback} />
 
       {showForm ? (
-        <div className="mb-4 rounded border border-slate-200 bg-slate-100/50 p-4">
-          <h3 className="mb-3 text-sm font-semibold text-argus-900">{editingId ? "Edit category" : "New category"}</h3>
+        <div className="mb-4 rounded border border-white/10 bg-white/[0.04] p-4">
+          <h3 className="mb-3 text-sm font-semibold text-white">{editingId ? "Edit category" : "New category"}</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className={labelCls}>Name *</label>
@@ -574,7 +574,7 @@ function CategoriesManager({ categories }: { categories: any[] }) {
                 <label className={labelCls}>Usage units per 30 min</label>
                 <input type="number" min="0" step="0.5" className={inputCls} value={usagePer30} onChange={(e) => setUsagePer30(e.target.value)} />
               </div>
-              <label className="flex items-center gap-2 text-sm font-medium text-slate-800">
+              <label className="flex items-center gap-2 text-sm font-medium text-slate-200">
                 <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} className="h-4 w-4 accent-blue-600" />
                 Active (bookable)
               </label>
@@ -617,16 +617,16 @@ function CategoriesManager({ categories }: { categories: any[] }) {
                     </div>
                   </td>
                   <td className={tdCls}>
-                    <span className="font-semibold text-argus-900">{c.name}</span>
-                    <span className="block text-xs text-slate-500">{c.slug}</span>
-                    {c.description ? <span className="block max-w-[360px] truncate text-xs text-slate-500">{c.description}</span> : null}
+                    <span className="font-semibold text-white">{c.name}</span>
+                    <span className="block text-xs text-slate-400">{c.slug}</span>
+                    {c.description ? <span className="block max-w-[360px] truncate text-xs text-slate-400">{c.description}</span> : null}
                   </td>
                   <td className={tdCls}>{c.usage_per_30min} units</td>
                   <td className={tdCls}>
                     {c.is_active ? (
-                      <span className="inline-flex rounded-full border border-argus-200 bg-argus-50 px-2 py-0.5 text-[11px] font-semibold text-argus-700">Active</span>
+                      <span className="inline-flex rounded-full border border-argus-400/30 bg-argus-500/10 px-2 py-0.5 text-[11px] font-semibold text-argus-300">Active</span>
                     ) : (
-                      <span className="inline-flex rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-[11px] font-semibold text-gray-600">Inactive</span>
+                      <span className="inline-flex rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[11px] font-semibold text-slate-300">Inactive</span>
                     )}
                   </td>
                   <td className={tdCls}>

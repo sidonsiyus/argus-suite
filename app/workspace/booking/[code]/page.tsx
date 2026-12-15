@@ -80,56 +80,56 @@ function ManageBooking() {
     ["confirmed", "reschedule_requested", "cancel_requested"].includes(booking.status);
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8">
+    <div className="aw-fade-up mx-auto max-w-2xl px-4 py-10">
       <PageTitle title="Your booking" subtitle={code ? `Booking code ${code}` : undefined} />
       {error ? (
         <Card>
-          <p role="alert" className="text-sm text-rose-700">{error}</p>
-          <p className="mt-2 text-sm text-slate-500">
-            Need help? <Link href="/workspace" className="font-medium text-argus-700 hover:underline">Argus Workspace</Link>
+          <p role="alert" className="text-sm text-rose-300">{error}</p>
+          <p className="mt-2 text-sm text-slate-400">
+            Need help? <Link href="/workspace" className="font-medium text-argus-300 hover:underline">Argus Workspace</Link>
           </p>
         </Card>
       ) : !booking ? (
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-slate-400">Loading…</p>
       ) : (
         <Card>
           {notice ? (
-            <p className="mb-3 rounded border border-argus-200 bg-argus-50 px-3 py-2 text-sm text-argus-800">{notice}</p>
+            <p className="mb-3 rounded border border-argus-400/30 bg-argus-500/10 px-3 py-2 text-sm text-slate-100">{notice}</p>
           ) : null}
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between gap-3">
-              <dt className="text-slate-500">Status</dt>
+              <dt className="text-slate-400">Status</dt>
               <dd><StatusBadge status={booking.status} /></dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-slate-500">Name</dt>
-              <dd className="font-medium text-argus-900">{booking.guest_name}</dd>
+              <dt className="text-slate-400">Name</dt>
+              <dd className="font-medium text-white">{booking.guest_name}</dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-slate-500">Work</dt>
-              <dd className="font-medium text-argus-900">{booking.project_title} ({booking.category_name})</dd>
+              <dt className="text-slate-400">Work</dt>
+              <dd className="font-medium text-white">{booking.project_title} ({booking.category_name})</dd>
             </div>
             {booking.requirements ? (
               <div>
-                <dt className="text-slate-500">Details</dt>
-                <dd className="mt-0.5 whitespace-pre-wrap text-slate-600">{booking.requirements}</dd>
+                <dt className="text-slate-400">Details</dt>
+                <dd className="mt-0.5 whitespace-pre-wrap text-slate-300">{booking.requirements}</dd>
               </div>
             ) : null}
             <div className="flex justify-between gap-3">
-              <dt className="text-slate-500">When</dt>
-              <dd className="font-medium text-argus-900">{fmtDateTimeIST(booking.starts_at)}</dd>
+              <dt className="text-slate-400">When</dt>
+              <dd className="font-medium text-white">{fmtDateTimeIST(booking.starts_at)}</dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-slate-500">Duration</dt>
-              <dd className="font-medium text-argus-900">{booking.duration_minutes} minutes</dd>
+              <dt className="text-slate-400">Duration</dt>
+              <dd className="font-medium text-white">{booking.duration_minutes} minutes</dd>
             </div>
           </dl>
           {canCancel ? (
-            <div className="mt-4 border-t border-slate-200 pt-3">
+            <div className="mt-4 border-t border-white/10 pt-3">
               <button type="button" disabled={busy} onClick={cancelBooking} className={btnDanger}>
                 {busy ? "Cancelling…" : "Cancel this booking"}
               </button>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-400">
                 Free cancellation up to {booking.cancel_cutoff_hours} hours before the session.
                 {booking.contact_email ? ` To reschedule, contact ${booking.contact_email}.` : ""}
               </p>
@@ -146,7 +146,7 @@ function ManageBooking() {
 
 export default function GuestBookingPage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-2xl px-4 py-8 text-sm text-slate-500">Loading…</div>}>
+    <Suspense fallback={<div className="mx-auto max-w-2xl px-4 py-8 text-sm text-slate-400">Loading…</div>}>
       <ManageBooking />
     </Suspense>
   );

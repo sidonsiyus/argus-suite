@@ -15,7 +15,7 @@ export default async function WorkspaceBookPage({
   const { configured, settings, categories, capacity, bookedRanges, blockedPeriods, overrides } = data;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
+    <div className="aw-fade-up mx-auto max-w-3xl px-4 py-10">
       <PageTitle
         title="Book a session"
         subtitle="Name and email only — no account. Confirmation and manage link are emailed to you."
@@ -24,11 +24,11 @@ export default async function WorkspaceBookPage({
         <>
           <SetupNotice />
           <Card className="mt-4">
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-slate-400">
               Booking opens once Argus Workspace is connected to its database. Meanwhile you can{" "}
-              <Link href="/workspace/services" className="font-semibold text-argus-700 hover:underline">explore services</Link>{" "}
+              <Link href="/workspace/services" className="font-semibold text-argus-300 hover:underline">explore services</Link>{" "}
               and{" "}
-              <Link href="/workspace/availability" className="font-semibold text-argus-700 hover:underline">preview availability</Link>.
+              <Link href="/workspace/availability" className="font-semibold text-argus-300 hover:underline">preview availability</Link>.
             </p>
           </Card>
         </>

@@ -214,20 +214,20 @@ export default function ProjectDetailClient({
           <Card>
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={project.status} />
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-slate-400">
                 Created {fmtDateTimeIST(project.created_at)}
                 {project.completed_at ? ` · Completed ${fmtDateTimeIST(project.completed_at)}` : ""}
               </span>
             </div>
             {project.description ? (
-              <p className="mt-3 whitespace-pre-wrap text-sm text-slate-800">{project.description}</p>
+              <p className="mt-3 whitespace-pre-wrap text-sm text-slate-200">{project.description}</p>
             ) : (
-              <p className="mt-3 text-sm text-slate-500">No description provided.</p>
+              <p className="mt-3 text-sm text-slate-400">No description provided.</p>
             )}
             <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
               <div>
                 <dt className={labelCls}>Client</dt>
-                <dd>{clientName(project.cw_profiles)}<span className="block text-xs text-slate-500">{project.cw_profiles?.email}{project.cw_profiles?.phone ? ` · ${project.cw_profiles.phone}` : ""}</span></dd>
+                <dd>{clientName(project.cw_profiles)}<span className="block text-xs text-slate-400">{project.cw_profiles?.email}{project.cw_profiles?.phone ? ` · ${project.cw_profiles.phone}` : ""}</span></dd>
               </div>
               <div>
                 <dt className={labelCls}>Est. duration</dt>
@@ -245,16 +245,16 @@ export default function ProjectDetailClient({
           </Card>
 
           <Card>
-            <h2 className="mb-3 text-sm font-semibold text-argus-900">Sessions</h2>
+            <h2 className="mb-3 text-sm font-semibold text-white">Sessions</h2>
             {bookings.length === 0 ? (
-              <p className="text-sm text-slate-500">No sessions booked for this project yet.</p>
+              <p className="text-sm text-slate-400">No sessions booked for this project yet.</p>
             ) : (
-              <ul className="divide-y divide-slate-200/70">
+              <ul className="divide-y divide-white/[0.07]">
                 {bookings.map((b) => (
                   <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                     <span className="text-sm">
-                      <Link href="/workspace/admin/bookings" className="font-semibold text-argus-900 hover:underline">{b.booking_code}</Link>
-                      <span className="block text-xs text-slate-500">
+                      <Link href="/workspace/admin/bookings" className="font-semibold text-white hover:underline">{b.booking_code}</Link>
+                      <span className="block text-xs text-slate-400">
                         {fmtDateTimeIST(b.starts_at)} – {fmtTimeIST(b.ends_at)} · {b.duration_minutes} min · est {b.estimated_usage} units
                         {b.actual_usage != null ? ` · actual ${b.actual_usage}` : ""}
                       </span>
@@ -267,8 +267,8 @@ export default function ProjectDetailClient({
           </Card>
 
           <Card>
-            <h2 className="mb-3 text-sm font-semibold text-argus-900">Files</h2>
-            <div className="mb-4 rounded border border-slate-200 bg-slate-100/50 p-3">
+            <h2 className="mb-3 text-sm font-semibold text-white">Files</h2>
+            <div className="mb-4 rounded border border-white/10 bg-white/[0.04] p-3">
               <label className={labelCls}>Upload deliverable / draft</label>
               <div className="flex flex-wrap items-center gap-2">
                 <select className={`${inputCls} !w-36`} value={uploadKind} onChange={(e) => setUploadKind(e.target.value as any)}>
@@ -283,21 +283,21 @@ export default function ProjectDetailClient({
                   disabled={busy}
                   onChange={(e) => handleUpload(e.target.files?.[0])}
                 />
-                {uploadPct != null ? <span className="text-xs text-slate-500">Uploading… {uploadPct}%</span> : null}
+                {uploadPct != null ? <span className="text-xs text-slate-400">Uploading… {uploadPct}%</span> : null}
               </div>
-              <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
+              <p className="mt-1 flex items-center gap-1 text-xs text-slate-400">
                 <Upload className="h-3.5 w-3.5" /> Max 25 MB. The client is notified when the file lands.
               </p>
             </div>
             {files.length === 0 ? (
-              <p className="text-sm text-slate-500">No files yet — client submissions and your deliverables will appear here.</p>
+              <p className="text-sm text-slate-400">No files yet — client submissions and your deliverables will appear here.</p>
             ) : (
-              <ul className="divide-y divide-slate-200/70">
+              <ul className="divide-y divide-white/[0.07]">
                 {files.map((f) => (
                   <li key={f.id} className="flex items-center justify-between gap-2 py-2.5">
                     <span className="min-w-0 text-sm">
                       <span className="block truncate font-medium">{f.file_name}</span>
-                      <span className="block text-xs capitalize text-slate-500">
+                      <span className="block text-xs capitalize text-slate-400">
                         {f.kind} · {formatBytes(f.size_bytes)} · {fmtDateTimeIST(f.created_at)}
                       </span>
                     </span>
@@ -311,15 +311,15 @@ export default function ProjectDetailClient({
           </Card>
 
           <Card>
-            <h2 className="mb-3 text-sm font-semibold text-argus-900">Timeline</h2>
+            <h2 className="mb-3 text-sm font-semibold text-white">Timeline</h2>
             {timeline.length === 0 ? (
               <EmptyState title="No activity yet" hint="Status changes, updates and uploads will build the timeline." />
             ) : (
               <ul className="space-y-3">
                 {timeline.map((item) => (
-                  <li key={item.id} className={`rounded px-3 py-2.5 text-sm ${item.private ? "bg-amber-50" : "bg-slate-100/60"}`}>
+                  <li key={item.id} className={`rounded px-3 py-2.5 text-sm ${item.private ? "bg-amber-400/10" : "bg-white/[0.05]"}`}>
                     <p className="whitespace-pre-wrap">{item.title}</p>
-                    <p className="mt-0.5 text-xs capitalize text-slate-500">
+                    <p className="mt-0.5 text-xs capitalize text-slate-400">
                       {item.meta} · {fmtDateTimeIST(item.at)}
                     </p>
                   </li>
@@ -331,7 +331,7 @@ export default function ProjectDetailClient({
 
         <div className="space-y-3">
           <Card>
-            <h2 className="mb-3 text-sm font-semibold text-argus-900">Status workflow</h2>
+            <h2 className="mb-3 text-sm font-semibold text-white">Status workflow</h2>
             <label className={labelCls}>Project status</label>
             <select className={inputCls} value={status} onChange={(e) => setStatus(e.target.value)}>
               {Object.entries(PROJECT_STATUS_LABELS).map(([v, l]) => (
@@ -344,8 +344,8 @@ export default function ProjectDetailClient({
           </Card>
 
           <Card>
-            <h2 className="mb-1 text-sm font-semibold text-argus-900">Client-visible update</h2>
-            <p className="mb-3 text-xs text-slate-500">Posted to the project timeline the client sees, with a notification.</p>
+            <h2 className="mb-1 text-sm font-semibold text-white">Client-visible update</h2>
+            <p className="mb-3 text-xs text-slate-400">Posted to the project timeline the client sees, with a notification.</p>
             <textarea
               className={inputCls} rows={4} value={updateBody} onChange={(e) => setUpdateBody(e.target.value)}
               placeholder="e.g. First draft is ready — please review chapter 2 and share feedback."
@@ -356,8 +356,8 @@ export default function ProjectDetailClient({
           </Card>
 
           <Card>
-            <h2 className="mb-1 text-sm font-semibold text-argus-900">Private notes</h2>
-            <p className="mb-3 text-xs text-slate-500">Only admins see these. They also appear (marked private) in the timeline.</p>
+            <h2 className="mb-1 text-sm font-semibold text-white">Private notes</h2>
+            <p className="mb-3 text-xs text-slate-400">Only admins see these. They also appear (marked private) in the timeline.</p>
             <textarea
               className={inputCls} rows={3} value={noteBody} onChange={(e) => setNoteBody(e.target.value)}
               placeholder="Internal note…"
@@ -368,9 +368,9 @@ export default function ProjectDetailClient({
             {notes.length ? (
               <ul className="mt-3 space-y-2">
                 {notes.map((n) => (
-                  <li key={n.id} className="rounded-lg bg-amber-50 px-3 py-2 text-sm">
+                  <li key={n.id} className="rounded-lg bg-amber-400/10 px-3 py-2 text-sm">
                     <span className="whitespace-pre-wrap">{n.body}</span>
-                    <span className="block text-xs text-slate-500">{fmtDateTimeIST(n.created_at)}</span>
+                    <span className="block text-xs text-slate-400">{fmtDateTimeIST(n.created_at)}</span>
                   </li>
                 ))}
               </ul>

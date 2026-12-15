@@ -46,7 +46,7 @@ function bucketize(bookings: any[], keyOf: (b: any) => string, labelOf: (key: st
 function ReportTable({ title, firstCol, rows }: { title: string; firstCol: string; rows: Bucket[] }) {
   return (
     <div className="mb-4">
-      <h2 className="mb-2 text-sm font-semibold text-argus-900">{title}</h2>
+      <h2 className="mb-2 text-sm font-semibold text-white">{title}</h2>
       {rows.length === 0 ? (
         <EmptyState title="No bookings in this range" hint="Widen the date range or clear the filters." />
       ) : (

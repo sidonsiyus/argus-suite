@@ -67,9 +67,9 @@ function LoginForm() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-10">
-      <h1 className="text-2xl font-bold tracking-tight text-argus-900">Admin login</h1>
-      <p className="mt-1 text-sm text-slate-500">For the workspace admin. Booking a session needs no account.</p>
+    <div className="aw-fade-up mx-auto max-w-md px-4 py-12">
+      <h1 className="text-3xl tracking-tight text-white">Admin login</h1>
+      <p className="mt-1 text-sm text-slate-400">For the workspace admin. Booking a session needs no account.</p>
       {!configured ? (
         <div className="mt-4">
           <SetupNotice />
@@ -77,7 +77,7 @@ function LoginForm() {
       ) : null}
       <Card className="mt-4">
         {linkError ? (
-          <p role="alert" className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <p role="alert" className="mb-4 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-sm text-amber-200">
             {linkError}
           </p>
         ) : null}
@@ -111,7 +111,7 @@ function LoginForm() {
             />
           </div>
           {error ? (
-            <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+            <p role="alert" className="rounded-lg border border-rose-400/30 bg-rose-400/10 px-3 py-2 text-sm text-rose-300">
               {error}
             </p>
           ) : null}
@@ -120,10 +120,10 @@ function LoginForm() {
           </button>
         </form>
         <div className="mt-4 flex items-center justify-between text-sm">
-          <Link href="/workspace/forgot-password" className="font-medium text-argus-700 hover:underline">
+          <Link href="/workspace/forgot-password" className="font-medium text-argus-300 hover:underline">
             Forgot password?
           </Link>
-          <Link href="/workspace/book" className="font-medium text-argus-700 hover:underline">
+          <Link href="/workspace/book" className="font-medium text-argus-300 hover:underline">
             Book a session
           </Link>
         </div>
@@ -134,7 +134,7 @@ function LoginForm() {
 
 export default function WorkspaceLoginPage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-md px-4 py-6 text-sm text-slate-500">Loading…</div>}>
+    <Suspense fallback={<div className="mx-auto max-w-md px-4 py-6 text-sm text-slate-400">Loading…</div>}>
       <LoginForm />
     </Suspense>
   );
