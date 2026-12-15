@@ -38,7 +38,7 @@
     radial-gradient(800px 420px at 88% 12%, rgba(59, 130, 246, 0.1), transparent 60%),
     linear-gradient(180deg, #070b14 0, #05070d 340px, #05070d 100%);
   color: #e2e8f0;
-  font-family: var(--font-argus-serif), "Tiempos Text", Georgia, "Times New Roman", serif;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   min-height: 100vh;
   font-size: 15px;
   line-height: 1.55;
@@ -225,12 +225,4 @@
   .argus-workspace .aw-card-hover:hover {
     transform: none;
   }
-}
-
-/* Everything in the Claude-style serif, including form controls. */
-.argus-workspace button,
-.argus-workspace input,
-.argus-workspace select,
-.argus-workspace textarea {
-  font-family: inherit;
 }
