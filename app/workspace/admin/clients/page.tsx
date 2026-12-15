@@ -29,7 +29,7 @@ export default async function AdminClientsPage() {
 
   return (
     <div>
-      <PageTitle title="Clients" subtitle="Registered Argus Workspace users, roles and suspension." />
+      <PageTitle title="Clients" subtitle="Guests who booked (name + email, no login) and the admin account." />
       <ErrorBanner message={error} />
       <ClientsClient
         profiles={profiles}

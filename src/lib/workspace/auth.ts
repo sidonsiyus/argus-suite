@@ -52,12 +52,12 @@ export async function requireCwUser(nextPath: string): Promise<CwSession> {
   return session;
 }
 
-/** For admin pages. Non-admins are bounced to their own dashboard. */
+/** For admin pages. Non-admins are bounced to the public workspace. */
 export async function requireCwAdmin(): Promise<CwSession> {
   const session = await getCwSession();
   if (session.configured) {
     if (!session.user) redirect("/workspace/login?next=/workspace/admin");
-    if (!session.isAdmin) redirect("/workspace/dashboard");
+    if (!session.isAdmin) redirect("/workspace");
   }
   return session;
 }

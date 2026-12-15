@@ -46,26 +46,30 @@ function LoginForm() {
       );
       return;
     }
-    let destination = next;
-    if (!destination) {
-      destination = "/workspace/dashboard";
-      if (data.user) {
-        const { data: profile } = await supabase
-          .from("cw_profiles")
-          .select("role, suspended")
-          .eq("id", data.user.id)
-          .maybeSingle();
-        if (profile?.role === "admin" && !profile?.suspended) destination = "/workspace/admin";
-      }
+    // Admin login only: guests book without an account.
+    let isAdmin = false;
+    if (data.user) {
+      const { data: profile } = await supabase
+        .from("cw_profiles")
+        .select("role, suspended")
+        .eq("id", data.user.id)
+        .maybeSingle();
+      isAdmin = profile?.role === "admin" && !profile?.suspended;
     }
-    router.push(destination);
+    if (!isAdmin) {
+      await supabase.auth.signOut();
+      setBusy(false);
+      setError("This login is for the workspace admin only. To book a session, just use the booking form — no account needed.");
+      return;
+    }
+    router.push(next && next.startsWith("/workspace/admin") ? next : "/workspace/admin");
     router.refresh();
   }
 
   return (
     <div className="mx-auto max-w-md px-4 py-6">
-      <h1 className="text-base font-semibold tracking-tight text-aviation-950">Client Login</h1>
-      <p className="mt-1 text-sm text-ink-muted">Sign in to book sessions and track your work.</p>
+      <h1 className="text-base font-semibold tracking-tight text-aviation-950">Admin login</h1>
+      <p className="mt-1 text-sm text-ink-muted">For the workspace admin. Booking a session needs no account.</p>
       {!configured ? (
         <div className="mt-4">
           <SetupNotice />
@@ -119,11 +123,8 @@ function LoginForm() {
           <Link href="/workspace/forgot-password" className="font-medium text-aviation-800 hover:underline">
             Forgot password?
           </Link>
-          <Link
-            href={next ? `/workspace/register?next=${encodeURIComponent(next)}` : "/workspace/register"}
-            className="font-medium text-aviation-800 hover:underline"
-          >
-            Create an account
+          <Link href="/workspace/book" className="font-medium text-aviation-800 hover:underline">
+            Book a session
           </Link>
         </div>
       </Card>

@@ -40,7 +40,7 @@ export default function ProjectDetailClient({
   const [uploadPct, setUploadPct] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const clientLink = `/workspace/projects/${project.id}`;
+  const clientLink = `/workspace/admin/projects/${project.id}`;
 
   async function run(fn: (supabase: any) => Promise<{ error: any }>, okMsg: string) {
     setBusy(true);

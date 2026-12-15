@@ -8,12 +8,9 @@ export async function updateSession(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
-  // Argus Workspace protected routes (public: /workspace, /services,
-  // /availability, /book browsing, auth pages).
-  const cwProtected =
-    /^\/workspace\/(dashboard|calendar|bookings|projects|files|notifications|profile|admin)(\/|$)/.test(
-      pathname
-    );
+  // Argus Workspace: only the admin portal is protected. Booking is
+  // guest-only (name + email); /workspace/booking/<code> uses a token.
+  const cwProtected = /^\/workspace\/admin(\/|$)/.test(pathname);
 
   // Only run authentication on protected routes
   if (

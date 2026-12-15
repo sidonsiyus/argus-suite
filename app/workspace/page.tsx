@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { getPublicWorkspaceData } from "@/lib/workspace/data";
-import { getCwSession } from "@/lib/workspace/auth";
 import { addDaysKey, estimateUsage, fmtDateIST, generateSlots, istDateKey } from "@/lib/workspace/format";
 import { CapacityBar, SetupNotice, btnPrimary, btnSecondary } from "@/components/workspace/ui";
 
@@ -14,7 +13,7 @@ function wallLabel(wall: string): string {
 }
 
 export default async function WorkspaceLandingPage() {
-  const [data, session] = await Promise.all([getPublicWorkspaceData(), getCwSession()]);
+  const data = await getPublicWorkspaceData();
   const { configured, settings, categories, capacity, bookedRanges, blockedPeriods, overrides } = data;
 
   const todayKey = istDateKey();
@@ -46,12 +45,6 @@ export default async function WorkspaceLandingPage() {
       <div className="mt-3 flex flex-wrap gap-2">
         <Link href="/workspace/book" className={btnPrimary}>Book a session</Link>
         <Link href="/workspace/availability" className={btnSecondary}>Availability</Link>
-        {!session.user ? (
-          <>
-            <Link href="/workspace/login" className={btnSecondary}>Login</Link>
-            <Link href="/workspace/register" className={btnSecondary}>Register</Link>
-          </>
-        ) : null}
       </div>
 
       {!configured ? (
@@ -104,8 +97,8 @@ export default async function WorkspaceLandingPage() {
       </ul>
 
       <p className="mt-4 text-xs text-ink-muted">
-        How it works: pick a service, describe the work and attach files, choose a slot, track progress and download
-        deliverables from your dashboard.
+        How it works: pick a service, enter your name and email, choose a slot — your confirmation and a
+        manage link are emailed to you. No account needed.
       </p>
     </div>
   );
