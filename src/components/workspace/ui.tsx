@@ -3,6 +3,7 @@
 // backgrounds, white cards with subtle borders and soft shadows.
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LogoutButton } from "@/components/workspace/logout-button";
 import { capacityState, usagePct } from "@/lib/workspace/format";
 import { BOOKING_STATUS_LABELS, PROJECT_STATUS_LABELS, type CwCapacity } from "@/lib/workspace/types";
 
@@ -159,14 +160,16 @@ export function PublicHeader({ signedIn = false, isAdmin = false }: { signedIn?:
             >
               Admin
             </Link>
-          ) : (
+          ) : null}
+          {signedIn && isAdmin ? <LogoutButton /> : null}
+          {!(signedIn && isAdmin) ? (
             <Link
               href="/workspace/login"
               className="ml-1 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 font-semibold text-argus-900 shadow-sm transition hover:border-argus-300 hover:bg-argus-50"
             >
               Admin login
             </Link>
-          )}
+          ) : null}
         </nav>
       </div>
     </header>
@@ -192,9 +195,12 @@ export function PortalShell({
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
       <div className="mb-5 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-[0_1px_3px_rgba(11,42,74,0.06)]">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="text-base font-bold tracking-tight text-argus-900">{title}</span>
-          {userLabel ? <span className="truncate text-[13px] text-slate-500">{userLabel}</span> : null}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span className="text-base font-bold tracking-tight text-argus-900">{title}</span>
+            {userLabel ? <span className="truncate text-[13px] text-slate-500">{userLabel}</span> : null}
+          </div>
+          <LogoutButton />
         </div>
         <nav className="mt-2.5 flex flex-wrap gap-1 text-sm font-medium">
           {nav.map((item) => (
