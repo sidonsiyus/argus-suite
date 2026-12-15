@@ -99,8 +99,8 @@ export default function UsageClient({
   const [warnPct, setWarnPct] = useState(String(usageSettings?.warn_threshold_pct ?? capacity.warn_threshold_pct));
   const [lowPct, setLowPct] = useState(String(usageSettings?.low_threshold_pct ?? capacity.low_threshold_pct));
   const [resetPeriod, setResetPeriod] = useState(usageSettings?.reset_period ?? capacity.reset_period ?? "weekly");
-  const [resetWeekday, setResetWeekday] = useState(String(usageSettings?.reset_weekday ?? 1));
-  const [resetTime, setResetTime] = useState((usageSettings?.reset_time ?? "00:00:00").slice(0, 5));
+  const [resetWeekday, setResetWeekday] = useState(String(usageSettings?.reset_weekday ?? 0));
+  const [resetTime, setResetTime] = useState((usageSettings?.reset_time ?? "14:30:00").slice(0, 5));
   const [nextResetAt, setNextResetAt] = useState(utcToDatetimeLocalIST(usageSettings?.next_reset_at ?? capacity.next_reset_at));
   const [notes, setNotes] = useState(usageSettings?.notes ?? "");
 

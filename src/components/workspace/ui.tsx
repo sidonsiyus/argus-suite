@@ -101,7 +101,7 @@ export function CapacityBar({ capacity, compact = false }: { capacity: CwCapacit
           <span>Used: {usagePct(capacity.actual_usage, capacity.total_capacity)}</span>
           <span>Reserved: {usagePct(capacity.reserved_capacity, capacity.total_capacity)}</span>
           {capacity.next_reset_at ? (
-            <span>Resets: {new Date(capacity.next_reset_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</span>
+            <span>Resets: {new Date(capacity.next_reset_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })} IST</span>
           ) : null}
         </div>
       ) : null}

@@ -161,8 +161,8 @@ CREATE TABLE IF NOT EXISTS public.cw_usage_settings (
     unit_label               TEXT NOT NULL DEFAULT '% of weekly Claude allowance',
     reset_period             TEXT NOT NULL DEFAULT 'weekly'
                              CHECK (reset_period IN ('daily', 'weekly', 'monthly', 'none')),
-    reset_weekday            INT NOT NULL DEFAULT 1 CHECK (reset_weekday BETWEEN 0 AND 6),
-    reset_time               TIME NOT NULL DEFAULT '00:00',
+    reset_weekday            INT NOT NULL DEFAULT 0 CHECK (reset_weekday BETWEEN 0 AND 6),
+    reset_time               TIME NOT NULL DEFAULT '14:30',
     next_reset_at            TIMESTAMPTZ,
     warn_threshold_pct       NUMERIC NOT NULL DEFAULT 70 CHECK (warn_threshold_pct >= 0),
     low_threshold_pct        NUMERIC NOT NULL DEFAULT 90 CHECK (low_threshold_pct >= 0),
@@ -568,7 +568,7 @@ VALUES (1, 'sgsjawah@gmail.com')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.cw_usage_settings (id, next_reset_at)
-VALUES (1, public.cw__compute_next_reset('weekly', 1, TIME '00:00', 'Asia/Kolkata'))
+VALUES (1, public.cw__compute_next_reset('weekly', 0, TIME '14:30', 'Asia/Kolkata'))
 ON CONFLICT (id) DO NOTHING;
 
 -- --------------------------------------------------------------------------
