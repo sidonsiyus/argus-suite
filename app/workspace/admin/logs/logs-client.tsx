@@ -61,7 +61,7 @@ export default function LogsClient({
 
   return (
     <div>
-      <div className="mb-4 flex overflow-hidden rounded-lg border border-surface-border text-sm font-semibold w-fit">
+      <div className="mb-4 flex overflow-hidden rounded-lg border border-slate-200 text-sm font-semibold w-fit">
         {(["activity", "audit"] as const).map((t) => (
           <button
             key={t}
@@ -70,7 +70,7 @@ export default function LogsClient({
               setTab(t);
               setType("");
             }}
-            className={`px-4 py-2 capitalize ${tab === t ? "bg-aviation text-white" : "bg-white text-ink-muted"}`}
+            className={`px-4 py-2 capitalize ${tab === t ? "bg-argus-600 text-white" : "bg-white text-slate-500"}`}
           >
             {t === "activity" ? `Activity logs (${activity.length})` : `Audit logs (${audit.length})`}
           </button>
@@ -140,14 +140,14 @@ export default function LogsClient({
                       {a.visibility === "private" ? (
                         <span className="inline-flex rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Private</span>
                       ) : (
-                        <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">Client</span>
+                        <span className="inline-flex rounded-full border border-argus-200 bg-argus-50 px-2 py-0.5 text-[11px] font-semibold text-argus-700">Client</span>
                       )}
                     </td>
                     <td className={tdCls}>{a.client_id ? clientName(profilesById[a.client_id]) : "—"}</td>
                     <td className={tdCls}>{a.actor_id ? clientName(profilesById[a.actor_id]) : "System"}</td>
                     <td className={tdCls}>
                       {a.project_id ? (
-                        <Link href={`/workspace/admin/projects/${a.project_id}`} className="font-medium text-aviation-800 hover:underline">
+                        <Link href={`/workspace/admin/projects/${a.project_id}`} className="font-medium text-argus-700 hover:underline">
                           {projectsById[a.project_id]?.title ?? "Open"}
                         </Link>
                       ) : (
@@ -181,11 +181,11 @@ export default function LogsClient({
                   <td className={`${tdCls} capitalize`}>{String(a.action).replace(/_/g, " ")}</td>
                   <td className={tdCls}>
                     {a.entity ?? "—"}
-                    {a.entity_id ? <span className="block text-xs text-ink-muted">{String(a.entity_id).slice(0, 8)}…</span> : null}
+                    {a.entity_id ? <span className="block text-xs text-slate-500">{String(a.entity_id).slice(0, 8)}…</span> : null}
                   </td>
                   <td className={tdCls}>{a.actor_id ? clientName(profilesById[a.actor_id]) : "System"}</td>
                   <td className={tdCls}>
-                    <span className="block max-w-[360px] truncate text-xs text-ink-muted" title={JSON.stringify(a.details ?? {})}>
+                    <span className="block max-w-[360px] truncate text-xs text-slate-500" title={JSON.stringify(a.details ?? {})}>
                       {a.details ? JSON.stringify(a.details) : "—"}
                     </span>
                   </td>

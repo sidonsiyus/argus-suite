@@ -207,10 +207,10 @@ export default function UsageClient({
 
       <Card className="mb-4">
         <CapacityBar capacity={capacity} />
-        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-muted">
-          <span>Recorded consumption today: <strong className="text-ink">{consumption.today}</strong> units</span>
-          <span>This week: <strong className="text-ink">{consumption.week}</strong></span>
-          <span>This month: <strong className="text-ink">{consumption.month}</strong></span>
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500">
+          <span>Recorded consumption today: <strong className="text-slate-800">{consumption.today}</strong> units</span>
+          <span>This week: <strong className="text-slate-800">{consumption.week}</strong></span>
+          <span>This month: <strong className="text-slate-800">{consumption.month}</strong></span>
           <span>Reset: {capacity.reset_period}{capacity.next_reset_at ? ` · next ${fmtDateTimeIST(capacity.next_reset_at)}` : ""}</span>
         </div>
         {consumption.daily.some((d) => d.usage > 0) ? (
@@ -226,14 +226,14 @@ export default function UsageClient({
             </ResponsiveContainer>
           </div>
         ) : (
-          <p className="mt-3 text-sm text-ink-muted">No usage recorded in the last 14 days.</p>
+          <p className="mt-3 text-sm text-slate-500">No usage recorded in the last 14 days.</p>
         )}
       </Card>
 
       <div className="mb-4 grid gap-3 lg:grid-cols-2">
         <Card>
-          <h2 className="mb-1 text-sm font-semibold text-aviation-950">Record actual usage from claude.ai</h2>
-          <p className="mb-3 text-xs text-ink-muted">
+          <h2 className="mb-1 text-sm font-semibold text-argus-900">Record actual usage from claude.ai</h2>
+          <p className="mb-3 text-xs text-slate-500">
             Open claude.ai → Settings → Usage, read the percentage of your allowance used, and enter it here.
             It is converted to units against the total capacity ({capacity.total_capacity}).
           </p>
@@ -253,7 +253,7 @@ export default function UsageClient({
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-aviation-950">Add / deduct / reset</h2>
+          <h2 className="mb-3 text-sm font-semibold text-argus-900">Add / deduct / reset</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className={labelCls}>Units (+ add, − deduct)</label>
@@ -273,7 +273,7 @@ export default function UsageClient({
           >
             Apply adjustment
           </button>
-          <div className="mt-5 border-t border-surface-border pt-4">
+          <div className="mt-5 border-t border-slate-200 pt-4">
             <label className={labelCls}>Reset reason</label>
             <div className="flex gap-2">
               <input className={inputCls} value={resetReason} onChange={(e) => setResetReason(e.target.value)} />
@@ -292,7 +292,7 @@ export default function UsageClient({
       </div>
 
       <Card className="mb-4">
-        <h2 className="mb-3 text-sm font-semibold text-aviation-950">Capacity &amp; reset settings</h2>
+        <h2 className="mb-3 text-sm font-semibold text-argus-900">Capacity &amp; reset settings</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className={labelCls}>Total capacity (units)</label>
@@ -345,7 +345,7 @@ export default function UsageClient({
         </button>
       </Card>
 
-      <h2 className="mb-2 text-sm font-semibold text-aviation-950">Active per-booking allocations</h2>
+      <h2 className="mb-2 text-sm font-semibold text-argus-900">Active per-booking allocations</h2>
       {reservations.length === 0 ? (
         <div className="mb-4">
           <EmptyState title="No active reservations" hint="Upcoming bookings reserve usage here until they complete or are cancelled." />
@@ -367,7 +367,7 @@ export default function UsageClient({
                 const b = bookingsById[r.booking_id];
                 return (
                   <tr key={r.id} className={rowCls}>
-                    <td className={tdCls}><span className="font-semibold text-aviation-950">{b?.booking_code ?? r.booking_id.slice(0, 8)}</span></td>
+                    <td className={tdCls}><span className="font-semibold text-argus-900">{b?.booking_code ?? r.booking_id.slice(0, 8)}</span></td>
                     <td className={tdCls}>{clientName(b?.cw_profiles ?? profilesById[r.client_id])}</td>
                     <td className={tdCls}>{b ? fmtDateTimeIST(b.starts_at) : "—"}</td>
                     <td className={tdCls}>
@@ -415,7 +415,7 @@ export default function UsageClient({
         </div>
       )}
 
-      <h2 className="mb-2 text-sm font-semibold text-aviation-950">Usage history</h2>
+      <h2 className="mb-2 text-sm font-semibold text-argus-900">Usage history</h2>
       {transactions.length === 0 ? (
         <EmptyState title="No usage transactions yet" hint="Recordings, adjustments, completions and resets will be logged here." />
       ) : (

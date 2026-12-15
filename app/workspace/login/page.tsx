@@ -67,9 +67,9 @@ function LoginForm() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-6">
-      <h1 className="text-base font-semibold tracking-tight text-aviation-950">Admin login</h1>
-      <p className="mt-1 text-sm text-ink-muted">For the workspace admin. Booking a session needs no account.</p>
+    <div className="mx-auto max-w-md px-4 py-10">
+      <h1 className="text-2xl font-bold tracking-tight text-argus-900">Admin login</h1>
+      <p className="mt-1 text-sm text-slate-500">For the workspace admin. Booking a session needs no account.</p>
       {!configured ? (
         <div className="mt-4">
           <SetupNotice />
@@ -120,10 +120,10 @@ function LoginForm() {
           </button>
         </form>
         <div className="mt-4 flex items-center justify-between text-sm">
-          <Link href="/workspace/forgot-password" className="font-medium text-aviation-800 hover:underline">
+          <Link href="/workspace/forgot-password" className="font-medium text-argus-700 hover:underline">
             Forgot password?
           </Link>
-          <Link href="/workspace/book" className="font-medium text-aviation-800 hover:underline">
+          <Link href="/workspace/book" className="font-medium text-argus-700 hover:underline">
             Book a session
           </Link>
         </div>
@@ -134,7 +134,7 @@ function LoginForm() {
 
 export default function WorkspaceLoginPage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-md px-4 py-6 text-sm text-ink-muted">Loading…</div>}>
+    <Suspense fallback={<div className="mx-auto max-w-md px-4 py-6 text-sm text-slate-500">Loading…</div>}>
       <LoginForm />
     </Suspense>
   );

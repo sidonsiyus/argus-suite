@@ -36,9 +36,9 @@ export default function WorkspaceForgotPasswordPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-6">
-      <h1 className="text-base font-semibold tracking-tight text-aviation-950">Forgot your password?</h1>
-      <p className="mt-1 text-sm text-ink-muted">
+    <div className="mx-auto max-w-md px-4 py-10">
+      <h1 className="text-base font-semibold tracking-tight text-argus-900">Forgot your password?</h1>
+      <p className="mt-1 text-sm text-slate-500">
         Enter your account email and we will send you a link to set a new password.
       </p>
       {!configured ? (
@@ -49,9 +49,9 @@ export default function WorkspaceForgotPasswordPage() {
       <Card className="mt-4">
         {sent ? (
           <div className="text-center">
-            <p className="mt-3 font-semibold text-aviation-950">Check your email</p>
-            <p className="mt-1 text-sm text-ink-muted">
-              If an account exists for <span className="font-medium text-aviation-950">{email.trim()}</span>, a
+            <p className="mt-3 font-semibold text-argus-900">Check your email</p>
+            <p className="mt-1 text-sm text-slate-500">
+              If an account exists for <span className="font-medium text-argus-900">{email.trim()}</span>, a
               password-reset link is on its way. The link expires soon, so use it promptly.
             </p>
             <Link href="/workspace/login" className={`${btnPrimary} mt-5`}>
@@ -84,9 +84,9 @@ export default function WorkspaceForgotPasswordPage() {
             </button>
           </form>
         )}
-        <p className="mt-4 text-center text-sm text-ink-muted">
+        <p className="mt-4 text-center text-sm text-slate-500">
           Remembered it?{" "}
-          <Link href="/workspace/login" className="font-semibold text-aviation-800 hover:underline">
+          <Link href="/workspace/login" className="font-semibold text-argus-700 hover:underline">
             Sign in
           </Link>
         </p>

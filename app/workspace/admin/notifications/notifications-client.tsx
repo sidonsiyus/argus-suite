@@ -62,14 +62,14 @@ export default function NotificationsClient({
             </button>
           </div>
           <Card className="!p-0">
-            <ul className="divide-y divide-surface-border/70">
+            <ul className="divide-y divide-slate-200/70">
               {notifications.map((n) => (
-                <li key={n.id} className={`flex items-start gap-3 px-5 py-4 ${n.is_read ? "" : "bg-aviation-50/60"}`}>
-                  <Bell className={`mt-0.5 h-5 w-5 shrink-0 ${n.is_read ? "text-ink-muted" : "text-aviation-700"}`} />
+                <li key={n.id} className={`flex items-start gap-3 px-5 py-4 ${n.is_read ? "" : "bg-argus-50/60"}`}>
+                  <Bell className={`mt-0.5 h-5 w-5 shrink-0 ${n.is_read ? "text-slate-500" : "text-argus-700"}`} />
                   <div className="min-w-0 flex-1">
-                    <p className={`text-sm ${n.is_read ? "text-ink" : "font-semibold text-aviation-950"}`}>{n.title}</p>
-                    {n.body ? <p className="mt-0.5 text-sm text-ink-muted">{n.body}</p> : null}
-                    <p className="mt-1 text-xs capitalize text-ink-muted">
+                    <p className={`text-sm ${n.is_read ? "text-slate-800" : "font-semibold text-argus-900"}`}>{n.title}</p>
+                    {n.body ? <p className="mt-0.5 text-sm text-slate-500">{n.body}</p> : null}
+                    <p className="mt-1 text-xs capitalize text-slate-500">
                       {String(n.type).replace(/_/g, " ")} · {fmtDateTimeIST(n.created_at)}
                     </p>
                     <div className="mt-2 flex gap-2">
@@ -83,7 +83,7 @@ export default function NotificationsClient({
                       ) : null}
                     </div>
                   </div>
-                  {!n.is_read ? <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-aviation-600" /> : null}
+                  {!n.is_read ? <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-argus-600" /> : null}
                 </li>
               ))}
             </ul>
