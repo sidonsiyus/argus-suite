@@ -15,9 +15,10 @@ export default async function AdminBookingsPage() {
   let categories: any[] = [];
   let projects: any[] = [];
   let durations: number[] = DEFAULT_SETTINGS.durations;
+  let totalCapacity = 100;
   try {
     const supabase = createClient();
-    const [b, cl, cat, pr, st] = await Promise.all([
+    const [b, cl, cat, pr, st, us] = await Promise.all([
       supabase
         .from("cw_bookings")
         .select("*, cw_categories(name), cw_projects(title,status), cw_profiles(full_name,email)")
@@ -27,6 +28,7 @@ export default async function AdminBookingsPage() {
       supabase.from("cw_categories").select("*").order("sort_order"),
       supabase.from("cw_projects").select("id, client_id, title, status").order("created_at", { ascending: false }),
       supabase.from("cw_settings").select("durations, default_duration").eq("id", 1).maybeSingle(),
+      supabase.from("cw_usage_settings").select("total_capacity").eq("id", 1).maybeSingle(),
     ]);
     error = [b, cl, cat, pr].find((r) => r.error)?.error?.message ?? null;
     bookings = b.data ?? [];
@@ -34,6 +36,7 @@ export default async function AdminBookingsPage() {
     categories = cat.data ?? [];
     projects = pr.data ?? [];
     if (st.data?.durations?.length) durations = st.data.durations;
+    if (us.data?.total_capacity > 0) totalCapacity = Number(us.data.total_capacity);
   } catch (e: any) {
     error = e?.message ?? "Could not load bookings.";
   }
@@ -48,6 +51,7 @@ export default async function AdminBookingsPage() {
         categories={categories}
         projects={projects}
         durations={durations}
+        totalCapacity={totalCapacity}
         adminId={session.user?.id ?? null}
       />
     </div>
