@@ -7,7 +7,7 @@ export const thCls =
   "whitespace-nowrap px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400";
 export const tdCls = "px-3 py-2.5 align-top text-sm text-slate-200";
 export const tableWrapCls =
-  "overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.04] shadow-[0_8px_30px_rgba(0,0,0,0.35)]";
+  "overflow-x-auto rounded-lg border border-white/10 bg-white/[0.04]";
 export const tableCls = "w-full min-w-[640px] border-collapse";
 export const theadCls = "border-b border-white/10 bg-argus-500/10";
 export const rowCls = "border-b border-white/[0.06] last:border-0 transition hover:bg-white/[0.05]";

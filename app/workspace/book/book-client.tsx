@@ -221,7 +221,7 @@ export default function GuestBookClient({
               key={cat.id}
               type="button"
               onClick={() => setCategoryId(cat.id)}
-              className={`block w-full rounded-xl border px-4 py-3 text-left transition ${cat.id === categoryId ? "border-argus-400 bg-argus-500/10 shadow-[0_0_22px_rgba(37,99,235,0.28)] ring-1 ring-argus-400/50" : "border-white/10 bg-white/[0.04] hover:border-argus-400/40 hover:bg-white/[0.05]"}`}
+              className={`block w-full rounded-xl border px-4 py-3 text-left transition ${cat.id === categoryId ? "border-argus-500 bg-argus-500/10" : "border-white/10 bg-white/[0.04] hover:border-argus-400/40 hover:bg-white/[0.05]"}`}
             >
               <span className="text-sm font-semibold text-white">{cat.name}</span>
               {cat.description ? <span className="mt-0.5 block text-[13px] leading-relaxed text-slate-400">{cat.description}</span> : null}
@@ -268,7 +268,7 @@ export default function GuestBookClient({
                 onClick={() => { setDateKey(key); setSlotStart(null); }}
                 className={`w-[68px] shrink-0 rounded-xl border px-2 py-2.5 text-center transition ${
                   active
-                    ? "border-argus-400 bg-gradient-to-b from-argus-500 to-argus-600 text-white shadow-[0_0_20px_rgba(37,99,235,0.5)]"
+                    ? "border-argus-600 bg-argus-600 text-white"
                     : closed
                       ? "border-white/10 bg-white/[0.03] text-slate-400"
                       : open > 0
@@ -295,7 +295,7 @@ export default function GuestBookClient({
               type="button"
               onClick={() => { setDuration(d); setSlotStart(null); }}
               className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${
-                duration === d ? "border-argus-400 bg-gradient-to-b from-argus-500 to-argus-600 text-white shadow-[0_0_20px_rgba(37,99,235,0.5)]" : "border-white/15 bg-white/[0.04] text-white hover:border-argus-400/50 hover:bg-white/[0.06]"
+                duration === d ? "border-argus-600 bg-argus-600 text-white" : "border-white/15 bg-white/[0.04] text-white hover:border-argus-400/50 hover:bg-white/[0.06]"
               }`}
             >
               {d} minutes
@@ -319,7 +319,7 @@ export default function GuestBookClient({
                   onClick={() => setSlotStart(slot.startISO)}
                   className={`rounded-xl border px-3.5 py-2.5 text-left text-sm transition ${
                     active
-                      ? "border-argus-400 bg-gradient-to-b from-argus-500 to-argus-600 text-white shadow-[0_0_20px_rgba(37,99,235,0.5)]"
+                      ? "border-argus-600 bg-argus-600 text-white"
                       : available
                         ? "border-argus-400/30 bg-argus-500/10 text-white hover:border-argus-400/60"
                         : "border-white/10 bg-white/[0.03] text-slate-400"

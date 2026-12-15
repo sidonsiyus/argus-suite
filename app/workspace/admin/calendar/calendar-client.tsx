@@ -125,7 +125,7 @@ export default function CalendarClient({
             ? "border-rose-400/30 bg-rose-400/10"
             : "border-white/10 bg-white/[0.04]"
         } ${view === "month" && !inMonth ? "opacity-45" : ""} ${
-          dateKey === todayKey ? "ring-2 ring-argus-500/40" : ""
+          dateKey === todayKey ? "border-argus-500/60" : ""
         }`}
       >
         <button
@@ -273,7 +273,7 @@ export default function CalendarClient({
       {selected ? (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={() => setSelected(null)}>
           <div
-            className="h-full w-full max-w-sm overflow-y-auto bg-white/[0.04] p-3 shadow-xl"
+            className="h-full w-full max-w-sm overflow-y-auto border-l border-white/[0.08] bg-[#11141b] p-3"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-start justify-between gap-2">

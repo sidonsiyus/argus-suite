@@ -122,7 +122,7 @@ export default function AvailabilityClient({
               onClick={() => setDuration(d)}
               className={`rounded-full border px-3 py-1 text-[13px] font-medium transition ${
                 duration === d
-                  ? "border-argus-400 bg-gradient-to-b from-argus-500 to-argus-600 text-white shadow-[0_0_20px_rgba(37,99,235,0.5)]"
+                  ? "border-argus-600 bg-argus-600 text-white"
                   : "border-white/15 bg-white/[0.04] text-white hover:border-argus-400/50 hover:bg-white/[0.06]"
               }`}
             >
@@ -162,7 +162,7 @@ export default function AvailabilityClient({
                 disabled={isPast}
                 onClick={() => setSelected(dateKey)}
                 className={`rounded-lg border px-1 py-2 text-sm font-semibold transition ${cls} ${
-                  isSelected ? "shadow-[0_0_18px_rgba(37,99,235,0.45)] ring-2 ring-argus-400 ring-offset-2 ring-offset-[#05070d]" : ""
+                  isSelected ? "border-argus-500" : ""
                 } disabled:cursor-not-allowed`}
                 aria-label={`${fmtDateIST(`${dateKey}T12:00:00+05:30`)}: ${
                   isPast ? "past" : closed ? "closed" : full ? "fully booked" : `${info.available} slots open`

@@ -1,6 +1,6 @@
-// Argus Workspace — shared UI. Dark Grok / SpaceX-AI inspired theme:
-// near-black background, deep navy panels, electric-blue accent with a
-// subtle glow, thin white/10 borders, uppercase letterspaced labels.
+// Argus Workspace — shared UI. Professional, minimalist dark theme:
+// flat charcoal panels, thin white/10 borders, muted steel-blue accent
+// used sparingly, no glows or gradients.
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LogoutButton } from "@/components/workspace/logout-button";
@@ -8,20 +8,20 @@ import { capacityState, usagePct } from "@/lib/workspace/format";
 import { BOOKING_STATUS_LABELS, PROJECT_STATUS_LABELS, type CwCapacity } from "@/lib/workspace/types";
 
 export const inputCls =
-  "w-full rounded-lg border border-white/10 bg-[#0a0e17]/80 px-3 py-2 text-sm text-slate-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] outline-none transition duration-200 placeholder:text-slate-500 hover:border-white/20 focus:border-argus-400 focus:ring-2 focus:ring-argus-500/30 disabled:opacity-50";
+  "w-full rounded-md border border-white/10 bg-[#11141b] px-3 py-2 text-sm text-slate-100 outline-none transition-colors duration-150 placeholder:text-slate-500 hover:border-white/20 focus:border-argus-500 disabled:opacity-50";
 export const labelCls = "mb-1 block text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400";
 export const btnPrimary =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-b from-argus-500 to-argus-600 px-4 py-2 text-sm font-semibold text-white shadow-[0_0_18px_rgba(37,99,235,0.35)] transition duration-200 hover:from-argus-400 hover:to-argus-500 hover:shadow-[0_0_28px_rgba(59,130,246,0.55)] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-argus-400/60 focus:ring-offset-2 focus:ring-offset-[#05070d] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none";
+  "inline-flex items-center justify-center gap-1.5 rounded-md bg-argus-600 px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-argus-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-argus-400 disabled:cursor-not-allowed disabled:opacity-50";
 export const btnSecondary =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.03] px-4 py-2 text-sm font-semibold text-slate-100 backdrop-blur transition duration-200 hover:border-argus-400/60 hover:bg-argus-500/10 hover:text-white hover:shadow-[0_0_20px_rgba(37,99,235,0.25)] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-argus-400/50 focus:ring-offset-2 focus:ring-offset-[#05070d] disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-1.5 rounded-md border border-white/15 bg-transparent px-4 py-2 text-sm font-medium text-slate-200 transition-colors duration-150 hover:border-white/30 hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-argus-400 disabled:cursor-not-allowed disabled:opacity-50";
 export const btnDanger =
-  "inline-flex items-center justify-center gap-1 rounded-lg border border-rose-400/30 bg-rose-400/[0.06] px-2.5 py-1.5 text-[13px] font-medium text-rose-300 transition duration-200 hover:border-rose-400/60 hover:bg-rose-400/10 active:scale-[0.98] disabled:opacity-50";
+  "inline-flex items-center justify-center gap-1 rounded-lg border border-rose-400/30 bg-rose-400/[0.06] px-2.5 py-1.5 text-[13px] font-medium text-rose-300 transition duration-200 hover:border-rose-400/60 hover:bg-rose-400/10 disabled:opacity-50";
 export const btnSmall =
-  "inline-flex items-center justify-center gap-1 rounded-lg border border-white/15 bg-white/[0.03] px-2.5 py-1.5 text-[13px] font-medium text-slate-100 transition duration-200 hover:border-argus-400/60 hover:bg-argus-500/10 hover:text-white active:scale-[0.98] disabled:opacity-50";
+  "inline-flex items-center justify-center gap-1 rounded-md border border-white/15 bg-transparent px-2.5 py-1.5 text-[13px] font-medium text-slate-200 transition-colors duration-150 hover:border-white/30 hover:text-white disabled:opacity-50";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`aw-card rounded-2xl border border-white/10 bg-white/[0.04] p-5 shadow-[0_8px_30px_rgba(0,0,0,0.35)] backdrop-blur-sm ${className}`}>
+    <div className={`rounded-lg border border-white/[0.08] bg-[#11141b] p-5 ${className}`}>
       {children}
     </div>
   );
@@ -41,7 +41,7 @@ export function PageTitle({ title, subtitle, action }: { title: string; subtitle
 
 export function StatCard({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
-    <div className="aw-card aw-card-hover rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3.5 shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
+    <div className="rounded-lg border border-white/[0.08] bg-[#11141b] px-4 py-3.5">
       <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">{label}</div>
       <div className="mt-1 text-2xl font-bold leading-none text-white">{value}</div>
       {hint ? <div className="mt-1.5 text-xs text-slate-400">{hint}</div> : null}
@@ -78,10 +78,10 @@ export function CapacityBar({ capacity, compact = false }: { capacity: CwCapacit
   const { state, usedPct, label } = capacityState(capacity);
   const barColor =
     state === "exhausted" || state === "low"
-      ? "bg-gradient-to-r from-rose-500 to-rose-400"
+      ? "bg-rose-500"
       : state === "approaching"
-        ? "bg-gradient-to-r from-amber-500 to-amber-400"
-        : "bg-gradient-to-r from-argus-600 via-argus-500 to-argus-400";
+        ? "bg-amber-500"
+        : "bg-argus-600";
   return (
     <div>
       <div className="flex items-baseline justify-between gap-2 text-sm">
@@ -91,9 +91,9 @@ export function CapacityBar({ capacity, compact = false }: { capacity: CwCapacit
           </strong>{" "}
           of weekly Claude allowance available
         </span>
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400"><span className="aw-pulse-dot h-1.5 w-1.5 rounded-full bg-argus-400" />{label}</span>
+        <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">{label}</span>
       </div>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.6)]">
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
         <div className={`aw-capacity-fill h-full rounded-full ${barColor}`} style={{ width: `${usedPct}%` }} />
       </div>
       {!compact ? (
@@ -136,10 +136,10 @@ export function EmptyState({ title, hint, action }: { title: string; hint?: stri
 
 export function PublicHeader({ signedIn = false, isAdmin = false }: { signedIn?: boolean; isAdmin?: boolean }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#05070d]/75 shadow-[0_8px_32px_rgba(0,0,0,0.35)] backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0a0c10]">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
         <Link href="/workspace" className="group flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-argus-400 via-argus-600 to-[#0b2a4a] text-sm font-bold text-white shadow-[0_0_20px_rgba(37,99,235,0.55)] ring-1 ring-white/20 transition duration-300 group-hover:shadow-[0_0_30px_rgba(59,130,246,0.8)]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-argus-600 text-sm font-semibold text-white">
             A
           </span>
           <span className="leading-tight">
@@ -160,7 +160,7 @@ export function PublicHeader({ signedIn = false, isAdmin = false }: { signedIn?:
           {signedIn && isAdmin ? (
             <Link
               href="/workspace/admin"
-              className="ml-1 rounded-lg bg-gradient-to-b from-argus-500 to-argus-600 px-3.5 py-1.5 font-semibold text-white shadow-[0_0_16px_rgba(37,99,235,0.4)] transition duration-200 hover:shadow-[0_0_24px_rgba(59,130,246,0.6)] active:scale-[0.98]"
+              className="ml-1 rounded-md bg-argus-600 px-3.5 py-1.5 font-medium text-white transition-colors duration-150 hover:bg-argus-500"
             >
               Admin
             </Link>
@@ -169,7 +169,7 @@ export function PublicHeader({ signedIn = false, isAdmin = false }: { signedIn?:
           {!(signedIn && isAdmin) ? (
             <Link
               href="/workspace/login"
-              className="ml-1 rounded-lg border border-white/15 bg-white/[0.03] px-3.5 py-1.5 font-semibold text-slate-100 transition duration-200 hover:border-argus-400/60 hover:bg-argus-500/10 hover:text-white active:scale-[0.98]"
+              className="ml-1 rounded-md border border-white/15 px-3.5 py-1.5 font-medium text-slate-200 transition-colors duration-150 hover:border-white/30 hover:text-white"
             >
               Admin login
             </Link>
@@ -198,10 +198,10 @@ export function PortalShell({
 }) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
-      <div className="aw-fade-up mb-5 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 shadow-[0_8px_30px_rgba(0,0,0,0.35)] backdrop-blur-sm">
+      <div className="aw-fade-up mb-5 rounded-lg border border-white/[0.08] bg-[#11141b] px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="text-[13px] font-bold uppercase tracking-[0.22em] text-white">{title}</span>
+            <span className="text-[13px] font-bold uppercase tracking-[0.16em] text-white">{title}</span>
             {userLabel ? <span className="truncate text-[13px] text-slate-400">{userLabel}</span> : null}
           </div>
           <LogoutButton />

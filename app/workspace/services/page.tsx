@@ -27,7 +27,7 @@ export default async function WorkspaceServicesPage() {
 
       <ul className="grid gap-4 sm:grid-cols-2">
         {categories.map((cat) => (
-          <li key={cat.id} className="rounded-xl border border-white/10 bg-white/[0.04] p-5 shadow-[0_8px_30px_rgba(0,0,0,0.35)] transition hover:border-argus-400/40">
+          <li key={cat.id} className="rounded-xl border border-white/10 bg-white/[0.04] p-5 transition hover:border-argus-400/40">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3">
               <span className="text-[15px] font-semibold text-white">{cat.name}</span>
               <Link
@@ -49,7 +49,7 @@ export default async function WorkspaceServicesPage() {
         ))}
       </ul>
 
-      <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.04] p-5 shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
+      <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.04] p-5">
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-400">Capacity</h2>
         <CapacityBar capacity={capacity} />
       </div>
