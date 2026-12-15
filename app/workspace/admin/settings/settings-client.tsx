@@ -56,9 +56,9 @@ function GeneralSettings({ settings }: { settings: any }) {
   const { feedback, busy, run } = useRun();
   const [portalName, setPortalName] = useState(settings.portal_name ?? "Argus Workspace");
   const [contactEmail, setContactEmail] = useState(settings.contact_email ?? "");
-  const [workingDays, setWorkingDays] = useState<number[]>(settings.working_days ?? [1, 2, 3, 4, 5, 6]);
-  const [workStart, setWorkStart] = useState((settings.work_start ?? "17:00:00").slice(0, 5));
-  const [workEnd, setWorkEnd] = useState((settings.work_end ?? "21:00:00").slice(0, 5));
+  const [workingDays, setWorkingDays] = useState<number[]>(settings.working_days ?? [1, 2, 3, 4, 5]);
+  const [workStart, setWorkStart] = useState((settings.work_start ?? "09:30:00").slice(0, 5));
+  const [workEnd, setWorkEnd] = useState((settings.work_end ?? "17:00:00").slice(0, 5));
   const [durationsText, setDurationsText] = useState((settings.durations ?? [30, 60, 90]).join(", "));
   const [defaultDuration, setDefaultDuration] = useState(String(settings.default_duration ?? 60));
   const [slotInterval, setSlotInterval] = useState(String(settings.slot_interval_minutes ?? 30));

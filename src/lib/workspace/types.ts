@@ -34,10 +34,10 @@ export interface CwSettings {
   portal_name: string;
   timezone: string;
   contact_email: string | null;
-  /** JS weekday numbers: 0=Sunday … 6=Saturday. Seed Mon–Sat = [1,2,3,4,5,6]. */
+  /** JS weekday numbers: 0=Sunday … 6=Saturday. Seed Mon–Fri = [1,2,3,4,5]. */
   working_days: number[];
-  work_start: string; // "17:00:00" IST wall time
-  work_end: string; // "21:00:00" IST wall time
+  work_start: string; // "09:30:00" IST wall time
+  work_end: string; // "17:00:00" IST wall time
   durations: number[]; // minutes, seed [30,60,90]
   default_duration: number;
   slot_interval_minutes: number;
@@ -189,9 +189,9 @@ export const DEFAULT_SETTINGS: CwSettings = {
   portal_name: "Argus Workspace",
   timezone: CW_TIMEZONE,
   contact_email: CW_ADMIN_EMAIL,
-  working_days: [1, 2, 3, 4, 5, 6],
-  work_start: "17:00:00",
-  work_end: "21:00:00",
+  working_days: [1, 2, 3, 4, 5],
+  work_start: "09:30:00",
+  work_end: "17:00:00",
   durations: [30, 60, 90],
   default_duration: 60,
   slot_interval_minutes: 30,
