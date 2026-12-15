@@ -103,6 +103,8 @@ export interface CwSlot {
 export interface BookedRange {
   starts_at: string;
   ends_at: string;
+  estimated_usage?: number | null;
+  duration_minutes?: number | null;
 }
 
 /**

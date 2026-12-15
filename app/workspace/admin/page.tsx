@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeCapacity } from "@/lib/workspace/data";
-import { fmtDateTimeIST, istDateKey } from "@/lib/workspace/format";
+import { fmtDateTimeIST, fmtTimeIST, istDateKey, usagePct } from "@/lib/workspace/format";
 import { BOOKING_STATUS_LABELS, DEFAULT_CAPACITY } from "@/lib/workspace/types";
 import {
   CapacityBar, Card, EmptyState, PageTitle, StatCard,
@@ -98,6 +98,13 @@ export default async function AdminOverviewPage({
   ).length;
   const completedProjects = filteredProjects.filter((p) => p.status === "completed").length;
   const pendingProjects = filteredProjects.filter((p) => p.status === "requested").length;
+  const currentSession =
+    bookings.find(
+      (b) =>
+        ["confirmed", "reschedule_requested", "cancel_requested"].includes(b.status) &&
+        new Date(b.starts_at).getTime() <= now &&
+        new Date(b.ends_at).getTime() > now
+    ) ?? null;
   const sessionHours =
     filteredBookings
       .filter((b) => b.status === "completed")
@@ -201,9 +208,22 @@ export default async function AdminOverviewPage({
         <StatCard label="Pending projects" value={pendingProjects} hint="Status: requested" />
         <StatCard label="Total session hours" value={Math.round(sessionHours * 10) / 10} hint="Completed sessions" />
         <StatCard
-          label="Capacity remaining"
-          value={`${capacity.available_capacity} / ${capacity.total_capacity}`}
-          hint={capacity.unit_label}
+          label="Current session usage"
+          value={
+            currentSession
+              ? `~${usagePct(currentSession.estimated_usage ?? 0, capacity.total_capacity)}`
+              : "—"
+          }
+          hint={
+            currentSession
+              ? `${currentSession.cw_projects?.title ?? currentSession.booking_code} · until ${fmtTimeIST(currentSession.ends_at)} IST`
+              : "No session in progress"
+          }
+        />
+        <StatCard
+          label="This week usage"
+          value={`${usagePct(capacity.actual_usage, capacity.total_capacity)} used`}
+          hint={`${usagePct(capacity.reserved_capacity, capacity.total_capacity)} reserved · ${usagePct(capacity.available_capacity, capacity.total_capacity)} remaining`}
         />
       </div>
 

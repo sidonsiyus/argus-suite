@@ -58,7 +58,7 @@ export async function getPublicWorkspaceData(daysAhead = 62): Promise<PublicWork
         supabase.rpc("cw_public_capacity"),
         supabase
           .from("cw_public_booked_ranges")
-          .select("starts_at, ends_at")
+          .select("starts_at, ends_at, estimated_usage, duration_minutes")
           .gte("ends_at", from)
           .lte("starts_at", to),
         supabase

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getPublicWorkspaceData } from "@/lib/workspace/data";
-import { addDaysKey, estimateUsage, fmtDateIST, generateSlots, istDateKey, usagePct } from "@/lib/workspace/format";
+import { addDaysKey, estimateUsage, fmtDateIST, fmtTimeIST, generateSlots, istDateKey, usagePct } from "@/lib/workspace/format";
 import { CapacityBar, SetupNotice, btnPrimary, btnSecondary } from "@/components/workspace/ui";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +17,11 @@ export default async function WorkspaceLandingPage() {
   const { configured, settings, categories, capacity, bookedRanges, blockedPeriods, overrides } = data;
 
   const todayKey = istDateKey();
+  const nowMs = Date.now();
+  const currentSession =
+    bookedRanges.find(
+      (r) => new Date(r.starts_at).getTime() <= nowMs && new Date(r.ends_at).getTime() > nowMs
+    ) ?? null;
   const next7 = Array.from({ length: 7 }, (_, i) => {
     const dateKey = addDaysKey(todayKey, i);
     const slots = generateSlots({
@@ -67,8 +72,38 @@ export default async function WorkspaceLandingPage() {
 
       {/* Capacity */}
       <section className="aw-fade-up aw-delay-4 mx-auto mt-12 max-w-2xl rounded-lg border border-white/[0.08] bg-[#11141b] p-5">
-        <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">This week&apos;s capacity</h2>
+        <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Usage</h2>
         <CapacityBar capacity={capacity} />
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="rounded-md border border-white/[0.08] bg-white/[0.03] p-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Current session</p>
+            {currentSession ? (
+              <>
+                <p className="mt-1 text-xl font-semibold text-white">
+                  ~{usagePct(currentSession.estimated_usage ?? 0, capacity.total_capacity)}
+                </p>
+                <p className="text-xs text-slate-400">
+                  In progress until {fmtTimeIST(currentSession.ends_at)} IST
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="mt-1 text-xl font-semibold text-white">—</p>
+                <p className="text-xs text-slate-400">No session in progress</p>
+              </>
+            )}
+          </div>
+          <div className="rounded-md border border-white/[0.08] bg-white/[0.03] p-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">This week</p>
+            <p className="mt-1 text-xl font-semibold text-white">
+              {usagePct(capacity.actual_usage, capacity.total_capacity)} used
+            </p>
+            <p className="text-xs text-slate-400">
+              {usagePct(capacity.reserved_capacity, capacity.total_capacity)} reserved ·{" "}
+              {usagePct(capacity.available_capacity, capacity.total_capacity)} remaining
+            </p>
+          </div>
+        </div>
       </section>
 
       {/* Services */}
