@@ -255,6 +255,37 @@ export default function BookingsClient({
     }
   }
 
+  async function completeBooking() {
+    if (!selected) return;
+    setBusy(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/workspace/admin/complete-booking", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          booking_id: selected.id,
+          actual_usage: actualUsage === "" ? selected.estimated_usage : unitsOf(actualUsage),
+          actual_duration_minutes: actualDuration === "" ? null : Number(actualDuration),
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error || "Could not complete the session.");
+      setFeedback({
+        kind: "ok",
+        msg: data?.email_sent
+          ? `Session completed, usage updated, email sent to ${data.email_to}.`
+          : "Session completed and usage updated, but the completion email could not be sent.",
+      });
+      router.refresh();
+      setDetailTick((t) => t + 1);
+    } catch (e: any) {
+      setFeedback({ kind: "err", msg: errMsg(e) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const pending = bookings.filter((b) => ["reschedule_requested", "cancel_requested"].includes(b.status));
 
   return (
@@ -620,19 +651,12 @@ export default function BookingsClient({
                   </div>
                   <button
                     type="button" className={`${btnPrimary} mt-2`} disabled={busy}
-                    onClick={() => run(
-                      (s) => s.rpc("cw_complete_booking", {
-                        p_booking_id: selected.id,
-                        p_actual_usage: actualUsage === "" ? selected.estimated_usage : unitsOf(actualUsage),
-                        p_actual_duration_minutes: actualDuration === "" ? null : Number(actualDuration),
-                      }),
-                      "Session completed and usage reconciled."
-                    )}
+                    onClick={completeBooking}
                   >
                     Mark completed
                   </button>
                   <p className="mt-1 text-xs text-slate-400">
-                    This replaces the reserved estimate and updates overall usage/capacity immediately.
+                    This replaces the reserved estimate, updates overall usage/capacity immediately, and emails the guest their usage consumed.
                   </p>
                 </div>
 
