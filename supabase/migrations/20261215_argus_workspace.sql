@@ -60,6 +60,31 @@
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
+-- Live-DB reconciliation (2026-12-15): the production project already had
+-- empty cw_notifications / cw_audit_logs tables from an earlier parallel
+-- schema attempt, with different columns. Preserve them under legacy names
+-- (no rows are deleted) so the tables below are created with the schema
+-- the app expects. No-op on a fresh database or on re-run.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.tables
+               WHERE table_schema = 'public' AND table_name = 'cw_notifications')
+       AND NOT EXISTS (SELECT 1 FROM information_schema.columns
+               WHERE table_schema = 'public' AND table_name = 'cw_notifications'
+                 AND column_name = 'user_id') THEN
+        ALTER TABLE public.cw_notifications
+            RENAME TO cw_notifications_legacy_20261215;
+    END IF;
+    IF EXISTS (SELECT 1 FROM information_schema.tables
+               WHERE table_schema = 'public' AND table_name = 'cw_audit_logs')
+       AND NOT EXISTS (SELECT 1 FROM information_schema.columns
+               WHERE table_schema = 'public' AND table_name = 'cw_audit_logs'
+                 AND column_name = 'entity') THEN
+        ALTER TABLE public.cw_audit_logs
+            RENAME TO cw_audit_logs_legacy_20261215;
+    END IF;
+END $$;
+
 -- --------------------------------------------------------------------------
 -- 1. Tables (all cw_-prefixed)
 -- --------------------------------------------------------------------------
@@ -354,10 +379,23 @@ BEGIN
     IF auth.uid() IS NULL THEN
         RETURN false;
     END IF;
-    RETURN EXISTS (
+    IF EXISTS (
         SELECT 1 FROM public.cw_profiles p
         WHERE p.id = auth.uid() AND p.role = 'admin' AND NOT p.suspended
-    );
+    ) THEN
+        RETURN true;
+    END IF;
+    -- The production DB also has a user_roles table from an earlier
+    -- parallel schema; honour an admin grant there too so its RLS
+    -- policies (which call cw_is_admin) keep working. No-op if absent.
+    BEGIN
+        RETURN EXISTS (
+            SELECT 1 FROM public.user_roles r
+            WHERE r.user_id = auth.uid() AND r.role = 'admin'
+        );
+    EXCEPTION WHEN undefined_table THEN
+        RETURN false;
+    END;
 END;
 $$;
 
@@ -1838,25 +1876,51 @@ $$;
 -- 10. Auth triggers + backfill
 -- --------------------------------------------------------------------------
 
--- SECURITY FIX: role is FORCED to 'student'. raw_user_meta_data role is
--- ignored entirely (previously anyone could self-assign instructor/admin
--- at signup). Existing profiles are untouched (ON CONFLICT DO NOTHING);
--- promote instructors/admins manually or via a future admin tool.
+-- SECURITY FIX: role is NEVER taken from raw_user_meta_data (previously
+-- anyone could self-assign instructor/admin at signup). Role is derived
+-- only from whether a reg_no was supplied: student (mentor-os) vs client
+-- (Argus Workspace). This merged version also preserves the live DB's
+-- email/phone capture and user_roles grant from the earlier parallel
+-- schema, so existing signup behaviour does not regress.
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS email TEXT;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS phone TEXT;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS is_suspended BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE public.profiles DROP CONSTRAINT IF EXISTS profiles_role_check;
+ALTER TABLE public.profiles ADD CONSTRAINT profiles_role_check
+    CHECK (role IN ('client', 'student', 'instructor', 'admin'));
+
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $$
+DECLARE
+    v_reg_no TEXT := NULLIF(trim(COALESCE(NEW.raw_user_meta_data ->> 'reg_no', '')), '');
 BEGIN
-    INSERT INTO public.profiles (id, full_name, reg_no, role)
+    INSERT INTO public.profiles (id, full_name, reg_no, role, email, phone)
     VALUES (
         NEW.id,
-        COALESCE(NEW.raw_user_meta_data ->> 'full_name', ''),
-        NULLIF(NEW.raw_user_meta_data ->> 'reg_no', ''),
-        'student'
+        trim(COALESCE(NEW.raw_user_meta_data ->> 'full_name', '')),
+        v_reg_no,
+        CASE WHEN v_reg_no IS NOT NULL THEN 'student' ELSE 'client' END,
+        NEW.email,
+        NULLIF(trim(COALESCE(NEW.raw_user_meta_data ->> 'phone', '')), '')
     )
-    ON CONFLICT (id) DO NOTHING;
+    ON CONFLICT (id) DO UPDATE
+        SET email = COALESCE(EXCLUDED.email, public.profiles.email),
+            full_name = CASE WHEN COALESCE(public.profiles.full_name, '') = ''
+                             THEN EXCLUDED.full_name ELSE public.profiles.full_name END,
+            phone = COALESCE(public.profiles.phone, EXCLUDED.phone);
+
+    BEGIN
+        INSERT INTO public.user_roles (user_id, role)
+        VALUES (NEW.id, 'client')
+        ON CONFLICT (user_id) DO NOTHING;
+    EXCEPTION WHEN undefined_table THEN
+        NULL;
+    END;
+
     RETURN NEW;
 END;
 $$;
