@@ -1,322 +1,240 @@
-'use client';
-
-import React, { useEffect, useState } from 'react';
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { normalizeCapacity } from "@/lib/workspace/data";
+import { fmtDateTimeIST, istDateKey } from "@/lib/workspace/format";
+import { BOOKING_STATUS_LABELS, DEFAULT_CAPACITY } from "@/lib/workspace/types";
 import {
-  Activity,
-  BarChart3,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  Cpu,
-  FolderKanban,
-  Hourglass,
-  Loader2,
-  Users,
-} from 'lucide-react';
-import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Legend,
-  Line,
-  LineChart,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
-import { CapacityIndicator } from '@/components/workspace/CapacityIndicator';
-import { formatISTTimestamp } from '@/lib/workspace/time';
+  CapacityBar, Card, EmptyState, PageTitle, StatCard,
+  btnPrimary, btnSecondary, inputCls, labelCls,
+} from "@/components/workspace/ui";
+import { ErrorBanner, clientName } from "./shared";
 
-export default function AdminOverviewPage() {
-  const [data, setData] = useState<any | null>(null);
-  const [loading, setLoading] = useState(true);
+export const dynamic = "force-dynamic";
 
-  const [feedDate, setFeedDate] = useState('');
-  const [feedCategory, setFeedCategory] = useState('ALL');
-  const [feedClient, setFeedClient] = useState('ALL');
-  const [feedStatus, setFeedStatus] = useState('ALL');
+function shortLabel(dateKey: string): string {
+  const [y, m, d] = dateKey.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }).format(
+    new Date(Date.UTC(y, m - 1, d))
+  );
+}
 
-  const loadOverview = async () => {
-    try {
-      setLoading(true);
-      const params = new URLSearchParams();
-      if (feedDate) params.set('date', feedDate);
-      if (feedCategory !== 'ALL') params.set('category_id', feedCategory);
-      if (feedClient !== 'ALL') params.set('client_id', feedClient);
-      if (feedStatus !== 'ALL') params.set('status', feedStatus);
+export default async function AdminOverviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const sp = await searchParams;
+  const from = typeof sp.from === "string" ? sp.from : "";
+  const to = typeof sp.to === "string" ? sp.to : "";
+  const category = typeof sp.category === "string" ? sp.category : "";
+  const status = typeof sp.status === "string" ? sp.status : "";
 
-      const res = await fetch(`/api/workspace/admin/overview?${params.toString()}`);
-      const json = await res.json();
-      setData(json);
-    } finally {
-      setLoading(false);
-    }
-  };
+  let error: string | null = null;
+  let bookings: any[] = [];
+  let projects: any[] = [];
+  let profiles: any[] = [];
+  let categories: any[] = [];
+  let transactions: any[] = [];
+  let activity: any[] = [];
+  let capacity = DEFAULT_CAPACITY;
 
-  useEffect(() => {
-    loadOverview();
-  }, [feedDate, feedCategory, feedClient, feedStatus]);
-
-  if (loading && !data) {
-    return (
-      <div className="py-20 flex justify-center items-center gap-2 text-xs text-stone-500">
-        <Loader2 className="w-4 h-4 animate-spin" /> Loading administrator overview...
-      </div>
-    );
+  try {
+    const supabase = createClient();
+    const [b, p, pr, c, cap, tx, act] = await Promise.all([
+      supabase
+        .from("cw_bookings")
+        .select("*, cw_categories(name), cw_projects(title,status), cw_profiles(full_name,email)")
+        .order("starts_at", { ascending: false })
+        .limit(2000),
+      supabase.from("cw_projects").select("id, client_id, category_id, title, status, created_at").limit(2000),
+      supabase.from("cw_profiles").select("id, email, full_name, role, created_at").order("created_at", { ascending: false }),
+      supabase.from("cw_categories").select("*").order("sort_order"),
+      supabase.rpc("cw_public_capacity"),
+      supabase.from("cw_usage_transactions").select("*").order("created_at", { ascending: true }).limit(500),
+      supabase.from("cw_activity_logs").select("*").order("created_at", { ascending: false }).limit(80),
+    ]);
+    const firstError = [b, p, pr, c, tx, act].find((r) => r.error)?.error;
+    if (firstError) error = firstError.message;
+    bookings = b.data ?? [];
+    projects = p.data ?? [];
+    profiles = pr.data ?? [];
+    categories = c.data ?? [];
+    transactions = tx.data ?? [];
+    activity = act.data ?? [];
+    capacity = normalizeCapacity(cap.data);
+  } catch (e: any) {
+    error = e?.message ?? "Could not load admin data.";
   }
 
-  const summary = data?.summary;
-  const charts = data?.charts;
+  const todayKey = istDateKey();
+  const now = Date.now();
+  const inRange = (iso: string) => {
+    const key = istDateKey(new Date(iso));
+    if (from && key < from) return false;
+    if (to && key > to) return false;
+    return true;
+  };
 
-  const cards = [
-    { label: "Today's Bookings", value: summary?.todaysBookings ?? 0, icon: Calendar },
-    { label: 'Upcoming Bookings', value: summary?.upcomingBookings ?? 0, icon: Clock },
-    { label: 'Total Clients', value: summary?.totalClients ?? 0, icon: Users },
-    { label: 'Active Projects', value: summary?.activeProjects ?? 0, icon: FolderKanban },
-    { label: 'Completed Projects', value: summary?.completedProjects ?? 0, icon: CheckCircle2 },
-    { label: 'Pending Projects', value: summary?.pendingProjects ?? 0, icon: Hourglass },
-    { label: 'Total Session Hours', value: `${summary?.totalSessionHours ?? 0}h`, icon: BarChart3 },
-    {
-      label: 'Claude Capacity Left',
-      value: `${summary?.capacity?.available_capacity ?? 0}`,
-      sub: summary?.capacity?.unit_label,
-      icon: Cpu,
-    },
-  ];
+  const filteredBookings = bookings.filter(
+    (b) =>
+      inRange(b.starts_at) &&
+      (!category || b.category_id === category) &&
+      (!status || b.status === status)
+  );
+  const filteredProjects = projects.filter(
+    (p) => inRange(p.created_at) && (!category || p.category_id === category)
+  );
+  const clients = profiles.filter((p) => p.role === "client");
+  const filteredClients = clients.filter((p) => inRange(p.created_at));
+
+  const todaysBookings = filteredBookings.filter(
+    (b) => istDateKey(new Date(b.starts_at)) === todayKey && b.status !== "cancelled"
+  ).length;
+  const upcoming = filteredBookings.filter(
+    (b) => new Date(b.starts_at).getTime() > now && ["confirmed", "reschedule_requested", "cancel_requested"].includes(b.status)
+  ).length;
+  const activeProjects = filteredProjects.filter(
+    (p) => !["completed", "cancelled"].includes(p.status)
+  ).length;
+  const completedProjects = filteredProjects.filter((p) => p.status === "completed").length;
+  const pendingProjects = filteredProjects.filter((p) => p.status === "requested").length;
+  const sessionHours =
+    filteredBookings
+      .filter((b) => b.status === "completed")
+      .reduce((sum, b) => sum + (b.duration_minutes ?? 0), 0) / 60;
+
+  // ---- activity feed: activity logs + new registrations ----
+  const projectCategory = new Map(projects.map((p) => [p.id, p.category_id]));
+  const feed = [
+    ...activity
+      .filter(
+        (a) =>
+          inRange(a.created_at) &&
+          (!category || !a.project_id || projectCategory.get(a.project_id) === category)
+      )
+      .map((a) => ({
+        id: `act-${a.id}`,
+        at: a.created_at,
+        title: a.description,
+        meta: `${a.type.replace(/_/g, " ")} · ${a.visibility}`,
+      })),
+    ...clients
+      .filter((p) => inRange(p.created_at) && !category && !status)
+      .map((p) => ({
+        id: `reg-${p.id}`,
+        at: p.created_at,
+        title: `New client registered: ${clientName(p)}`,
+        meta: p.email,
+      })),
+  ]
+    .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
+    .slice(0, 30);
+
+  const pendingRequests = bookings.filter((b) =>
+    ["reschedule_requested", "cancel_requested"].includes(b.status)
+  );
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-[#062820]">Administrator Overview</h1>
-        <p className="text-xs text-stone-500 mt-0.5">
-          Live operational metrics, Claude capacity health, and workspace analytics.
-        </p>
-      </div>
+    <div>
+      <PageTitle
+        title="Admin Overview"
+        subtitle="IST"
+        action={
+          <Link href="/workspace/admin/bookings" className={btnPrimary}>
+            Manage bookings
+          </Link>
+        }
+      />
+      <ErrorBanner message={error} />
 
-      {/* 8 Summary Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {cards.map((c) => {
-          const Icon = c.icon;
-          return (
-            <div key={c.label} className="bg-white border border-[#EAE9E4] rounded-2xl p-4">
-              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-                <span>{c.label}</span>
-                <Icon className="w-4 h-4 text-[#062820]" />
-              </div>
-              <div className="text-2xl font-bold text-[#062820] mt-2">
-                {c.value} {c.sub && <span className="text-xs font-normal text-stone-500">{c.sub}</span>}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Claude Capacity Gauge */}
-      {summary?.capacity && <CapacityIndicator capacity={summary.capacity} />}
-
-      {/* Analytics Charts Grid */}
-      {charts && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {/* Bookings & Hours by Category */}
-          <div className="bg-white border border-[#EAE9E4] rounded-2xl p-5">
-            <h3 className="text-sm font-bold text-[#062820] mb-1">Bookings &amp; Hours by Category</h3>
-            <p className="text-[11px] text-stone-500 mb-4">Distribution across service categories</p>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={charts.byCategory}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#EAE9E4" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar dataKey="bookings" name="Bookings" fill="#062820" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="hours" name="Hours" fill="#059669" radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+      <Card className="mb-4">
+        <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div>
+            <label className={labelCls} htmlFor="from">From (IST)</label>
+            <input id="from" name="from" type="date" defaultValue={from} className={inputCls} />
           </div>
-
-          {/* Daily Booking Volume */}
-          <div className="bg-white border border-[#EAE9E4] rounded-2xl p-5">
-            <h3 className="text-sm font-bold text-[#062820] mb-1">Daily Booking Volume (14 Days)</h3>
-            <p className="text-[11px] text-stone-500 mb-4">Active vs cancelled bookings per IST day</p>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={charts.dailyVolume}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#EAE9E4" />
-                  <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Area type="monotone" dataKey="bookings" name="Bookings" stroke="#062820" fill="#062820" fillOpacity={0.14} />
-                  <Area type="monotone" dataKey="cancelled" name="Cancelled" stroke="#e11d48" fill="#e11d48" fillOpacity={0.1} />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
+          <div>
+            <label className={labelCls} htmlFor="to">To (IST)</label>
+            <input id="to" name="to" type="date" defaultValue={to} className={inputCls} />
           </div>
-
-          {/* Monthly Activity & Claude Usage */}
-          <div className="bg-white border border-[#EAE9E4] rounded-2xl p-5">
-            <h3 className="text-sm font-bold text-[#062820] mb-1">Monthly Activity &amp; Usage</h3>
-            <p className="text-[11px] text-stone-500 mb-4">Bookings, completions, and allocated usage over 6 months</p>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={charts.monthlyActivity}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#EAE9E4" />
-                  <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Line type="monotone" dataKey="bookings" name="Bookings" stroke="#062820" strokeWidth={2} />
-                  <Line type="monotone" dataKey="completed" name="Completed" stroke="#059669" strokeWidth={2} />
-                  <Line type="monotone" dataKey="usage" name="Usage Units" stroke="#d97706" strokeWidth={2} />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-          {/* Claude Usage Trends */}
-          <div className="bg-white border border-[#EAE9E4] rounded-2xl p-5">
-            <h3 className="text-sm font-bold text-[#062820] mb-1">Claude Usage Trends (14 Days)</h3>
-            <p className="text-[11px] text-stone-500 mb-4">Daily reserved vs actual consumed ledger activity</p>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={charts.usageTrends}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#EAE9E4" />
-                  <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar dataKey="actual" name="Actual Consumed" fill="#062820" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="reserved" name="Reserved" fill="#d97706" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-          {/* Completed vs Pending Projects */}
-          <div className="bg-white border border-[#EAE9E4] rounded-2xl p-5">
-            <h3 className="text-sm font-bold text-[#062820] mb-1">Completed vs Pending Projects</h3>
-            <p className="text-[11px] text-stone-500 mb-4">Current project lifecycle breakdown</p>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={charts.projectStatusSplit}
-                    dataKey="value"
-                    nameKey="name"
-                    innerRadius={52}
-                    outerRadius={88}
-                    paddingAngle={3}
-                  >
-                    {charts.projectStatusSplit.map((entry: any) => (
-                      <Cell key={entry.name} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-          {/* Weekly Activity & Client Leaderboard */}
-          <div className="bg-white border border-[#EAE9E4] rounded-2xl p-5">
-            <h3 className="text-sm font-bold text-[#062820] mb-1">Top Client Activity</h3>
-            <p className="text-[11px] text-stone-500 mb-4">Bookings &amp; projects across registered clients</p>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={charts.clientActivity} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" stroke="#EAE9E4" />
-                  <XAxis type="number" tick={{ fontSize: 11 }} allowDecimals={false} />
-                  <YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar dataKey="bookings" name="Bookings" fill="#062820" radius={[0, 4, 4, 0]} />
-                  <Bar dataKey="projects" name="Projects" fill="#059669" radius={[0, 4, 4, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Filterable Activity Feed */}
-      <div className="bg-white border border-[#EAE9E4] rounded-2xl p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm font-bold text-[#062820]">
-            <Activity className="w-4 h-4 text-emerald-700" />
-            Workspace Activity Feed
-          </div>
-
-          <div className="flex flex-wrap gap-2 text-xs">
-            <input
-              type="date"
-              value={feedDate}
-              onChange={(e) => setFeedDate(e.target.value)}
-              className="px-2.5 py-1.5 rounded-xl border border-[#EAE9E4] bg-[#FBFBFA]"
-            />
-            <select
-              value={feedCategory}
-              onChange={(e) => setFeedCategory(e.target.value)}
-              className="px-2.5 py-1.5 rounded-xl border border-[#EAE9E4] bg-[#FBFBFA]"
-            >
-              <option value="ALL">All Categories</option>
-              {(data?.filters?.categories || []).map((c: any) => (
+          <div>
+            <label className={labelCls} htmlFor="category">Category</label>
+            <select id="category" name="category" defaultValue={category} className={inputCls}>
+              <option value="">All categories</option>
+              {categories.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </select>
-            <select
-              value={feedClient}
-              onChange={(e) => setFeedClient(e.target.value)}
-              className="px-2.5 py-1.5 rounded-xl border border-[#EAE9E4] bg-[#FBFBFA]"
-            >
-              <option value="ALL">All Clients</option>
-              {(data?.filters?.clients || []).map((c: any) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
-            <select
-              value={feedStatus}
-              onChange={(e) => setFeedStatus(e.target.value)}
-              className="px-2.5 py-1.5 rounded-xl border border-[#EAE9E4] bg-[#FBFBFA]"
-            >
-              <option value="ALL">All Statuses</option>
-              {['Requested', 'Confirmed', 'Scheduled', 'In Progress', 'Awaiting Client Information', 'Under Review', 'Completed', 'Cancelled'].map((s) => (
-                <option key={s} value={s}>{s}</option>
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="status">Booking status</label>
+            <select id="status" name="status" defaultValue={status} className={inputCls}>
+              <option value="">All statuses</option>
+              {Object.entries(BOOKING_STATUS_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
               ))}
             </select>
           </div>
-        </div>
+          <div className="flex items-end gap-2">
+            <button type="submit" className={btnPrimary}>Apply filters</button>
+            <Link href="/workspace/admin" className={btnSecondary}>Reset</Link>
+          </div>
+        </form>
+      </Card>
 
-        {(data?.activityFeed || []).length === 0 ? (
-          <div className="py-8 text-center text-xs text-stone-500">No activity matching selected filters.</div>
+      {pendingRequests.length > 0 ? (
+        <div className="mb-4 rounded border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          {pendingRequests.length} client request{pendingRequests.length === 1 ? "" : "s"} waiting
+          (reschedule / cancellation).{" "}
+          <Link href="/workspace/admin/bookings" className="font-semibold underline">
+            Review in All Bookings
+          </Link>
+        </div>
+      ) : null}
+
+      <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <StatCard label="Today's bookings" value={todaysBookings} hint={shortLabel(todayKey) + " IST"} />
+        <StatCard label="Upcoming bookings" value={upcoming} />
+        <StatCard label="Total clients" value={filteredClients.length} hint={from || to ? "Registered in range" : undefined} />
+        <StatCard label="Active projects" value={activeProjects} />
+        <StatCard label="Completed projects" value={completedProjects} />
+        <StatCard label="Pending projects" value={pendingProjects} hint="Status: requested" />
+        <StatCard label="Total session hours" value={Math.round(sessionHours * 10) / 10} hint="Completed sessions" />
+        <StatCard
+          label="Capacity remaining"
+          value={`${capacity.available_capacity} / ${capacity.total_capacity}`}
+          hint={capacity.unit_label}
+        />
+      </div>
+
+      <Card className="mb-4">
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-aviation-950">Claude usage capacity</h2>
+          <Link href="/workspace/admin/usage" className="text-xs font-semibold text-aviation-700 underline">
+            Manage usage
+          </Link>
+        </div>
+        <CapacityBar capacity={capacity} />
+      </Card>
+
+      <Card>
+        <h2 className="mb-2 text-sm font-semibold text-aviation-950">Recent activity</h2>
+        {feed.length === 0 ? (
+          <EmptyState title="No activity yet" hint="Registrations, bookings and project updates will appear here." />
         ) : (
-          <div className="divide-y divide-[#EAE9E4]">
-            {data.activityFeed.map((item: any) => (
-              <div key={item.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                <div>
-                  <span className="font-mono text-stone-500 mr-2">{item.project_code}</span>
-                  <strong className="text-[#062820]">{item.title}</strong>
-                  {item.category_name && (
-                    <span className="ml-2 px-2 py-0.5 rounded-full bg-[#F4F3EF] text-[10px] text-stone-600">
-                      {item.category_name}
-                    </span>
-                  )}
-                  <p className="text-stone-600 mt-0.5">{item.description}</p>
+          <ul className="divide-y divide-surface-border/70">
+            {feed.map((item) => (
+              <li key={item.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
+                <div className="min-w-0">
+                  <p className="text-sm text-ink">{item.title}</p>
+                  <p className="text-xs capitalize text-ink-muted">{item.meta}</p>
                 </div>
-                <span className="text-[11px] text-stone-400 shrink-0">{formatISTTimestamp(item.created_at)}</span>
-              </div>
+                <span className="whitespace-nowrap text-xs text-ink-muted">{fmtDateTimeIST(item.at)}</span>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

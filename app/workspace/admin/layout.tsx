@@ -1,32 +1,25 @@
-import React from 'react';
-import { redirect } from 'next/navigation';
-import { getWorkspaceAuth } from '@/lib/workspace/auth';
-import { PortalShell } from '@/components/workspace/PortalShell';
+import type { ReactNode } from "react";
+import { requireCwAdmin } from "@/lib/workspace/auth";
+import { ADMIN_NAV, PageTitle, PortalShell, SetupNotice } from "@/components/workspace/ui";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
-export default async function AdminPortalLayout({ children }: { children: React.ReactNode }) {
-  const auth = await getWorkspaceAuth();
-
-  if (!auth.configured) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-6 text-sm text-stone-600">
-        Database is not configured yet. Please configure Supabase environment variables.
-      </div>
-    );
-  }
-
-  if (!auth.user) {
-    redirect('/workspace/login?redirectTo=/workspace/admin');
-  }
-
-  if (!auth.isAdmin) {
-    redirect('/workspace/portal');
-  }
-
+export default async function AdminLayout({ children }: { children: ReactNode }) {
+  const session = await requireCwAdmin();
   return (
-    <PortalShell mode="admin" user={auth.user}>
-      {children}
+    <PortalShell
+      title="Admin Portal"
+      nav={ADMIN_NAV}
+      userLabel={session.profile?.full_name ?? session.user?.email ?? "Argus Workspace admin"}
+    >
+      {session.configured ? (
+        children
+      ) : (
+        <>
+          <PageTitle title="Admin Portal" subtitle="Bookings, usage, clients and reports for Argus Workspace." />
+          <SetupNotice />
+        </>
+      )}
     </PortalShell>
   );
 }

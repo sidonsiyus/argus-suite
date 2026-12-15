@@ -807,7 +807,7 @@ export default function Home() {
             </p>
             <div className="hero-cta">
               <a className="btn btn-primary" href="#modules">Browse systems ↓</a>
-              <a className="btn btn-ghost" href="/workspace" aria-label="Claude Workspace Portal">Claude Workspace ✦</a>
+              <a className="btn btn-ghost" href="/workspace" aria-label="Argus Workspace Portal">Argus Workspace ✦</a>
               <a className="btn btn-ghost" href="/ground-school">Course notes →</a>
               <a className="btn btn-ghost" href="/argus.html">Live radar ✈</a>
               <a className="btn btn-ghost" href="/appointments" aria-label="Faculty–Student Appointment Portal">Book appointment 📅</a>

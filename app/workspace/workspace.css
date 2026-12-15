@@ -2,13 +2,39 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Argus Workspace design tokens (matches tailwind.config aviation/surface) */
 :root {
   color-scheme: light;
+  --bg-workspace: #fbfbfa;
+  --bg-surface-subtle: #f7f7f5;
+  --bg-surface-hover: #f3f3f0;
+  --border-subtle: #eae9e4;
+  --border-strong: #dcdad4;
+  --text-primary: #191918;
+  --text-secondary: #575653;
+  --text-muted: #8a877f;
+  --emerald-nav: #062820;
+  --emerald-nav-surface: #0a352a;
+  --emerald-nav-border: #13453a;
+  --emerald-nav-hover: #0d4034;
+  --emerald-nav-text: #eef4f1;
+  --emerald-nav-muted: #9db8ae;
+  --accent-emerald: #0b6e4f;
+  --accent-emerald-subtle: #e3f0ea;
+  --accent-amber: #b7791f;
+  --accent-amber-subtle: #faf0dc;
+  --accent-blue: #2563eb;
+  --accent-blue-subtle: #e3ebfd;
+  --accent-rose: #e11d48;
+  --accent-rose-subtle: #fde4ea;
+  --shadow-card: 0 1px 2px rgba(6, 40, 32, 0.06);
 }
 
-body {
-  background-color: #FBFBFA;
+.argus-workspace {
+  background: #fbfbfa;
   color: #191918;
-  font-family: var(--font-sans), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.45;
 }

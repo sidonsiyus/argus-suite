@@ -1,304 +1,271 @@
-export type WorkspaceRole = 'client' | 'admin';
+// Argus Workspace — shared types & defaults.
+// Schema contract: supabase/migrations/*_argus_workspace.sql (cw_ tables).
 
-export type ProjectStatus =
-  | 'Requested'
-  | 'Confirmed'
-  | 'Scheduled'
-  | 'In Progress'
-  | 'Awaiting Client Information'
-  | 'Under Review'
-  | 'Completed'
-  | 'Cancelled';
+export type CwRole = "client" | "admin";
 
-export type BookingStatus =
-  | 'Pending'
-  | 'Confirmed'
-  | 'Scheduled'
-  | 'In Progress'
-  | 'Completed'
-  | 'Cancelled'
-  | 'Reschedule Requested'
-  | 'Cancellation Requested';
+export interface CwProfile {
+  id: string;
+  email: string;
+  full_name: string | null;
+  phone: string | null;
+  role: CwRole;
+  suspended: boolean;
+  created_at: string;
+  updated_at: string;
+}
 
-export type FileKind = 'SUBMISSION' | 'DRAFT' | 'REVISION' | 'DELIVERABLE';
-
-export type UsageStatusLevel = 'NORMAL' | 'APPROACHING' | 'LOW' | 'EXHAUSTED';
-
-export interface WorkCategory {
+export interface CwCategory {
   id: string;
   slug: string;
   name: string;
-  description: string;
+  description: string | null;
   examples: string[];
-  icon: string;
-  color: string;
-  default_estimated_usage: number;
   sort_order: number;
   is_active: boolean;
-  created_at?: string;
-  updated_at?: string;
+  /** Estimated Claude usage units per 30 minutes of session time. */
+  usage_per_30min: number;
+  created_at: string;
+  updated_at: string;
 }
 
-export interface BreakPeriod {
-  start: string;
-  end: string;
-  label?: string;
-}
-
-export interface DaySchedule {
-  enabled: boolean;
-  start: string;
-  end: string;
-  breaks: BreakPeriod[];
-}
-
-export type WeekdayKey =
-  | 'monday'
-  | 'tuesday'
-  | 'wednesday'
-  | 'thursday'
-  | 'friday'
-  | 'saturday'
-  | 'sunday';
-
-export type WeeklySchedule = Record<WeekdayKey, DaySchedule>;
-
-export interface AvailabilitySettings {
-  id: string;
+export interface CwSettings {
+  id: number;
   portal_name: string;
-  logo_url: string | null;
   timezone: string;
   contact_email: string | null;
-  contact_phone: string | null;
-  contact_notes: string | null;
-  working_hours: WeeklySchedule;
-  allowed_durations: number[];
-  default_duration_minutes: number;
-  allow_custom_duration: boolean;
+  /** JS weekday numbers: 0=Sunday … 6=Saturday. Seed Mon–Sat = [1,2,3,4,5,6]. */
+  working_days: number[];
+  work_start: string; // "17:00:00" IST wall time
+  work_end: string; // "21:00:00" IST wall time
+  durations: number[]; // minutes, seed [30,60,90]
+  default_duration: number;
   slot_interval_minutes: number;
   max_bookings_per_day: number;
   min_advance_hours: number;
-  cancellation_deadline_hours: number;
-  allow_client_reschedule: boolean;
-  reschedule_deadline_hours: number;
-  cancellation_policy: string;
-  rescheduling_policy: string;
+  cancel_cutoff_hours: number;
+  reschedule_cutoff_hours: number;
+  updated_at: string;
 }
 
-export interface AvailabilitySlotOverride {
+export interface CwAvailabilityOverride {
   id: string;
-  slot_date: string;
-  is_available: boolean;
-  start_time: string | null;
-  end_time: string | null;
-  break_periods: BreakPeriod[];
-  custom_durations: number[] | null;
-  max_bookings_override: number | null;
+  date: string; // yyyy-mm-dd (IST)
+  is_open: boolean;
+  work_start: string | null;
+  work_end: string | null;
   note: string | null;
 }
 
-export interface BlockedPeriod {
+export interface CwBlockedPeriod {
   id: string;
-  title: string;
-  block_type: 'HOLIDAY' | 'BREAK' | 'BLOCKED' | 'MAINTENANCE';
-  start_date: string;
-  end_date: string;
-  all_day: boolean;
-  start_time: string | null;
-  end_time: string | null;
+  starts_at: string;
+  ends_at: string;
+  kind: "break" | "holiday" | "blocked";
   reason: string | null;
 }
 
-export interface PublicBusyWindow {
-  booking_date: string;
-  start_time: string;
-  end_time: string;
-  status: string;
-}
+export type CwBookingStatus =
+  | "confirmed"
+  | "completed"
+  | "cancelled"
+  | "reschedule_requested"
+  | "cancel_requested"
+  | "no_show";
 
-export interface ComputedSlot {
-  start_time: string;
-  end_time: string;
-  duration_minutes: number;
-  status: 'AVAILABLE' | 'BOOKED' | 'BREAK' | 'BLOCKED' | 'PAST_NOTICE';
-  label: string;
-}
-
-export interface DayAvailabilitySummary {
-  date: string;
-  day_status: 'OPEN' | 'CLOSED' | 'HOLIDAY' | 'BLOCKED' | 'FULL';
-  available_count: number;
-  booked_count: number;
-  max_bookings: number;
-  block_title?: string | null;
-  working_window?: { start: string; end: string } | null;
-  breaks: BreakPeriod[];
-  slots: ComputedSlot[];
-}
-
-export interface CapacitySummary {
-  unit_label: string;
-  total_capacity: number;
-  actual_consumed: number;
-  reserved_capacity: number;
-  available_capacity: number;
-  used_percentage: number;
-  default_allocation_per_hour: number;
-  approaching_threshold_pct: number;
-  low_threshold_pct: number;
-  reset_period: 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'CUSTOM';
-  reset_at: string;
-  last_reset_at?: string | null;
-  notes?: string | null;
-  status_level: UsageStatusLevel;
-}
-
-export interface WorkspaceUserProfile {
-  id: string;
-  email: string;
-  full_name: string;
-  phone: string | null;
-  role: WorkspaceRole;
-  raw_profile_role: string;
-  is_suspended: boolean;
-  email_verified: boolean;
-  created_at?: string;
-}
-
-export interface WorkspaceProject {
-  id: string;
-  project_code: string;
-  client_id: string;
-  category_id: string;
-  title: string;
-  description: string;
-  status: ProjectStatus;
-  estimated_duration_minutes: number;
-  actual_duration_minutes: number;
-  estimated_usage: number;
-  actual_usage: number;
-  client_visible_summary: string | null;
-  created_at: string;
-  updated_at: string;
-  category?: WorkCategory;
-  client?: {
-    id: string;
-    full_name: string | null;
-    email: string | null;
-    phone: string | null;
-  };
-}
-
-export interface WorkspaceBooking {
+export interface CwBooking {
   id: string;
   booking_code: string;
   project_id: string;
   client_id: string;
   category_id: string;
-  booking_date: string;
-  start_time: string;
-  end_time: string;
-  start_at: string;
-  end_at: string;
+  starts_at: string;
+  ends_at: string;
   duration_minutes: number;
+  status: CwBookingStatus;
   estimated_usage: number;
   actual_usage: number | null;
-  status: BookingStatus;
-  requirements_summary: string | null;
-  client_notes: string | null;
-  reschedule_requested_date: string | null;
-  reschedule_requested_start_time: string | null;
-  reschedule_requested_end_time: string | null;
-  reschedule_reason: string | null;
-  cancellation_reason: string | null;
-  cancelled_at: string | null;
-  is_manual_admin_booking: boolean;
+  requirements: string | null;
+  reschedule_requested_start: string | null;
+  cancel_reason: string | null;
+  created_by: string | null;
   created_at: string;
   updated_at: string;
-  category?: WorkCategory;
-  project?: WorkspaceProject;
-  client?: {
-    id: string;
-    full_name: string | null;
-    email: string | null;
-    phone: string | null;
-  };
+  cancelled_at: string | null;
+  // optional joins
+  cw_categories?: { name: string; slug: string } | null;
+  cw_projects?: { title: string; status: string } | null;
+  cw_profiles?: { full_name: string | null; email: string } | null;
 }
 
-export interface ProjectFileRecord {
+export type CwProjectStatus =
+  | "requested"
+  | "confirmed"
+  | "scheduled"
+  | "in_progress"
+  | "awaiting_client"
+  | "under_review"
+  | "completed"
+  | "cancelled";
+
+export interface CwProject {
+  id: string;
+  client_id: string;
+  category_id: string;
+  title: string;
+  description: string | null;
+  status: CwProjectStatus;
+  estimated_duration_minutes: number | null;
+  actual_duration_minutes: number | null;
+  estimated_usage: number | null;
+  actual_usage: number | null;
+  created_at: string;
+  updated_at: string;
+  completed_at: string | null;
+  cw_categories?: { name: string; slug: string } | null;
+  cw_profiles?: { full_name: string | null; email: string } | null;
+}
+
+export interface CwProjectFile {
   id: string;
   project_id: string;
   booking_id: string | null;
   client_id: string;
   uploaded_by: string;
-  file_kind: FileKind;
+  kind: "submission" | "deliverable" | "draft";
   file_name: string;
-  file_size: number;
-  mime_type: string;
   storage_path: string;
-  description: string | null;
+  mime_type: string | null;
+  size_bytes: number | null;
   created_at: string;
-  project?: {
-    project_code: string;
-    title: string;
-  };
 }
 
-export interface ProjectActivityLog {
+export interface CwActivity {
   id: string;
-  project_id: string;
+  project_id: string | null;
   booking_id: string | null;
-  activity_type: string;
-  title: string;
-  description: string;
+  client_id: string | null;
   actor_id: string | null;
-  actor_name: string | null;
-  actor_role: string;
-  is_client_visible: boolean;
-  metadata: Record<string, unknown>;
-  created_at: string;
-  project?: {
-    project_code: string;
-    title: string;
-  };
-}
-
-export interface AdminNote {
-  id: string;
-  project_id: string | null;
-  booking_id: string | null;
-  author_id: string | null;
-  content: string;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface UsageTransaction {
-  id: string;
-  transaction_code: string;
-  booking_id: string | null;
-  project_id: string | null;
-  transaction_type: string;
-  metric_affected: string;
-  previous_value: number;
-  new_value: number;
-  amount_changed: number;
-  reason: string;
-  admin_id: string | null;
-  admin_name: string | null;
+  type: string;
+  description: string;
+  visibility: "client" | "private";
   created_at: string;
 }
 
-export interface WorkspaceNotification {
+export interface CwNotification {
   id: string;
-  recipient_user_id: string | null;
-  recipient_role: 'client' | 'admin';
+  user_id: string;
   type: string;
   title: string;
-  message: string;
-  link_url: string | null;
-  project_id: string | null;
-  booking_id: string | null;
+  body: string | null;
+  link: string | null;
   is_read: boolean;
   created_at: string;
 }
+
+export interface CwCapacity {
+  total_capacity: number;
+  actual_usage: number;
+  reserved_capacity: number;
+  available_capacity: number;
+  unit_label: string;
+  reset_period: string;
+  next_reset_at: string | null;
+  warn_threshold_pct: number;
+  low_threshold_pct: number;
+}
+
+export const CW_TIMEZONE = "Asia/Kolkata";
+export const CW_ADMIN_EMAIL = "sgsjawah@gmail.com";
+export const CW_BUCKET = "cw-files";
+export const CW_MAX_FILE_BYTES = 25 * 1024 * 1024;
+export const CW_ALLOWED_EXTENSIONS = [
+  "pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "csv", "txt",
+  "png", "jpg", "jpeg", "gif", "webp",
+];
+
+export const DEFAULT_SETTINGS: CwSettings = {
+  id: 1,
+  portal_name: "Argus Workspace",
+  timezone: CW_TIMEZONE,
+  contact_email: CW_ADMIN_EMAIL,
+  working_days: [1, 2, 3, 4, 5, 6],
+  work_start: "17:00:00",
+  work_end: "21:00:00",
+  durations: [30, 60, 90],
+  default_duration: 60,
+  slot_interval_minutes: 30,
+  max_bookings_per_day: 4,
+  min_advance_hours: 12,
+  cancel_cutoff_hours: 12,
+  reschedule_cutoff_hours: 12,
+  updated_at: new Date(0).toISOString(),
+};
+
+export const DEFAULT_CAPACITY: CwCapacity = {
+  total_capacity: 100,
+  actual_usage: 0,
+  reserved_capacity: 0,
+  available_capacity: 100,
+  unit_label: "% of weekly Claude allowance",
+  reset_period: "weekly",
+  next_reset_at: null,
+  warn_threshold_pct: 70,
+  low_threshold_pct: 90,
+};
+
+export const DEFAULT_CATEGORIES: Array<
+  Pick<CwCategory, "slug" | "name" | "description" | "examples" | "sort_order" | "usage_per_30min">
+> = [
+  {
+    slug: "coursework",
+    name: "Coursework",
+    description: "Academic assignments, lab reports, case studies and subject documentation.",
+    examples: ["Academic assignments", "Research assistance", "Lab reports", "Case studies", "Technical documentation"],
+    sort_order: 1,
+    usage_per_30min: 5,
+  },
+  {
+    slug: "book-work",
+    name: "Book Work",
+    description: "Textbook development, chapter writing, editing and manuscript work.",
+    examples: ["Textbook development", "Chapter writing", "Editing & proofreading", "Book formatting", "References & research"],
+    sort_order: 2,
+    usage_per_30min: 5,
+  },
+  {
+    slug: "presentations",
+    name: "PowerPoint Presentations",
+    description: "Academic and professional slide decks, redesign and formatting.",
+    examples: ["Academic presentations", "Research presentations", "Slide content", "Presentation redesign", "Visual improvement"],
+    sort_order: 3,
+    usage_per_30min: 5,
+  },
+  {
+    slug: "other-work",
+    name: "Other Work",
+    description: "Reports, documentation, Excel work and custom professional requests.",
+    examples: ["Research projects", "Reports", "Documentation", "Excel work", "Custom requests"],
+    sort_order: 4,
+    usage_per_30min: 5,
+  },
+];
+
+export const PROJECT_STATUS_LABELS: Record<string, string> = {
+  requested: "Requested",
+  confirmed: "Confirmed",
+  scheduled: "Scheduled",
+  in_progress: "In Progress",
+  awaiting_client: "Awaiting Client Information",
+  under_review: "Under Review",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
+export const BOOKING_STATUS_LABELS: Record<string, string> = {
+  confirmed: "Confirmed",
+  completed: "Completed",
+  cancelled: "Cancelled",
+  reschedule_requested: "Reschedule Requested",
+  cancel_requested: "Cancellation Requested",
+  no_show: "No Show",
+};

@@ -1,109 +1,134 @@
-'use client';
+"use client";
+import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { Card, SetupNotice, btnPrimary, inputCls, labelCls } from "@/components/workspace/ui";
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { AlertCircle, CheckCircle2, Loader2, Lock } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
-import { PublicHeader } from '@/components/workspace/PublicHeader';
+type SessionState = "checking" | "ready" | "missing";
 
-export default function ResetPasswordPage() {
+export default function WorkspaceResetPasswordPage() {
   const router = useRouter();
-  const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const configured = isSupabaseConfigured();
+  const [sessionState, setSessionState] = useState<SessionState>("checking");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMsg(null);
-    if (password.length < 8) {
-      setErrorMsg('Password must be at least 8 characters.');
+  useEffect(() => {
+    if (!configured) {
+      setSessionState("missing");
       return;
     }
-    if (password !== confirm) {
-      setErrorMsg('Passwords do not match.');
-      return;
-    }
-
-    try {
-      setLoading(true);
+    let cancelled = false;
+    (async () => {
       const supabase = createClient();
-      const { error } = await supabase.auth.updateUser({ password });
-      if (error) {
-        setErrorMsg(error.message);
-      } else {
-        setDone(true);
-        setTimeout(() => router.push('/workspace/portal'), 1500);
-      }
-    } catch (err: any) {
-      setErrorMsg(err?.message || 'Failed to update password.');
-    } finally {
-      setLoading(false);
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!cancelled) setSessionState(session ? "ready" : "missing");
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [configured]);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (password.length < 8) return setError("Password must be at least 8 characters.");
+    if (password !== confirm) return setError("Passwords do not match.");
+    setBusy(true);
+    const supabase = createClient();
+    const { error: updateError } = await supabase.auth.updateUser({ password });
+    setBusy(false);
+    if (updateError) {
+      setError(updateError.message);
+      return;
     }
-  };
+    setDone(true);
+    setTimeout(() => {
+      router.push("/workspace/dashboard");
+      router.refresh();
+    }, 1500);
+  }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FBFBFA]">
-      <PublicHeader />
-      <main className="flex-1 flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-white border border-[#EAE9E4] rounded-2xl shadow-xs p-7">
-          <h1 className="text-lg font-bold text-[#062820] mb-1">Set a new password</h1>
-          <p className="text-xs text-stone-500 mb-5">Choose a strong password for your Claude Workspace account.</p>
-
-          {errorMsg && (
-            <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{errorMsg}</span>
-            </div>
-          )}
-
-          {done ? (
-            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4" />
-              Password updated! Redirecting to your dashboard...
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-[#062820] mb-1.5">New Password</label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="password"
-                    required
-                    minLength={8}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#FBFBFA] border border-[#EAE9E4] rounded-xl"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-[#062820] mb-1.5">Confirm New Password</label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="password"
-                    required
-                    value={confirm}
-                    onChange={(e) => setConfirm(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#FBFBFA] border border-[#EAE9E4] rounded-xl"
-                  />
-                </div>
-              </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-2.5 rounded-xl bg-[#062820] text-white text-xs font-semibold flex items-center justify-center gap-2"
-              >
-                {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                Update Password
-              </button>
-            </form>
-          )}
+    <div className="mx-auto max-w-md px-4 py-6">
+      <h1 className="text-base font-semibold tracking-tight text-aviation-950">Set a new password</h1>
+      <p className="mt-1 text-sm text-ink-muted">Choose a new password for your Argus Workspace account.</p>
+      {!configured ? (
+        <div className="mt-4">
+          <SetupNotice />
         </div>
-      </main>
+      ) : null}
+      <Card className="mt-4">
+        {done ? (
+          <div className="text-center">
+            <p className="mt-3 font-semibold text-aviation-950">Password updated</p>
+            <p className="mt-1 text-sm text-ink-muted">Taking you to your dashboard…</p>
+          </div>
+        ) : sessionState === "checking" ? (
+          <p className="text-sm text-ink-muted">Checking your reset link…</p>
+        ) : sessionState === "missing" ? (
+          <div>
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              This page needs a valid password-reset link (or an active signed-in session). The link may have
+              expired — request a fresh one.
+            </p>
+            <Link href="/workspace/forgot-password" className={`${btnPrimary} mt-4 w-full`}>
+              Request a new reset link
+            </Link>
+            <p className="mt-3 text-center text-sm text-ink-muted">
+              <Link href="/workspace/login" className="font-semibold text-aviation-800 hover:underline">
+                Back to Login
+              </Link>
+            </p>
+          </div>
+        ) : (
+          <form onSubmit={onSubmit} className="space-y-3" noValidate>
+            <div>
+              <label htmlFor="password" className={labelCls}>New password</label>
+              <input
+                id="password"
+                type="password"
+                autoComplete="new-password"
+                required
+                disabled={!configured || busy}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={inputCls}
+                placeholder="At least 8 characters"
+              />
+            </div>
+            <div>
+              <label htmlFor="confirm" className={labelCls}>Confirm new password</label>
+              <input
+                id="confirm"
+                type="password"
+                autoComplete="new-password"
+                required
+                disabled={!configured || busy}
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+                className={inputCls}
+                placeholder="Repeat your new password"
+              />
+            </div>
+            {error ? (
+              <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+                {error}
+              </p>
+            ) : null}
+            <button type="submit" disabled={!configured || busy} className={`${btnPrimary} w-full`}>
+              {busy ? "Updating…" : "Update password"}
+            </button>
+          </form>
+        )}
+      </Card>
     </div>
   );
 }

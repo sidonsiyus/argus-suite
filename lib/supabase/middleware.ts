@@ -8,11 +8,27 @@ export async function updateSession(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
+  // Argus Workspace protected routes (public: /workspace, /services,
+  // /availability, /book browsing, auth pages).
+  const cwProtected =
+    /^\/workspace\/(dashboard|calendar|bookings|projects|files|notifications|profile|admin)(\/|$)/.test(
+      pathname
+    );
+
   // Only run authentication on protected routes
   if (
     !pathname.startsWith("/mentor-os") &&
     !pathname.startsWith("/appointments/coordinator") &&
-    pathname !== "/appointments/login"
+    pathname !== "/appointments/login" &&
+    !cwProtected
+  ) {
+    return supabaseResponse;
+  }
+
+  // Unconfigured Supabase: let Argus Workspace pages render their setup state.
+  if (
+    cwProtected &&
+    (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
   ) {
     return supabaseResponse;
   }
@@ -103,6 +119,15 @@ export async function updateSession(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/mentor-os/dashboard";
     url.searchParams.delete("redirect");
+    return NextResponse.redirect(url);
+  }
+
+  // Argus Workspace: signed-out users go to the workspace login.
+  // (Admin role itself is enforced server-side in the admin layout + RLS.)
+  if (cwProtected && !user) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/workspace/login";
+    url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
   }
 

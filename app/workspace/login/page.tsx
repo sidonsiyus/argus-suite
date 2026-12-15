@@ -1,262 +1,140 @@
-'use client';
+"use client";
+import { Suspense, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { Card, SetupNotice, btnPrimary, inputCls, labelCls } from "@/components/workspace/ui";
 
-import React, { Suspense, useState } from 'react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import {
-  AlertCircle,
-  ArrowRight,
-  CheckCircle2,
-  Loader2,
-  Lock,
-  Mail,
-  Sparkles,
-} from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
-import { isSupabaseConfigured } from '@/lib/supabase/config';
-import { SetupRequired } from '@/components/ui/SetupRequired';
-import { PublicHeader } from '@/components/workspace/PublicHeader';
+function safeNext(raw: string | null): string | null {
+  if (!raw) return null;
+  if (raw.startsWith("/workspace") && !raw.startsWith("//")) return raw;
+  return null;
+}
 
-function LoginInner() {
+function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get('redirectTo');
+  const next = safeNext(searchParams.get("next"));
+  const linkError = searchParams.get("error");
+  const configured = isSupabaseConfigured();
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [mode, setMode] = useState<'login' | 'forgot'>('login');
-  const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [infoMsg, setInfoMsg] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  if (!isSupabaseConfigured()) {
-    return <SetupRequired title="Claude Workspace — Supabase Setup Required" />;
-  }
-
-  const handleLogin = async (e: React.FormEvent) => {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    setErrorMsg(null);
-    setInfoMsg(null);
-
-    try {
-      setLoading(true);
-      const supabase = createClient();
-      const { error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
-
-      if (error) {
-        setErrorMsg(error.message);
-        setLoading(false);
-        return;
-      }
-
-      // Check resolved workspace role via server endpoint
-      const meRes = await fetch('/api/workspace/auth/me');
-      const meData = await meRes.json();
-
-      if (meData.user?.is_suspended) {
-        await supabase.auth.signOut();
-        setErrorMsg('Your account has been suspended. Please contact the administrator.');
-        setLoading(false);
-        return;
-      }
-
-      const defaultDest = meData.isAdmin ? '/workspace/admin' : '/workspace/portal';
-      const target =
-        redirectTo &&
-        (meData.isAdmin || !redirectTo.startsWith('/workspace/admin'))
-          ? redirectTo
-          : defaultDest;
-
-      router.push(target);
-      router.refresh();
-    } catch (err: any) {
-      setErrorMsg(err?.message || 'Sign in failed.');
-      setLoading(false);
-    }
-  };
-
-  const handleForgotPassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMsg(null);
-    setInfoMsg(null);
-
-    if (!email.trim()) {
-      setErrorMsg('Enter your registered email address.');
+    setError(null);
+    if (!email.trim() || !password) {
+      setError("Enter your email and password.");
       return;
     }
-
-    try {
-      setLoading(true);
-      const supabase = createClient();
-      const origin = window.location.origin;
-      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${origin}/workspace/auth/callback?next=/workspace/reset-password`,
-      });
-      if (error) {
-        setErrorMsg(error.message);
-      } else {
-        setInfoMsg('Password reset instructions have been sent to your email address.');
-      }
-    } catch (err: any) {
-      setErrorMsg(err?.message || 'Unable to send password reset email.');
-    } finally {
-      setLoading(false);
+    setBusy(true);
+    const supabase = createClient();
+    const { data, error: signInError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    if (signInError) {
+      setBusy(false);
+      setError(
+        /email not confirmed/i.test(signInError.message)
+          ? "Your email is not verified yet. Open the verification link we emailed you, then sign in."
+          : signInError.message
+      );
+      return;
     }
-  };
+    let destination = next;
+    if (!destination) {
+      destination = "/workspace/dashboard";
+      if (data.user) {
+        const { data: profile } = await supabase
+          .from("cw_profiles")
+          .select("role, suspended")
+          .eq("id", data.user.id)
+          .maybeSingle();
+        if (profile?.role === "admin" && !profile?.suspended) destination = "/workspace/admin";
+      }
+    }
+    router.push(destination);
+    router.refresh();
+  }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FBFBFA]">
-      <PublicHeader />
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-md bg-white border border-[#EAE9E4] rounded-2xl shadow-xs p-7 sm:p-8">
-          <div className="text-center mb-6">
-            <div className="w-11 h-11 rounded-xl bg-[#062820] text-white flex items-center justify-center mx-auto mb-3">
-              <Sparkles className="w-5 h-5 text-emerald-200" />
-            </div>
-            <h1 className="text-xl font-bold text-[#062820]">
-              {mode === 'login' ? 'Sign in to Claude Workspace' : 'Reset your password'}
-            </h1>
-            <p className="text-xs text-stone-500 mt-1">
-              {mode === 'login'
-                ? 'Access your sessions, projects, and deliverables'
-                : 'Receive a secure recovery link via email'}
-            </p>
-          </div>
-
-          {errorMsg && (
-            <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
-              <span>{errorMsg}</span>
-            </div>
-          )}
-
-          {infoMsg && (
-            <div className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-700" />
-              <span>{infoMsg}</span>
-            </div>
-          )}
-
-          {mode === 'login' ? (
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-[#062820] mb-1.5">
-                  Email Address
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#FBFBFA] border border-[#EAE9E4] rounded-xl focus:outline-none focus:border-[#062820]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-semibold text-[#062820]">Password</label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMode('forgot');
-                      setErrorMsg(null);
-                      setInfoMsg(null);
-                    }}
-                    className="text-[11px] font-medium text-emerald-800 hover:underline"
-                  >
-                    Forgot password?
-                  </button>
-                </div>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#FBFBFA] border border-[#EAE9E4] rounded-xl focus:outline-none focus:border-[#062820]"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#062820] hover:bg-[#0A352C] text-white text-xs font-semibold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
-              >
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                Sign In
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={handleForgotPassword} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-[#062820] mb-1.5">
-                  Registered Email
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#FBFBFA] border border-[#EAE9E4] rounded-xl focus:outline-none focus:border-[#062820]"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#062820] hover:bg-[#0A352C] text-white text-xs font-semibold flex items-center justify-center gap-2 disabled:opacity-50"
-              >
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                Send Password Reset Link
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setMode('login')}
-                className="w-full text-xs font-medium text-stone-600 hover:text-[#062820]"
-              >
-                Back to Sign In
-              </button>
-            </form>
-          )}
-
-          <div className="mt-6 pt-5 border-t border-[#EAE9E4] text-center text-xs text-stone-500">
-            New to Claude Workspace?{' '}
-            <Link href="/workspace/register" className="font-semibold text-[#062820] underline">
-              Create a client account
-            </Link>
-          </div>
+    <div className="mx-auto max-w-md px-4 py-6">
+      <h1 className="text-base font-semibold tracking-tight text-aviation-950">Client Login</h1>
+      <p className="mt-1 text-sm text-ink-muted">Sign in to book sessions and track your work.</p>
+      {!configured ? (
+        <div className="mt-4">
+          <SetupNotice />
         </div>
-      </main>
+      ) : null}
+      <Card className="mt-4">
+        {linkError ? (
+          <p role="alert" className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            {linkError}
+          </p>
+        ) : null}
+        <form onSubmit={onSubmit} className="space-y-3" noValidate>
+          <div>
+            <label htmlFor="email" className={labelCls}>Email</label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              required
+              disabled={!configured || busy}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={inputCls}
+              placeholder="you@example.com"
+            />
+          </div>
+          <div>
+            <label htmlFor="password" className={labelCls}>Password</label>
+            <input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              disabled={!configured || busy}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={inputCls}
+              placeholder="Your password"
+            />
+          </div>
+          {error ? (
+            <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+              {error}
+            </p>
+          ) : null}
+          <button type="submit" disabled={!configured || busy} className={`${btnPrimary} w-full`}>
+            {busy ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+        <div className="mt-4 flex items-center justify-between text-sm">
+          <Link href="/workspace/forgot-password" className="font-medium text-aviation-800 hover:underline">
+            Forgot password?
+          </Link>
+          <Link
+            href={next ? `/workspace/register?next=${encodeURIComponent(next)}` : "/workspace/register"}
+            className="font-medium text-aviation-800 hover:underline"
+          >
+            Create an account
+          </Link>
+        </div>
+      </Card>
     </div>
   );
 }
 
 export default function WorkspaceLoginPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-[#FBFBFA] flex items-center justify-center text-xs text-stone-500">
-          Loading...
-        </div>
-      }
-    >
-      <LoginInner />
+    <Suspense fallback={<div className="mx-auto max-w-md px-4 py-6 text-sm text-ink-muted">Loading…</div>}>
+      <LoginForm />
     </Suspense>
   );
 }

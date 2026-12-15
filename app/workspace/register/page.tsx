@@ -1,260 +1,192 @@
-'use client';
+"use client";
+import { Suspense, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { Card, SetupNotice, btnPrimary, inputCls, labelCls } from "@/components/workspace/ui";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import {
-  AlertCircle,
-  ArrowRight,
-  CheckCircle2,
-  Loader2,
-  Lock,
-  Mail,
-  Phone,
-  Sparkles,
-  User,
-} from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
-import { isSupabaseConfigured } from '@/lib/supabase/config';
-import { SetupRequired } from '@/components/ui/SetupRequired';
-import { PublicHeader } from '@/components/workspace/PublicHeader';
+function safeNext(raw: string | null): string {
+  if (raw && raw.startsWith("/workspace") && !raw.startsWith("//")) return raw;
+  return "/workspace/dashboard";
+}
 
-export default function WorkspaceRegisterPage() {
-  const router = useRouter();
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [verificationSent, setVerificationSent] = useState(false);
+function RegisterForm() {
+  const searchParams = useSearchParams();
+  const next = safeNext(searchParams.get("next"));
+  const configured = isSupabaseConfigured();
 
-  if (!isSupabaseConfigured()) {
-    return <SetupRequired title="Claude Workspace — Supabase Setup Required" />;
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    const name = fullName.trim();
+    const mail = email.trim();
+    if (name.length < 2) return setError("Please enter your full name.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return setError("Please enter a valid email address.");
+    if (phone.trim() && !/^[+\d][\d\s-]{6,}$/.test(phone.trim()))
+      return setError("Please enter a valid phone number, or leave it blank.");
+    if (password.length < 8) return setError("Password must be at least 8 characters.");
+    if (password !== confirm) return setError("Passwords do not match.");
+
+    setBusy(true);
+    const supabase = createClient();
+    // NOTE: never send a role — the database assigns 'client' by default.
+    const { data, error: signUpError } = await supabase.auth.signUp({
+      email: mail,
+      password,
+      options: {
+        data: { full_name: name, phone: phone.trim() || null },
+        emailRedirectTo: `${window.location.origin}/workspace/auth/callback?next=${encodeURIComponent(next)}`,
+      },
+    });
+    setBusy(false);
+    if (signUpError) {
+      setError(signUpError.message);
+      return;
+    }
+    // Supabase returns a user with no identities when the email already exists.
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      setError("An account with this email already exists. Try signing in instead.");
+      return;
+    }
+    setSentTo(mail);
   }
 
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMsg(null);
-
-    if (fullName.trim().length < 2) {
-      setErrorMsg('Please enter your full name.');
-      return;
-    }
-    if (password.length < 8) {
-      setErrorMsg('Password must be at least 8 characters long.');
-      return;
-    }
-    if (password !== confirmPassword) {
-      setErrorMsg('Passwords do not match.');
-      return;
-    }
-
-    try {
-      setLoading(true);
-      const supabase = createClient();
-      const origin = window.location.origin;
-
-      // Public registration NEVER sends admin role; database trigger enforces 'client'
-      const { data, error } = await supabase.auth.signUp({
-        email: email.trim().toLowerCase(),
-        password,
-        options: {
-          emailRedirectTo: `${origin}/workspace/auth/callback?next=/workspace/portal`,
-          data: {
-            full_name: fullName.trim(),
-            phone: phone.trim() || null,
-          },
-        },
-      });
-
-      if (error) {
-        setErrorMsg(error.message);
-        setLoading(false);
-        return;
-      }
-
-      // Supabase returns empty identities when email already exists
-      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-        setErrorMsg('An account with this email address already exists. Please sign in instead.');
-        setLoading(false);
-        return;
-      }
-
-      // Notify administrator of new client registration (non-blocking)
-      fetch('/api/workspace/auth/me', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId: data.user?.id,
-          fullName: fullName.trim(),
-          email: email.trim().toLowerCase(),
-        }),
-      }).catch(() => {});
-
-      if (data.session) {
-        router.push('/workspace/portal');
-        router.refresh();
-      } else {
-        setVerificationSent(true);
-      }
-    } catch (err: any) {
-      setErrorMsg(err?.message || 'Registration failed.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  if (sentTo) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-6">
+        <Card className="text-center">
+          <h1 className="mt-3 text-base font-semibold text-aviation-950">Check your email to verify</h1>
+          <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+            We sent a verification link to <span className="font-semibold text-aviation-950">{sentTo}</span>.
+            Open it to confirm your account — email verification is required before you can book a session.
+          </p>
+          <Link href="/workspace/login" className={`${btnPrimary} mt-5`}>
+            Go to Login
+          </Link>
+        </Card>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FBFBFA]">
-      <PublicHeader />
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-md bg-white border border-[#EAE9E4] rounded-2xl shadow-xs p-7 sm:p-8">
-          <div className="text-center mb-6">
-            <div className="w-11 h-11 rounded-xl bg-[#062820] text-white flex items-center justify-center mx-auto mb-3">
-              <Sparkles className="w-5 h-5 text-emerald-200" />
-            </div>
-            <h1 className="text-xl font-bold text-[#062820]">Create your Client Account</h1>
-            <p className="text-xs text-stone-500 mt-1">
-              Open registration · Email verification is required before booking
-            </p>
-          </div>
-
-          {verificationSent ? (
-            <div className="space-y-4 text-center py-4">
-              <div className="w-12 h-12 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center mx-auto">
-                <CheckCircle2 className="w-6 h-6" />
-              </div>
-              <h2 className="text-base font-bold text-[#062820]">Verify your email address</h2>
-              <p className="text-xs text-stone-600 leading-relaxed">
-                We sent a verification link to <strong>{email}</strong>. Click the link in your inbox to
-                activate your account and access your Client Dashboard to confirm bookings.
-              </p>
-              <Link
-                href="/workspace/login"
-                className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-[#062820] text-white text-xs font-semibold"
-              >
-                Continue to Sign In
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          ) : (
-            <>
-              {errorMsg && (
-                <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
-                  <span>{errorMsg}</span>
-                </div>
-              )}
-
-              <form onSubmit={handleRegister} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-[#062820] mb-1.5">
-                    Full Name
-                  </label>
-                  <div className="relative">
-                    <User className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      required
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Your full name"
-                      className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#FBFBFA] border border-[#EAE9E4] rounded-xl focus:outline-none focus:border-[#062820]"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#062820] mb-1.5">
-                    Email Address
-                  </label>
-                  <div className="relative">
-                    <Mail className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
-                      className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#FBFBFA] border border-[#EAE9E4] rounded-xl focus:outline-none focus:border-[#062820]"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#062820] mb-1.5">
-                    Phone Number <span className="font-normal text-stone-400">(optional)</span>
-                  </label>
-                  <div className="relative">
-                    <Phone className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+91 98765 43210"
-                      className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#FBFBFA] border border-[#EAE9E4] rounded-xl focus:outline-none focus:border-[#062820]"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#062820] mb-1.5">
-                    Password
-                  </label>
-                  <div className="relative">
-                    <Lock className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="password"
-                      required
-                      minLength={8}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Minimum 8 characters"
-                      className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#FBFBFA] border border-[#EAE9E4] rounded-xl focus:outline-none focus:border-[#062820]"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#062820] mb-1.5">
-                    Confirm Password
-                  </label>
-                  <div className="relative">
-                    <Lock className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="password"
-                      required
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="Re-enter password"
-                      className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#FBFBFA] border border-[#EAE9E4] rounded-xl focus:outline-none focus:border-[#062820]"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#062820] hover:bg-[#0A352C] text-white text-xs font-semibold flex items-center justify-center gap-2 disabled:opacity-50"
-                >
-                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                  Create Account
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </form>
-            </>
-          )}
-
-          <div className="mt-6 pt-5 border-t border-[#EAE9E4] text-center text-xs text-stone-500">
-            Already registered?{' '}
-            <Link href="/workspace/login" className="font-semibold text-[#062820] underline">
-              Sign in here
-            </Link>
-          </div>
+    <div className="mx-auto max-w-md px-4 py-6">
+      <h1 className="text-base font-semibold tracking-tight text-aviation-950">Create your account</h1>
+      <p className="mt-1 text-sm text-ink-muted">
+        Register to book Claude-assisted work sessions and track deliverables.
+      </p>
+      {!configured ? (
+        <div className="mt-4">
+          <SetupNotice />
         </div>
-      </main>
+      ) : null}
+      <Card className="mt-4">
+        <form onSubmit={onSubmit} className="space-y-3" noValidate>
+          <div>
+            <label htmlFor="fullName" className={labelCls}>Full name</label>
+            <input
+              id="fullName"
+              type="text"
+              autoComplete="name"
+              required
+              disabled={!configured || busy}
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className={inputCls}
+              placeholder="Your full name"
+            />
+          </div>
+          <div>
+            <label htmlFor="email" className={labelCls}>Email</label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              required
+              disabled={!configured || busy}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={inputCls}
+              placeholder="you@example.com"
+            />
+          </div>
+          <div>
+            <label htmlFor="phone" className={labelCls}>Phone (optional)</label>
+            <input
+              id="phone"
+              type="tel"
+              autoComplete="tel"
+              disabled={!configured || busy}
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className={inputCls}
+              placeholder="+91 …"
+            />
+          </div>
+          <div>
+            <label htmlFor="password" className={labelCls}>Password</label>
+            <input
+              id="password"
+              type="password"
+              autoComplete="new-password"
+              required
+              disabled={!configured || busy}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={inputCls}
+              placeholder="At least 8 characters"
+            />
+          </div>
+          <div>
+            <label htmlFor="confirm" className={labelCls}>Confirm password</label>
+            <input
+              id="confirm"
+              type="password"
+              autoComplete="new-password"
+              required
+              disabled={!configured || busy}
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              className={inputCls}
+              placeholder="Repeat your password"
+            />
+          </div>
+          {error ? (
+            <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+              {error}
+            </p>
+          ) : null}
+          <button type="submit" disabled={!configured || busy} className={`${btnPrimary} w-full`}>
+            {busy ? "Creating account…" : "Register"}
+          </button>
+          <p className="text-center text-xs text-ink-muted">
+            After registering, verify your email from the link we send — booking requires a verified email.
+          </p>
+        </form>
+        <p className="mt-4 text-center text-sm text-ink-muted">
+          Already registered?{" "}
+          <Link href="/workspace/login" className="font-semibold text-aviation-800 hover:underline">
+            Sign in
+          </Link>
+        </p>
+      </Card>
     </div>
+  );
+}
+
+export default function WorkspaceRegisterPage() {
+  return (
+    <Suspense fallback={<div className="mx-auto max-w-md px-4 py-6 text-sm text-ink-muted">Loading…</div>}>
+      <RegisterForm />
+    </Suspense>
   );
 }

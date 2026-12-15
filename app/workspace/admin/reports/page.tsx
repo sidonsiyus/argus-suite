@@ -1,230 +1,239 @@
-'use client';
-
-import React, { useEffect, useState } from 'react';
-import { BarChart3, Download, FileSpreadsheet, FileText, Loader2 } from 'lucide-react';
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { addDaysKey, istDateKey, istWallToUtc, weekdayOfKey } from "@/lib/workspace/format";
 import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
-import { addDaysToDateStr, getNowIST } from '@/lib/workspace/time';
+  Card, EmptyState, PageTitle, StatCard,
+  btnPrimary, btnSecondary, inputCls, labelCls,
+} from "@/components/workspace/ui";
+import ReportsActions from "./reports-actions";
+import { ErrorBanner, clientName, rowCls, tableCls, tableWrapCls, tdCls, thCls, theadCls } from "../shared";
 
-export default function AdminReportsPage() {
-  const nowIST = getNowIST();
-  const [fromDate, setFromDate] = useState(addDaysToDateStr(nowIST.dateStr, -30));
-  const [toDate, setToDate] = useState(addDaysToDateStr(nowIST.dateStr, 30));
-  const [report, setReport] = useState<any | null>(null);
-  const [loading, setLoading] = useState(true);
+export const dynamic = "force-dynamic";
 
-  const loadReport = async () => {
-    try {
-      setLoading(true);
-      const res = await fetch(`/api/workspace/admin/reports?from=${fromDate}&to=${toDate}&format=json`);
-      const data = await res.json();
-      setReport(data);
-    } finally {
-      setLoading(false);
-    }
+interface Bucket {
+  label: string;
+  bookings: number;
+  completed: number;
+  cancelled: number;
+  pending: number;
+  hours: number;
+  estUsage: number;
+  actualUsage: number;
+}
+
+function bucketize(bookings: any[], keyOf: (b: any) => string, labelOf: (key: string) => string): Bucket[] {
+  const map = new Map<string, Bucket>();
+  for (const b of bookings) {
+    const key = keyOf(b);
+    const row =
+      map.get(key) ??
+      { label: labelOf(key), bookings: 0, completed: 0, cancelled: 0, pending: 0, hours: 0, estUsage: 0, actualUsage: 0 };
+    row.bookings += 1;
+    if (b.status === "completed") {
+      row.completed += 1;
+      row.hours += (b.duration_minutes ?? 0) / 60;
+    } else if (b.status === "cancelled") row.cancelled += 1;
+    else if (["confirmed", "reschedule_requested", "cancel_requested"].includes(b.status)) row.pending += 1;
+    if (b.status !== "cancelled") row.estUsage += Number(b.estimated_usage ?? 0);
+    row.actualUsage += Number(b.actual_usage ?? 0);
+    map.set(key, row);
+  }
+  return [...map.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([, row]) => ({ ...row, hours: Math.round(row.hours * 10) / 10 }));
+}
+
+function ReportTable({ title, firstCol, rows }: { title: string; firstCol: string; rows: Bucket[] }) {
+  return (
+    <div className="mb-4">
+      <h2 className="mb-2 text-sm font-semibold text-aviation-950">{title}</h2>
+      {rows.length === 0 ? (
+        <EmptyState title="No bookings in this range" hint="Widen the date range or clear the filters." />
+      ) : (
+        <div className={tableWrapCls}>
+          <table className={tableCls}>
+            <thead className={theadCls}>
+              <tr>
+                <th className={thCls}>{firstCol}</th>
+                <th className={thCls}>Bookings</th>
+                <th className={thCls}>Completed</th>
+                <th className={thCls}>Pending</th>
+                <th className={thCls}>Cancelled</th>
+                <th className={thCls}>Session hours</th>
+                <th className={thCls}>Est. usage</th>
+                <th className={thCls}>Actual usage</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.label} className={rowCls}>
+                  <td className={`${tdCls} font-medium`}>{r.label}</td>
+                  <td className={tdCls}>{r.bookings}</td>
+                  <td className={tdCls}>{r.completed}</td>
+                  <td className={tdCls}>{r.pending}</td>
+                  <td className={tdCls}>{r.cancelled}</td>
+                  <td className={tdCls}>{r.hours}</td>
+                  <td className={tdCls}>{r.estUsage}</td>
+                  <td className={tdCls}>{r.actualUsage}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default async function AdminReportsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const sp = await searchParams;
+  const todayKey = istDateKey();
+  const from = typeof sp.from === "string" && sp.from ? sp.from : addDaysKey(todayKey, -29);
+  const to = typeof sp.to === "string" && sp.to ? sp.to : todayKey;
+  const category = typeof sp.category === "string" ? sp.category : "";
+  const client = typeof sp.client === "string" ? sp.client : "";
+
+  let error: string | null = null;
+  let bookings: any[] = [];
+  let categories: any[] = [];
+  let clients: any[] = [];
+  try {
+    const supabase = createClient();
+    let query = supabase
+      .from("cw_bookings")
+      .select("*, cw_categories(name), cw_projects(title,status), cw_profiles(full_name,email)")
+      .gte("starts_at", istWallToUtc(from, "00:00").toISOString())
+      .lt("starts_at", istWallToUtc(addDaysKey(to, 1), "00:00").toISOString())
+      .order("starts_at")
+      .limit(5000);
+    if (category) query = query.eq("category_id", category);
+    if (client) query = query.eq("client_id", client);
+    const [b, cat, cl] = await Promise.all([
+      query,
+      supabase.from("cw_categories").select("id, name").order("sort_order"),
+      supabase.from("cw_profiles").select("id, full_name, email, role").eq("role", "client").order("full_name"),
+    ]);
+    error = [b, cat, cl].find((r) => r.error)?.error?.message ?? null;
+    bookings = b.data ?? [];
+    categories = cat.data ?? [];
+    clients = cl.data ?? [];
+  } catch (e: any) {
+    error = e?.message ?? "Could not load report data.";
+  }
+
+  const completed = bookings.filter((b) => b.status === "completed");
+  const cancelled = bookings.filter((b) => b.status === "cancelled");
+  const pending = bookings.filter((b) =>
+    ["confirmed", "reschedule_requested", "cancel_requested"].includes(b.status)
+  );
+  const sessionHours = Math.round((completed.reduce((s, b) => s + (b.duration_minutes ?? 0), 0) / 60) * 10) / 10;
+  const estUsage = bookings.filter((b) => b.status !== "cancelled").reduce((s, b) => s + Number(b.estimated_usage ?? 0), 0);
+  const actualUsage = bookings.reduce((s, b) => s + Number(b.actual_usage ?? 0), 0);
+  const completionRate = bookings.length ? Math.round((completed.length / bookings.length) * 100) : 0;
+
+  const dayLabel = (key: string) => {
+    const [y, m, d] = key.split("-").map(Number);
+    return new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(
+      new Date(Date.UTC(y, m - 1, d))
+    );
   };
+  const daily = bucketize(bookings, (b) => istDateKey(new Date(b.starts_at)), dayLabel);
+  const weekly = bucketize(
+    bookings,
+    (b) => {
+      const key = istDateKey(new Date(b.starts_at));
+      return addDaysKey(key, -((weekdayOfKey(key) + 6) % 7));
+    },
+    (key) => `Week of ${dayLabel(key)}`
+  );
+  const monthly = bucketize(
+    bookings,
+    (b) => istDateKey(new Date(b.starts_at)).slice(0, 7),
+    (key) => {
+      const [y, m] = key.split("-").map(Number);
+      return new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, 1)));
+    }
+  );
+  const clientNames = new Map(bookings.map((b) => [b.client_id, `${clientName(b.cw_profiles)} (${b.cw_profiles?.email ?? ""})`]));
+  const byClientRows = bucketize(bookings, (b) => b.client_id, (id) => clientNames.get(id) ?? id)
+    .sort((a, b) => b.bookings - a.bookings);
+  const byCategoryRows = bucketize(
+    bookings,
+    (b) => b.category_id,
+    (id) => bookings.find((b) => b.category_id === id)?.cw_categories?.name ?? "Other"
+  ).sort((a, b) => b.bookings - a.bookings);
 
-  useEffect(() => {
-    loadReport();
-  }, [fromDate, toDate]);
+  const csvParams = new URLSearchParams({ from, to });
+  if (category) csvParams.set("category", category);
+  if (client) csvParams.set("client", client);
+  const csvHref = `/api/workspace/reports?${csvParams.toString()}`;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-[#062820]">Reports &amp; Exports</h1>
-          <p className="text-xs text-stone-500 mt-0.5">
-            Filter operational, client, category, and Claude usage metrics by IST date range and export CSV or PDF.
-          </p>
-        </div>
+    <div>
+      {/* Print-friendly: hide portal chrome when printing / saving as PDF */}
+      <style>{`@media print { header, footer, aside { display: none !important; } body { background: #fff; } }`}</style>
+      <PageTitle
+        title="Reports"
+        subtitle={`Bookings from ${from} to ${to} (IST). Export the raw rows as CSV or print this summary.`}
+        action={<ReportsActions csvHref={csvHref} />}
+      />
+      <ErrorBanner message={error} />
 
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <input
-            type="date"
-            value={fromDate}
-            onChange={(e) => setFromDate(e.target.value)}
-            className="px-3 py-2 bg-white border border-[#EAE9E4] rounded-xl"
-          />
-          <span className="text-stone-400">to</span>
-          <input
-            type="date"
-            value={toDate}
-            onChange={(e) => setToDate(e.target.value)}
-            className="px-3 py-2 bg-white border border-[#EAE9E4] rounded-xl"
-          />
+      <Card className="mb-4 print:hidden">
+        <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div>
+            <label className={labelCls} htmlFor="from">From (IST)</label>
+            <input id="from" name="from" type="date" defaultValue={from} className={inputCls} />
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="to">To (IST)</label>
+            <input id="to" name="to" type="date" defaultValue={to} className={inputCls} />
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="category">Category</label>
+            <select id="category" name="category" defaultValue={category} className={inputCls}>
+              <option value="">All categories</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="client">Client</label>
+            <select id="client" name="client" defaultValue={client} className={inputCls}>
+              <option value="">All clients</option>
+              {clients.map((c) => (
+                <option key={c.id} value={c.id}>{clientName(c)}</option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-end gap-2">
+            <button type="submit" className={btnPrimary}>Run report</button>
+            <Link href="/workspace/admin/reports" className={btnSecondary}>Reset</Link>
+          </div>
+        </form>
+      </Card>
 
-          <a
-            href={`/api/workspace/admin/reports?from=${fromDate}&to=${toDate}&format=csv`}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#EAE9E4] bg-white hover:bg-[#F4F3EF] font-semibold text-[#062820]"
-          >
-            <FileSpreadsheet className="w-4 h-4 text-emerald-700" />
-            Export CSV
-          </a>
-          <a
-            href={`/api/workspace/admin/reports?from=${fromDate}&to=${toDate}&format=pdf`}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#062820] hover:bg-[#0A352C] text-white font-semibold"
-          >
-            <FileText className="w-4 h-4" />
-            Export PDF
-          </a>
-        </div>
+      <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <StatCard label="Total bookings" value={bookings.length} />
+        <StatCard label="Completed" value={completed.length} hint={`${completionRate}% completion rate`} />
+        <StatCard label="Pending / upcoming" value={pending.length} />
+        <StatCard label="Cancellations" value={cancelled.length} />
+        <StatCard label="Session hours" value={sessionHours} hint="Completed sessions" />
+        <StatCard label="Estimated usage" value={estUsage} hint="Units, excl. cancelled" />
+        <StatCard label="Actual usage" value={actualUsage} hint="Units recorded" />
+        <StatCard label="Clients in range" value={new Set(bookings.map((b) => b.client_id)).size} />
       </div>
 
-      {loading || !report ? (
-        <div className="py-16 flex justify-center text-xs text-stone-500 gap-2">
-          <Loader2 className="w-4 h-4 animate-spin" /> Generating report...
-        </div>
-      ) : (
-        <>
-          {/* Summary */}
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            <div className="bg-white border border-[#EAE9E4] rounded-2xl p-4">
-              <div className="text-[11px] font-semibold uppercase text-stone-500">Total Bookings</div>
-              <div className="text-2xl font-bold text-[#062820] mt-1">{report.summary.totalBookings}</div>
-            </div>
-            <div className="bg-white border border-[#EAE9E4] rounded-2xl p-4">
-              <div className="text-[11px] font-semibold uppercase text-stone-500">Session Hours</div>
-              <div className="text-2xl font-bold text-[#062820] mt-1">{report.summary.totalHours}h</div>
-            </div>
-            <div className="bg-white border border-[#EAE9E4] rounded-2xl p-4">
-              <div className="text-[11px] font-semibold uppercase text-stone-500">Completed Projects</div>
-              <div className="text-2xl font-bold text-emerald-700 mt-1">{report.summary.projectStats.completed}</div>
-            </div>
-            <div className="bg-white border border-[#EAE9E4] rounded-2xl p-4">
-              <div className="text-[11px] font-semibold uppercase text-stone-500">Pending Projects</div>
-              <div className="text-2xl font-bold text-amber-700 mt-1">{report.summary.projectStats.pending}</div>
-            </div>
-            <div className="bg-white border border-[#EAE9E4] rounded-2xl p-4">
-              <div className="text-[11px] font-semibold uppercase text-stone-500">Cancellation Rate</div>
-              <div className="text-2xl font-bold text-rose-700 mt-1">{report.summary.cancellationRate}%</div>
-            </div>
-          </div>
-
-          {/* Category Activity Chart */}
-          <div className="bg-white border border-[#EAE9E4] rounded-2xl p-5">
-            <div className="flex items-center gap-2 text-sm font-bold text-[#062820] mb-3">
-              <BarChart3 className="w-4 h-4 text-emerald-700" />
-              Category-Wise Activity &amp; Usage
-            </div>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={report.categoryBreakdown}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#EAE9E4" />
-                  <XAxis dataKey="category" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar dataKey="bookings" name="Bookings" fill="#062820" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="hours" name="Hours" fill="#059669" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="estimatedUsage" name="Est. Usage" fill="#d97706" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-          {/* Client-wise & Category-wise tables */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="bg-white border border-[#EAE9E4] rounded-2xl p-5">
-              <h3 className="text-sm font-bold text-[#062820] mb-3">Client-Wise Activity</h3>
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left">
-                  <thead className="border-b border-[#EAE9E4] text-stone-500">
-                    <tr>
-                      <th className="py-2 pr-3">Client</th>
-                      <th className="py-2 pr-3">Bookings</th>
-                      <th className="py-2 pr-3">Hours</th>
-                      <th className="py-2">Usage</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#EAE9E4]">
-                    {report.clientBreakdown.map((c: any) => (
-                      <tr key={c.email || c.client}>
-                        <td className="py-2 pr-3 font-semibold text-[#062820]">{c.client}</td>
-                        <td className="py-2 pr-3">{c.bookings}</td>
-                        <td className="py-2 pr-3">{c.hours}h</td>
-                        <td className="py-2">{c.usage}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div className="bg-white border border-[#EAE9E4] rounded-2xl p-5">
-              <h3 className="text-sm font-bold text-[#062820] mb-3">Category Summary</h3>
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left">
-                  <thead className="border-b border-[#EAE9E4] text-stone-500">
-                    <tr>
-                      <th className="py-2 pr-3">Category</th>
-                      <th className="py-2 pr-3">Bookings</th>
-                      <th className="py-2 pr-3">Hours</th>
-                      <th className="py-2">Est / Actual</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#EAE9E4]">
-                    {report.categoryBreakdown.map((c: any) => (
-                      <tr key={c.category}>
-                        <td className="py-2 pr-3 font-semibold text-[#062820]">{c.category}</td>
-                        <td className="py-2 pr-3">{c.bookings}</td>
-                        <td className="py-2 pr-3">{c.hours}h</td>
-                        <td className="py-2">{c.estimatedUsage} / {c.actualUsage}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          {/* Session Rows Preview */}
-          <div className="bg-white border border-[#EAE9E4] rounded-2xl p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-bold text-[#062820]">Filtered Session Rows ({report.rows.length})</h3>
-              <a
-                href={`/api/workspace/admin/reports?from=${fromDate}&to=${toDate}&format=csv`}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:underline"
-              >
-                <Download className="w-3.5 h-3.5" /> Download CSV
-              </a>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
-                <thead className="border-b border-[#EAE9E4] text-stone-500">
-                  <tr>
-                    <th className="py-2 pr-3">Date</th>
-                    <th className="py-2 pr-3">Booking</th>
-                    <th className="py-2 pr-3">Client</th>
-                    <th className="py-2 pr-3">Category</th>
-                    <th className="py-2 pr-3">Status</th>
-                    <th className="py-2">Usage</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EAE9E4]">
-                  {report.rows.slice(0, 50).map((r: any) => (
-                    <tr key={r.booking_code}>
-                      <td className="py-2 pr-3">{r.booking_date} {r.start_time}</td>
-                      <td className="py-2 pr-3 font-mono font-bold text-[#062820]">{r.booking_code}</td>
-                      <td className="py-2 pr-3">{r.client_name}</td>
-                      <td className="py-2 pr-3">{r.category}</td>
-                      <td className="py-2 pr-3">{r.status}</td>
-                      <td className="py-2">{r.actual_usage !== '' ? `${r.actual_usage} (act)` : `${r.estimated_usage} (est)`}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </>
-      )}
+      <ReportTable title="Daily bookings" firstCol="Day (IST)" rows={daily} />
+      <ReportTable title="Weekly bookings" firstCol="Week (Mon–Sun, IST)" rows={weekly} />
+      <ReportTable title="Monthly bookings" firstCol="Month (IST)" rows={monthly} />
+      <ReportTable title="Client-wise summary" firstCol="Client" rows={byClientRows} />
+      <ReportTable title="Category-wise summary" firstCol="Category" rows={byCategoryRows} />
     </div>
   );
 }
