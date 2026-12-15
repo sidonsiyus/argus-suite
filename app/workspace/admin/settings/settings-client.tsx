@@ -139,7 +139,7 @@ function GeneralSettings({ settings }: { settings: any }) {
                 onClick={() => toggleDay(d.value)}
                 className={`rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${
                   active
-                    ? "border-argus-400 bg-gradient-to-b from-argus-500 to-argus-600 text-white shadow-[0_0_20px_rgba(37,99,235,0.5)]"
+                    ? "border-argus-600 bg-argus-600 text-white"
                     : "border-white/10 bg-white/[0.04] text-slate-400 hover:bg-white/[0.05]"
                 }`}
               >

@@ -31,7 +31,7 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
     <div className={`argus-workspace ${serif.variable}`}>
       <PublicHeader signedIn={Boolean(session.user)} isAdmin={session.isAdmin} />
       {children}
-      <footer className="mt-4 border-t border-white/10 bg-white/[0.02] py-5">
+      <footer className="mt-4 border-t border-white/[0.08] py-5">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 text-[13px] text-slate-400">
           <span>
             <span className="font-semibold uppercase tracking-[0.18em] text-white">Argus Workspace</span> · madebysid.space

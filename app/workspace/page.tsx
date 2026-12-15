@@ -37,11 +37,11 @@ export default async function WorkspaceLandingPage() {
   return (
     <div className="mx-auto max-w-5xl overflow-x-clip px-4 py-12 sm:py-16">
       {/* Hero */}
-      <section className="aw-hero mx-auto max-w-2xl text-center">
-        <span className="aw-fade-up inline-flex items-center gap-2 rounded-full border border-argus-400/30 bg-argus-500/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-argus-200 shadow-[0_0_18px_rgba(37,99,235,0.25)]"><span className="aw-pulse-dot h-1.5 w-1.5 rounded-full bg-argus-400" />
+      <section className="mx-auto max-w-2xl text-center">
+        <span className="aw-fade-up inline-flex items-center rounded-full border border-white/10 px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-slate-400">
           Mon–Fri · {wallLabel(settings.work_start)}–{wallLabel(settings.work_end)} IST
         </span>
-        <h1 className="aw-fade-up aw-delay-1 mt-6 text-5xl tracking-tight text-white [text-shadow:0_0_44px_rgba(59,130,246,0.35)] sm:text-6xl">
+        <h1 className="aw-fade-up aw-delay-1 mt-6 text-4xl tracking-tight text-white sm:text-5xl">
           Your Work, Powered by Claude.
         </h1>
         <p className="aw-fade-up aw-delay-2 mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-300">
@@ -66,14 +66,14 @@ export default async function WorkspaceLandingPage() {
       ) : null}
 
       {/* Capacity */}
-      <section className="aw-card aw-fade-up aw-delay-4 mx-auto mt-12 max-w-2xl rounded-2xl border border-white/10 bg-white/[0.04] p-5 shadow-[0_8px_30px_rgba(0,0,0,0.35)] backdrop-blur-sm">
-        <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">This week&apos;s capacity</h2>
+      <section className="aw-fade-up aw-delay-4 mx-auto mt-12 max-w-2xl rounded-lg border border-white/[0.08] bg-[#11141b] p-5">
+        <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">This week&apos;s capacity</h2>
         <CapacityBar capacity={capacity} />
       </section>
 
       {/* Services */}
       <section className="aw-fade-up mt-14">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-argus-300">What we can build</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">What we can build</p>
         <h2 className="mt-1.5 text-3xl tracking-tight text-white">Services</h2>
         <p className="mt-1 text-sm text-slate-400">
           Estimated usage is shown as a share of the weekly Claude allowance.
@@ -83,7 +83,7 @@ export default async function WorkspaceLandingPage() {
             <li
               key={cat.id}
               style={{ animationDelay: `${i * 0.08}s` }}
-              className="aw-card aw-card-hover aw-fade-up flex flex-col rounded-2xl border border-white/10 bg-white/[0.04] p-5 shadow-[0_8px_30px_rgba(0,0,0,0.35)] backdrop-blur-sm"
+              className="aw-fade-up flex flex-col rounded-lg border border-white/[0.08] bg-[#11141b] p-5 transition-colors duration-150 hover:border-white/20"
             >
               <span className="text-[15px] font-semibold text-white">{cat.name}</span>
               {cat.description ? (
@@ -98,7 +98,7 @@ export default async function WorkspaceLandingPage() {
                 </span>
                 <Link
                   href={`/workspace/book?category=${encodeURIComponent(cat.slug)}`}
-                  className="text-sm font-semibold text-argus-300 transition hover:text-white hover:underline"
+                  className="text-sm font-medium text-argus-400 transition-colors hover:text-argus-300 hover:underline"
                 >
                   Book →
                 </Link>
@@ -111,9 +111,9 @@ export default async function WorkspaceLandingPage() {
       {/* Next 7 days */}
       <section className="aw-fade-up mt-14">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div><p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-argus-300">Availability</p>
+          <div><p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Availability</p>
           <h2 className="mt-1.5 text-3xl tracking-tight text-white">Next 7 days</h2></div>
-          <Link href="/workspace/availability" className="text-sm font-semibold text-argus-300 transition hover:text-white hover:underline">
+          <Link href="/workspace/availability" className="text-sm font-medium text-argus-400 transition-colors hover:text-argus-300 hover:underline">
             Full availability →
           </Link>
         </div>
@@ -122,7 +122,7 @@ export default async function WorkspaceLandingPage() {
             <li
               key={day.dateKey}
               style={{ animationDelay: `${i * 0.06}s` }}
-              className={`aw-card aw-card-hover aw-fade-up rounded-2xl border bg-white/[0.04] px-3 py-3 text-center shadow-[0_8px_30px_rgba(0,0,0,0.35)] ${
+              className={`aw-fade-up rounded-lg border bg-[#11141b] px-3 py-3 text-center ${
                 day.closed ? "border-white/10 opacity-50" : "border-white/10"
               }`}
             >
@@ -143,7 +143,7 @@ export default async function WorkspaceLandingPage() {
 
       {/* How it works */}
       <section className="aw-fade-up mt-14">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-argus-300">Simple by design</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Simple by design</p>
         <h2 className="mt-1.5 text-3xl tracking-tight text-white">How it works</h2>
         <ol className="mt-4 grid gap-4 sm:grid-cols-3">
           {[
@@ -151,8 +151,8 @@ export default async function WorkspaceLandingPage() {
             ["2", "Enter name & email", "No account or password — just your name and email address."],
             ["3", "Get confirmation email", "Your booking code and a private manage link arrive by email."],
           ].map(([n, title, text], i) => (
-            <li key={n} style={{ animationDelay: `${i * 0.1}s` }} className="aw-card aw-card-hover aw-fade-up rounded-2xl border border-white/10 bg-white/[0.04] p-5 shadow-[0_8px_30px_rgba(0,0,0,0.35)] backdrop-blur-sm">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-argus-400 to-argus-600 text-sm font-bold text-white shadow-[0_0_18px_rgba(37,99,235,0.5)] ring-1 ring-white/20">
+            <li key={n} style={{ animationDelay: `${i * 0.1}s` }} className="aw-fade-up rounded-lg border border-white/[0.08] bg-[#11141b] p-5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 text-sm font-medium text-slate-300">
                 {n}
               </span>
               <span className="mt-3 block text-[15px] font-semibold text-white">{title}</span>
