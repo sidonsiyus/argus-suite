@@ -63,7 +63,7 @@ function GeneralSettings({ settings }: { settings: any }) {
   const [defaultDuration, setDefaultDuration] = useState(String(settings.default_duration ?? 60));
   const [slotInterval, setSlotInterval] = useState(String(settings.slot_interval_minutes ?? 30));
   const [maxPerDay, setMaxPerDay] = useState(String(settings.max_bookings_per_day ?? 4));
-  const [minAdvance, setMinAdvance] = useState(String(settings.min_advance_hours ?? 12));
+  const [minAdvance, setMinAdvance] = useState(String(settings.min_advance_hours ?? 4));
   const [cancelCutoff, setCancelCutoff] = useState(String(settings.cancel_cutoff_hours ?? 12));
   const [rescheduleCutoff, setRescheduleCutoff] = useState(String(settings.reschedule_cutoff_hours ?? 12));
 

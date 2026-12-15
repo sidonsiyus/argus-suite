@@ -125,7 +125,7 @@ CREATE TABLE IF NOT EXISTS public.cw_settings (
     default_duration         INT NOT NULL DEFAULT 60,
     slot_interval_minutes    INT NOT NULL DEFAULT 30 CHECK (slot_interval_minutes > 0),
     max_bookings_per_day     INT NOT NULL DEFAULT 4 CHECK (max_bookings_per_day >= 0),
-    min_advance_hours        NUMERIC NOT NULL DEFAULT 12 CHECK (min_advance_hours >= 0),
+    min_advance_hours        NUMERIC NOT NULL DEFAULT 4 CHECK (min_advance_hours >= 0),
     cancel_cutoff_hours      NUMERIC NOT NULL DEFAULT 12 CHECK (cancel_cutoff_hours >= 0),
     reschedule_cutoff_hours  NUMERIC NOT NULL DEFAULT 12 CHECK (reschedule_cutoff_hours >= 0),
     updated_at               TIMESTAMPTZ NOT NULL DEFAULT now(),

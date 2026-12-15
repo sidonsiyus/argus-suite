@@ -196,7 +196,7 @@ export const DEFAULT_SETTINGS: CwSettings = {
   default_duration: 60,
   slot_interval_minutes: 30,
   max_bookings_per_day: 4,
-  min_advance_hours: 12,
+  min_advance_hours: 4,
   cancel_cutoff_hours: 12,
   reschedule_cutoff_hours: 12,
   updated_at: new Date(0).toISOString(),

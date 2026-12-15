@@ -8,7 +8,7 @@ the admin's (`/workspace/login` → `/workspace/admin`), where Sid manages
 bookings, guest clients, projects, files, usage and settings.
 
 Seeded defaults (all editable in Admin → Settings / Usage): Mon–Fri
-09:30–17:00 IST (weekends closed), 30/60/90-minute sessions, max 4 bookings/day, 12h minimum
+09:30–17:00 IST (weekends closed), 30/60/90-minute sessions, max 4 bookings/day, 4h minimum
 advance, 12h cancel/reschedule cutoffs, capacity 100 units = % of weekly
 Claude allowance, estimates 5/10/15 units for 30/60/90 min
 (`usage_per_30min = 5` per category), weekly reset Monday 00:00 IST.
