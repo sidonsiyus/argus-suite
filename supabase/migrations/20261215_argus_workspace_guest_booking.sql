@@ -137,7 +137,7 @@ BEGIN
         RAISE EXCEPTION 'You have already made 2 bookings in the last 24 hours. Please try again tomorrow.';
     END IF;
 
-    v_token := encode(gen_random_bytes(32), 'hex');
+    v_token := encode(extensions.gen_random_bytes(32), 'hex');
 
     -- Shared atomic core: slot, capacity, project, reservation, logs,
     -- notifications. Advance-notice and max-per-day rules apply.
@@ -146,7 +146,7 @@ BEGIN
         p_starts_at, p_duration_minutes, NULL, NULL, true, true);
 
     UPDATE public.cw_bookings
-    SET guest_token_hash = encode(digest(v_token, 'sha256'), 'hex')
+    SET guest_token_hash = encode(extensions.digest(v_token, 'sha256'), 'hex')
     WHERE id = (v_result ->> 'booking_id')::uuid
     RETURNING * INTO v_booking;
 
@@ -192,7 +192,7 @@ BEGIN
     WHERE b.booking_code = upper(trim(COALESCE(p_booking_code, '')))
       AND s.id = 1
       AND b.guest_token_hash IS NOT NULL
-      AND b.guest_token_hash = encode(digest(COALESCE(p_token, ''), 'sha256'), 'hex');
+      AND b.guest_token_hash = encode(extensions.digest(COALESCE(p_token, ''), 'sha256'), 'hex');
     IF NOT FOUND THEN
         RAISE EXCEPTION 'That booking link is not valid. Please check the link in your confirmation email.';
     END IF;
@@ -238,7 +238,7 @@ BEGIN
     SELECT * INTO v_booking FROM public.cw_bookings
     WHERE booking_code = upper(trim(COALESCE(p_booking_code, '')))
       AND guest_token_hash IS NOT NULL
-      AND guest_token_hash = encode(digest(COALESCE(p_token, ''), 'sha256'), 'hex')
+      AND guest_token_hash = encode(extensions.digest(COALESCE(p_token, ''), 'sha256'), 'hex')
     FOR UPDATE;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'That booking link is not valid. Please check the link in your confirmation email.';
