@@ -104,15 +104,15 @@ export default function ClientsClient({
                 return (
                   <tr key={p.id} className={rowCls}>
                     <td className={tdCls}>
-                      <span className="font-semibold text-argus-900">{clientName(p)}</span>
-                      {isSelf ? <span className="block text-xs text-slate-500">You</span> : null}
-                      {p.is_guest ? <span className="block text-xs text-slate-500">Guest (no login)</span> : null}
+                      <span className="font-semibold text-white">{clientName(p)}</span>
+                      {isSelf ? <span className="block text-xs text-slate-400">You</span> : null}
+                      {p.is_guest ? <span className="block text-xs text-slate-400">Guest (no login)</span> : null}
                     </td>
                     <td className={tdCls}>{p.email}</td>
                     <td className={tdCls}>{p.phone ?? "—"}</td>
                     <td className={tdCls}>
                       {p.is_guest ? (
-                        <span className="text-xs text-slate-500">Guest</span>
+                        <span className="text-xs text-slate-400">Guest</span>
                       ) : (
                       <select
                         className={`${inputCls} !w-28 !py-1.5`}
@@ -135,9 +135,9 @@ export default function ClientsClient({
                     </td>
                     <td className={tdCls}>
                       {p.suspended ? (
-                        <span className="inline-flex rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700">Suspended</span>
+                        <span className="inline-flex rounded-full border border-rose-400/30 bg-rose-400/10 px-2 py-0.5 text-[11px] font-semibold text-rose-300">Suspended</span>
                       ) : (
-                        <span className="inline-flex rounded-full border border-argus-200 bg-argus-50 px-2 py-0.5 text-[11px] font-semibold text-argus-700">Active</span>
+                        <span className="inline-flex rounded-full border border-argus-400/30 bg-argus-500/10 px-2 py-0.5 text-[11px] font-semibold text-argus-300">Active</span>
                       )}
                     </td>
                     <td className={tdCls}>{fmtDateIST(p.created_at)}</td>
@@ -145,7 +145,7 @@ export default function ClientsClient({
                     <td className={tdCls}>{projectCounts[p.id] ?? 0}</td>
                     <td className={tdCls}>
                       {isSelf ? (
-                        <span className="text-xs text-slate-500">—</span>
+                        <span className="text-xs text-slate-400">—</span>
                       ) : p.suspended ? (
                         <button
                           type="button" className={btnSmall} disabled={busy}
@@ -172,7 +172,7 @@ export default function ClientsClient({
           </table>
         </div>
       )}
-      <p className="mt-2 text-xs text-slate-500">
+      <p className="mt-2 text-xs text-slate-400">
         {filtered.length} of {profiles.length} users shown. You cannot suspend or change your own role.
       </p>
     </div>

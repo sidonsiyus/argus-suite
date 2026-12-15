@@ -26,7 +26,7 @@ export function LogoutButton({ className = "" }: { className?: string }) {
       disabled={busy}
       className={
         className ||
-        "rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-argus-900 shadow-sm transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
+        "rounded-lg border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-sm font-semibold text-white transition duration-200 hover:border-rose-400/60 active:scale-[0.98] hover:bg-rose-400/10 hover:text-rose-300 disabled:cursor-not-allowed disabled:opacity-50"
       }
     >
       {busy ? "Logging out…" : "Log out"}

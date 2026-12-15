@@ -31,14 +31,14 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
     <div className={`argus-workspace ${serif.variable}`}>
       <PublicHeader signedIn={Boolean(session.user)} isAdmin={session.isAdmin} />
       {children}
-      <footer className="mt-4 border-t border-slate-200 bg-white/70 py-5">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 text-[13px] text-slate-500">
+      <footer className="mt-4 border-t border-white/10 bg-white/[0.02] py-5">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 text-[13px] text-slate-400">
           <span>
-            <span className="font-semibold text-argus-900">Argus Workspace</span> · madebysid.space
+            <span className="font-semibold uppercase tracking-[0.18em] text-white">Argus Workspace</span> · madebysid.space
           </span>
           <span>
             Questions:{" "}
-            <a href="mailto:sgsjawah@gmail.com" className="font-medium text-argus-600 hover:underline">
+            <a href="mailto:sgsjawah@gmail.com" className="font-medium text-argus-300 transition hover:text-argus-200 hover:underline">
               sgsjawah@gmail.com
             </a>{" "}
             · All session times IST (Asia/Kolkata)

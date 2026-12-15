@@ -13,11 +13,11 @@ import { clientName } from "../shared";
 type View = "month" | "week" | "day";
 
 const STATUS_DOT: Record<string, string> = {
-  confirmed: "bg-argus-500",
+  confirmed: "bg-argus-400",
   completed: "bg-argus-600",
   cancelled: "bg-rose-400",
-  reschedule_requested: "bg-amber-500",
-  cancel_requested: "bg-rose-500",
+  reschedule_requested: "bg-amber-400",
+  cancel_requested: "bg-rose-400",
   no_show: "bg-gray-400",
 };
 
@@ -91,17 +91,17 @@ export default function CalendarClient({
       <button
         type="button"
         onClick={() => setSelected(b)}
-        className={`flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-[11px] leading-tight transition hover:bg-argus-50 ${
+        className={`flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-[11px] leading-tight transition hover:bg-white/[0.06] ${
           b.status === "cancelled" ? "opacity-55" : ""
         }`}
       >
         <span className={`h-2 w-2 shrink-0 rounded-full ${STATUS_DOT[b.status] ?? "bg-gray-400"}`} />
         <span className="min-w-0">
-          <span className="block truncate font-semibold text-argus-900">
+          <span className="block truncate font-semibold text-white">
             {fmtTimeIST(b.starts_at)} · {clientName(b.cw_profiles)}
           </span>
           {!compact ? (
-            <span className="block truncate text-slate-500">
+            <span className="block truncate text-slate-400">
               {b.cw_projects?.title ?? b.booking_code} · {b.cw_categories?.name ?? ""}
             </span>
           ) : null}
@@ -122,10 +122,10 @@ export default function CalendarClient({
           tall ? "min-h-[220px]" : "min-h-[104px]"
         } ${
           blocked.length || closed
-            ? "border-rose-200 bg-rose-50/70"
-            : "border-slate-200 bg-white"
+            ? "border-rose-400/30 bg-rose-400/10"
+            : "border-white/10 bg-white/[0.04]"
         } ${view === "month" && !inMonth ? "opacity-45" : ""} ${
-          dateKey === todayKey ? "ring-2 ring-argus-300" : ""
+          dateKey === todayKey ? "ring-2 ring-argus-500/40" : ""
         }`}
       >
         <button
@@ -134,22 +134,22 @@ export default function CalendarClient({
             setAnchor(dateKey);
             setView("day");
           }}
-          className="mb-1 text-xs font-semibold text-argus-900 hover:underline"
+          className="mb-1 text-xs font-semibold text-white hover:underline"
         >
           {Number(dateKey.slice(8, 10))}
-          {dateKey === todayKey ? <span className="ml-1 font-semibold text-argus-600">Today</span> : null}
+          {dateKey === todayKey ? <span className="ml-1 font-semibold text-argus-400">Today</span> : null}
         </button>
         {blocked.map((p) => (
-          <div key={p.id} className="mb-1 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold capitalize text-rose-700">
+          <div key={p.id} className="mb-1 rounded bg-rose-400/15 px-1.5 py-0.5 text-[10px] font-semibold capitalize text-rose-300">
             {p.kind}{p.reason ? `: ${p.reason}` : ""}
           </div>
         ))}
         {closed ? (
-          <div className="mb-1 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">
+          <div className="mb-1 rounded bg-rose-400/15 px-1.5 py-0.5 text-[10px] font-semibold text-rose-300">
             Closed{override.note ? `: ${override.note}` : ""}
           </div>
         ) : override?.is_open ? (
-          <div className="mb-1 rounded bg-argus-50 px-1.5 py-0.5 text-[10px] font-semibold text-argus-700">
+          <div className="mb-1 rounded bg-argus-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-argus-300">
             Open{override.work_start ? ` ${override.work_start.slice(0, 5)}–${override.work_end?.slice(0, 5) ?? ""}` : ""}
           </div>
         ) : null}
@@ -160,7 +160,7 @@ export default function CalendarClient({
           {!tall && rows.length > 3 ? (
             <button
               type="button"
-              className="px-1.5 text-[11px] font-semibold text-argus-700 hover:underline"
+              className="px-1.5 text-[11px] font-semibold text-argus-300 hover:underline"
               onClick={() => {
                 setAnchor(dateKey);
                 setView("day");
@@ -190,15 +190,15 @@ export default function CalendarClient({
           <button type="button" className={btnSmall} onClick={() => move(1)} aria-label="Next">
             <ChevronRight className="h-4 w-4" />
           </button>
-          <h2 className="ml-1 text-base font-semibold text-argus-900">{title}</h2>
+          <h2 className="ml-1 text-base font-semibold text-white">{title}</h2>
         </div>
-        <div className="flex overflow-hidden rounded-lg border border-slate-200 text-xs font-semibold">
+        <div className="flex overflow-hidden rounded-lg border border-white/10 text-xs font-semibold">
           {(["month", "week", "day"] as View[]).map((v) => (
             <button
               key={v}
               type="button"
               onClick={() => setView(v)}
-              className={`px-3 py-1.5 capitalize ${view === v ? "bg-argus-600 text-white" : "bg-white text-slate-500"}`}
+              className={`px-3 py-1.5 capitalize ${view === v ? "bg-argus-600 text-white" : "bg-white/[0.04] text-slate-400"}`}
             >
               {v}
             </button>
@@ -208,7 +208,7 @@ export default function CalendarClient({
 
       {view === "month" ? (
         <div>
-          <div className="mb-1 grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <div className="mb-1 grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
               <div key={d}>{d}</div>
             ))}
@@ -223,7 +223,7 @@ export default function CalendarClient({
         <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-7">
           {weekDays.map((key) => (
             <div key={key}>
-              <div className="mb-1 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <div className="mb-1 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 {fmtDateIST(istWallToUtc(key, "12:00")).split(",")[0]}
               </div>
               <DayCell dateKey={key} tall />
@@ -233,7 +233,7 @@ export default function CalendarClient({
       ) : (
         <Card>
           {dayBlocked.map((p) => (
-            <div key={p.id} className="mb-2 rounded-lg bg-rose-50 px-3 py-2 text-sm font-semibold capitalize text-rose-700">
+            <div key={p.id} className="mb-2 rounded-lg bg-rose-400/10 px-3 py-2 text-sm font-semibold capitalize text-rose-300">
               {p.kind}: {fmtDateTimeIST(p.starts_at)} – {fmtDateTimeIST(p.ends_at)}
               {p.reason ? ` · ${p.reason}` : ""}
             </div>
@@ -241,19 +241,19 @@ export default function CalendarClient({
           {dayRows.length === 0 ? (
             <EmptyState title="No bookings this day" hint="Sessions booked for this date will appear here." />
           ) : (
-            <ul className="divide-y divide-slate-200/70">
+            <ul className="divide-y divide-white/[0.07]">
               {dayRows.map((b) => (
                 <li key={b.id}>
                   <button
                     type="button"
                     onClick={() => setSelected(b)}
-                    className="flex w-full flex-wrap items-center justify-between gap-2 py-3 text-left hover:bg-slate-100/40"
+                    className="flex w-full flex-wrap items-center justify-between gap-2 py-3 text-left hover:bg-white/[0.05]"
                   >
                     <span>
-                      <span className="block text-sm font-semibold text-argus-900">
+                      <span className="block text-sm font-semibold text-white">
                         {fmtTimeIST(b.starts_at)} – {fmtTimeIST(b.ends_at)} · {clientName(b.cw_profiles)}
                       </span>
-                      <span className="block text-xs text-slate-500">
+                      <span className="block text-xs text-slate-400">
                         {b.booking_code} · {b.cw_projects?.title ?? ""} · {b.cw_categories?.name ?? ""} · {b.duration_minutes} min
                       </span>
                     </span>
@@ -266,20 +266,20 @@ export default function CalendarClient({
         </Card>
       )}
 
-      <p className="mt-3 text-xs text-slate-500">
+      <p className="mt-3 text-xs text-slate-400">
         Pink shading = blocked period / holiday / closed day. Click a booking for details.
       </p>
 
       {selected ? (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={() => setSelected(null)}>
           <div
-            className="h-full w-full max-w-sm overflow-y-auto bg-white p-3 shadow-xl"
+            className="h-full w-full max-w-sm overflow-y-auto bg-white/[0.04] p-3 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-start justify-between gap-2">
               <div>
-                <h3 className="text-base font-semibold text-argus-900">{selected.booking_code}</h3>
-                <p className="text-xs text-slate-500">{selected.cw_projects?.title ?? "Project"}</p>
+                <h3 className="text-base font-semibold text-white">{selected.booking_code}</h3>
+                <p className="text-xs text-slate-400">{selected.cw_projects?.title ?? "Project"}</p>
               </div>
               <button type="button" className={btnSmall} onClick={() => setSelected(null)} aria-label="Close">
                 <X className="h-4 w-4" />
@@ -287,40 +287,40 @@ export default function CalendarClient({
             </div>
             <dl className="space-y-3 text-sm">
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Client</dt>
-                <dd>{clientName(selected.cw_profiles)}<span className="block text-xs text-slate-500">{selected.cw_profiles?.email}</span></dd>
+                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">Client</dt>
+                <dd>{clientName(selected.cw_profiles)}<span className="block text-xs text-slate-400">{selected.cw_profiles?.email}</span></dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">When (IST)</dt>
+                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">When (IST)</dt>
                 <dd>{fmtDateTimeIST(selected.starts_at)} – {fmtTimeIST(selected.ends_at)} ({selected.duration_minutes} min)</dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Category</dt>
+                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">Category</dt>
                 <dd>{selected.cw_categories?.name ?? "—"}</dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Status</dt>
+                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">Status</dt>
                 <dd><StatusBadge status={selected.status} /></dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Usage</dt>
+                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">Usage</dt>
                 <dd>Estimated {selected.estimated_usage} units{selected.actual_usage != null ? ` · Actual ${selected.actual_usage}` : ""}</dd>
               </div>
               {selected.requirements ? (
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Requirements</dt>
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">Requirements</dt>
                   <dd className="whitespace-pre-wrap">{selected.requirements}</dd>
                 </div>
               ) : null}
               {selected.reschedule_requested_start ? (
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Requested new start</dt>
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">Requested new start</dt>
                   <dd>{fmtDateTimeIST(selected.reschedule_requested_start)}</dd>
                 </div>
               ) : null}
               {selected.cancel_reason ? (
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Cancel reason</dt>
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">Cancel reason</dt>
                   <dd>{selected.cancel_reason}</dd>
                 </div>
               ) : null}

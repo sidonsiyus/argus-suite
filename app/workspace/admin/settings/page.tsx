@@ -48,13 +48,13 @@ export default async function AdminSettingsPage() {
 
       <Card className="mb-4">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-argus-900">Claude usage summary</h2>
+          <h2 className="text-sm font-semibold text-white">Claude usage summary</h2>
           <Link href="/workspace/admin/usage" className={btnSecondary}>
             Open usage management
           </Link>
         </div>
         <CapacityBar capacity={capacity} />
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-2 text-xs text-slate-400">
           Reset period: {capacity.reset_period}
           {capacity.next_reset_at ? ` · next reset ${fmtDateTimeIST(capacity.next_reset_at)}` : ""}
           {usageSettings?.last_recorded_at
