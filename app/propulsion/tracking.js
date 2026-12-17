@@ -28,8 +28,17 @@ const ENDPOINT = "/api/propulsion/track";
 const FLUSH_MS = 4000;
 const MAX_BATCH = 20;
 
-/* ── identity storage ── */
-export function getIdentity() {
+/* ── identity storage ──
+ * Some browsers/profiles silently refuse localStorage writes (blocked
+ * site data, private mode, full storage). Identity must never vanish
+ * silently: the just-saved identity is also kept in memory for this
+ * page session, so identified events still send even when persistence
+ * fails, and the student is told it is saved for this visit only.
+ * memoryIdentity: undefined = nothing saved/cleared this session yet
+ * (fall back to localStorage), null = explicitly removed this session
+ * (never resurrect a stored copy), object = saved this session. */
+let memoryIdentity = undefined;
+function readStoredIdentity() {
   try {
     const raw = localStorage.getItem(IDENTITY_KEY);
     if (!raw) return null;
@@ -40,11 +49,22 @@ export function getIdentity() {
   } catch (e) {}
   return null;
 }
+export function getIdentity() {
+  if (memoryIdentity !== undefined) return memoryIdentity;
+  return readStoredIdentity();
+}
+/* Saves to memory always; returns true only if the identity also
+ * survived a localStorage write + read-back, i.e. it will still be
+ * there on the next visit. */
 function saveIdentity(id) {
-  try { localStorage.setItem(IDENTITY_KEY, JSON.stringify(id)); } catch (e) {}
+  memoryIdentity = { name: id.name, regNo: id.regNo, section: id.section || "" };
+  try { localStorage.setItem(IDENTITY_KEY, JSON.stringify(memoryIdentity)); } catch (e) {}
   try { localStorage.removeItem(SKIP_KEY); } catch (e) {}
+  const back = readStoredIdentity();
+  return !!back && back.regNo === memoryIdentity.regNo && back.name === memoryIdentity.name;
 }
 function clearIdentity() {
+  memoryIdentity = null;
   try { localStorage.removeItem(IDENTITY_KEY); } catch (e) {}
 }
 function skippedRecently() {
@@ -220,6 +240,8 @@ export function IdentityGate() {
   const [regNo, setRegNo] = useState("");
   const [section, setSection] = useState("");
   const [error, setError] = useState("");
+  const [visitOnly, setVisitOnly] = useState(false); // storage blocked: saved in memory only
+  const [warnDismissed, setWarnDismissed] = useState(false);
 
   useEffect(() => {
     const id = getIdentity();
@@ -246,7 +268,9 @@ export function IdentityGate() {
     e.preventDefault();
     const { identity: id, error: err } = validateIdentity(name, regNo, section);
     if (err) { setError(err); return; }
-    saveIdentity(id);
+    const persisted = saveIdentity(id);
+    setVisitOnly(!persisted);
+    setWarnDismissed(false);
     setIdentity(id);
     setOpen(false);
     setEditing(false);
@@ -263,6 +287,7 @@ export function IdentityGate() {
   };
   const forget = () => {
     clearIdentity();
+    setVisitOnly(false);
     setIdentity(null);
     markSkipped();
     setOpen(false);
@@ -281,6 +306,12 @@ export function IdentityGate() {
         <span className="prop-id-dot" aria-hidden="true" />
         {identity ? identity.name.split(" ")[0] + " · " + identity.regNo : "Who's studying?"}
       </button>
+      {identity && visitOnly && !warnDismissed && !open && (
+        <div className="prop-id-warn" role="status">
+          <span>Saved for this visit only — this browser isn't storing site data, so you'll be asked again next time. Your activity still counts.</span>
+          <button type="button" aria-label="Dismiss" onClick={() => setWarnDismissed(true)}>×</button>
+        </div>
+      )}
       {open && (
         <div className="prop-id-ovl" onClick={skip}>
           <div className="prop-id-card" role="dialog" aria-modal="true" aria-label="Student details" onClick={(e) => e.stopPropagation()}>
@@ -295,6 +326,11 @@ export function IdentityGate() {
               Until you add your details, only anonymous counts are recorded
               (page views, tutor questions) — with no name attached.
             </p>
+            {visitOnly && (
+              <p className="prop-id-visitonly" role="status">
+                Saved for this visit only — this browser isn't storing site data, so you'll be asked again next time. Your activity still counts.
+              </p>
+            )}
             <form onSubmit={submit} noValidate>
               <label className="prop-id-lbl">Full name
                 <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ananya Sharma" autoComplete="name" />
@@ -332,6 +368,14 @@ const IDENTITY_CSS = `
   cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.32);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prop-id-chip:hover{border-color:var(--red);color:var(--ink)}
 .prop-id-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex:none;box-shadow:0 0 8px rgba(34,197,94,.8)}
+.prop-id-warn{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(60px + env(safe-area-inset-bottom));z-index:59;
+  display:flex;align-items:flex-start;gap:8px;max-width:min(78vw,320px);padding:10px 12px;border-radius:12px;
+  background:var(--panel);border:1px solid #f59e0b;color:var(--ink);font-family:var(--font);font-size:12px;line-height:1.45;
+  box-shadow:0 8px 24px rgba(0,0,0,.32)}
+.prop-id-warn button{background:none;border:0;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;padding:0 2px;flex:none}
+.prop-id-warn button:hover{color:var(--ink)}
+.prop-id-visitonly{margin:12px 0 0;padding:10px 12px;border-radius:10px;border:1px solid #f59e0b;
+  font-size:13px;line-height:1.5;color:var(--ink)}
 .prop-id-ovl{position:fixed;inset:0;z-index:90;background:rgba(5,10,7,.62);backdrop-filter:blur(3px);
   display:flex;align-items:center;justify-content:center;padding:18px;animation:gtemfade .15s ease}
 .prop-id-card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--hair);border-radius:18px;
