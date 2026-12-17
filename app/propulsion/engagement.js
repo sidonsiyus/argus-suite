@@ -9,7 +9,7 @@
  * a downloadable or shareable certificate. */
 import { useMemo, useState } from "react";
 import { UNITS } from "../../lib/propulsion/curriculum";
-import { istDayKey, displayStreak, buildPlan, shiftDayKey } from "../../lib/propulsion/engagement-logic";
+import { istDayKey, displayStreak, buildPlan, shiftDayKey, isValidExamDate, MAX_EXAM_DAYS } from "../../lib/propulsion/engagement-logic";
 
 /* Keep in sync with UNIT_PDFS / FORMULA_PDF in page.js. */
 const UNIT_PDF_FILES = {
@@ -218,8 +218,13 @@ export function ExamPlanner({ done, engage, go, onSetExamDate }) {
           <label htmlFor="prop-exam-date">Exam date</label>
           <input
             id="prop-exam-date" type="date" className="prop-plan-date"
-            value={draft || examDate} min={shiftDayKey(todayKey, -365)}
-            onChange={(e) => { setDraft(e.target.value); if (e.target.value) onSetExamDate(e.target.value); }}
+            value={draft || examDate} min={todayKey} max={shiftDayKey(todayKey, MAX_EXAM_DAYS)}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              // Typing segment by segment yields intermediate values (e.g.
+              // year 0002); only persist a complete, sane exam date.
+              if (isValidExamDate(e.target.value, todayKey)) onSetExamDate(e.target.value);
+            }}
           />
           {examDate && (
             <button type="button" className="gtem-btn sm ghost" onClick={() => { setDraft(""); onSetExamDate(""); }}>
@@ -239,7 +244,13 @@ export function ExamPlanner({ done, engage, go, onSetExamDate }) {
         </p>
       )}
 
-      {examDate && plan.status !== "past" && (
+      {examDate && plan.status === "invalid" && (
+        <p className="prop-plan-note">
+          That exam date doesn't look right. Pick a date within the next year above and a fresh plan will be built.
+        </p>
+      )}
+
+      {examDate && plan.status !== "past" && plan.status !== "invalid" && plan.status !== "none" && (
         <>
           <div className="prop-plan-count">
             <b>{plan.daysLeft}</b>
