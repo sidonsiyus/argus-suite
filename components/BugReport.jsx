@@ -2,7 +2,9 @@
 
 // Site-wide "Report a bug" widget. A small floating button opens a form; the
 // report is stored as a ticket and emailed to the site owner. Available on every
-// page (mounted in the root layout). Bottom-left, to avoid the FRIDAY orb.
+// page (mounted in the root layout). Bottom-right, stacked above the FRIDAY
+// orb (60px at bottom:22px) and the Propulsion "Ask tutor" pill (~48px at
+// bottom:18px) so it never overlaps either.
 import { useState } from "react";
 
 export default function BugReport() {
@@ -88,9 +90,9 @@ export default function BugReport() {
 }
 
 const CSS = `
-.bug-fab{position:fixed;left:16px;bottom:16px;z-index:55;display:inline-flex;align-items:center;gap:7px;font-family:var(--font-sans,system-ui);font-size:12.5px;font-weight:600;color:#fff;background:#1f2937;border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:9px 14px;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.28);opacity:.9}
+.bug-fab{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(94px + env(safe-area-inset-bottom));z-index:55;display:inline-flex;align-items:center;gap:7px;font-family:var(--font-sans,system-ui);font-size:12.5px;font-weight:600;color:#fff;background:#1f2937;border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:9px 14px;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.28);opacity:.9}
 .bug-fab:hover{opacity:1;transform:translateY(-1px)}
-.bug-card{position:fixed;left:16px;bottom:16px;z-index:56;width:min(340px,calc(100vw - 24px));background:#fff;color:#111;border:1px solid rgba(0,0,0,.12);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.32);overflow:hidden;font-family:var(--font-sans,system-ui)}
+.bug-card{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(94px + env(safe-area-inset-bottom));z-index:56;width:min(340px,calc(100vw - 24px));background:#fff;color:#111;border:1px solid rgba(0,0,0,.12);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.32);overflow:hidden;font-family:var(--font-sans,system-ui)}
 @media(prefers-color-scheme:dark){.bug-card{background:#161a20;color:#e7e7e7;border-color:rgba(255,255,255,.12)}}
 .bug-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(128,128,128,.2)}
 .bug-head b{font-size:14px}
