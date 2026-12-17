@@ -31,6 +31,7 @@ import AssistantTool from "@/components/professor/AssistantTool";
 import TasksTool from "@/components/professor/TasksTool";
 import SettingsTool from "@/components/professor/SettingsTool";
 import ReportsTool from "@/components/professor/ReportsTool";
+import DashboardHome from "@/components/professor/DashboardHome";
 
 const MENU = [
   { group: "Main Menu", items: [
@@ -169,58 +170,7 @@ export default function ProfessorDashboard({ session }) {
           <div className="ic-crumb">Home <span>›</span> {crumb.group} <span>›</span> <b>{crumb.label}</b></div>
 
           {tab === "dashboard" && (
-            <div className="ic-view">
-              <header className="ic-hero">
-                <p className="ic-eyebrow">{dateLine}</p>
-                <h1>{greetingFor(now.getHours())}, {name}.</h1>
-              </header>
-
-              <section className="ic-cards">
-                <button className="ic-card" onClick={() => setTab("attendance")}>
-                  <span className="ic-card-k">Attendance today</span>
-                  {attToday === null ? <b>Loading…</b>
-                    : attToday.error ? <><b>Not set up yet</b><small>Roster import pending</small></>
-                    : attToday.total === 0 ? <><b>No roster yet</b><small>Import pending</small></>
-                    : attToday.marked ? (
-                      <><b>{attToday.total - attToday.absent}/{attToday.total} present</b>
-                      <small>{attToday.absent} absent · {attToday.locked ? "submitted & locked" : "draft saved, not submitted"}</small></>
-                    ) : <><b>Not marked yet</b><small>{attToday.total} students · tap to mark</small></>}
-                </button>
-
-                <button className="ic-card" onClick={() => setTab("timetable")}>
-                  <span className="ic-card-k">Timetable today</span>
-                  {classes.length
-                    ? <><b>{classes.length} {classes.length === 1 ? "class" : "classes"}</b><small>{classes[0].time ? `${classes[0].time} · ` : ""}{classes[0].subject || "Class"}</small></>
-                    : <><b>Nothing set</b><small>Add today's timetable</small></>}
-                </button>
-
-                <button className="ic-card" onClick={() => setTab("marks")}>
-                  <span className="ic-card-k">Marks Entry</span>
-                  <b>Enter marks</b><small>CAT · Model · End-sem grids</small>
-                </button>
-
-                <button className="ic-card" onClick={() => setTab("report-absentees")}>
-                  <span className="ic-card-k">Absentee List</span>
-                  <b>Report & mailer</b><small>Daily report, MH Cockpit doc, absentee email</small>
-                </button>
-              </section>
-
-              {classes.length > 0 && (
-                <section className="ic-panel">
-                  <h2>Today's classes</h2>
-                  <ul className="ic-classes">
-                    {classes.map((e, i) => (
-                      <li key={i}>
-                        <span className="ic-class-time">{e.time || "—"}</span>
-                        <span className="ic-class-sub">{e.subject || "Class"}</span>
-                        {e.group && <span className="ic-tag">{e.group}</span>}
-                        {e.room && <span className="ic-tag">{e.room}</span>}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-            </div>
+            <div className="ic-view"><DashboardHome session={session} refreshKey={refreshKey} onGoto={setTab} /></div>
           )}
 
           {tab === "attendance" && <div className="ic-view"><AttendanceMark key={refreshKey} /></div>}
