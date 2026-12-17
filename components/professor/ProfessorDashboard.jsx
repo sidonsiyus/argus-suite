@@ -16,7 +16,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { signOut } from "@/lib/lms";
 import { dayKey, getSchedule } from "@/lib/professor";
-import { getRoster, getDayRecords, getDayMeta } from "@/lib/attendance";
+import { getRoster, getDayRecords, getDayMeta, getRangeRecords, isPresentish } from "@/lib/attendance";
+import { listAllTasks } from "@/lib/tasks";
+import { getMentorRange } from "@/lib/calendar";
 import ScheduleTool from "@/components/professor/ScheduleTool";
 import NotesTool from "@/components/professor/NotesTool";
 import AttendanceMark from "@/components/professor/AttendanceMark";
@@ -79,6 +81,7 @@ export default function ProfessorDashboard({ session }) {
   const [refreshKey, setRefreshKey] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [lastRefreshed, setLastRefreshed] = useState(null);
+  const [topStats, setTopStats] = useState(null); // null = loading
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 60_000);
@@ -103,8 +106,41 @@ export default function ProfessorDashboard({ session }) {
     } catch { setAttToday({ error: true }); }
   }, []);
 
-  useEffect(() => { reloadToday(); reloadAttendance(); }, [reloadToday, reloadAttendance]);
-  useEffect(() => { if (tab === "dashboard") { reloadToday(); reloadAttendance(); } }, [tab, reloadToday, reloadAttendance]);
+  // Top-bar dashboard stats: tasks due, mentor sessions (next 7 days),
+  // students below 75% attendance. Each source fails soft independently.
+  const reloadStats = useCallback(async () => {
+    const today = dayKey();
+    const in7 = dayKey(new Date(Date.now() + 7 * 86400000));
+    const [tasks, mentor, range, roster] = await Promise.all([
+      listAllTasks().catch(() => null),
+      getMentorRange(today, in7).catch(() => null),
+      getRangeRecords("2000-01-01", today).catch(() => null),
+      getRoster().catch(() => null),
+    ]);
+    let tasksDue = null, tasksOverdue = 0;
+    if (tasks) {
+      const open = tasks.filter((t) => !t.done && t.day && t.day <= today);
+      tasksDue = open.length;
+      tasksOverdue = open.filter((t) => t.day < today).length;
+    }
+    const mentorSessions = mentor ? mentor.filter((m) => m.kind === "session").length : null;
+    let below75 = null;
+    if (range && roster) {
+      const activeIds = new Set(roster.filter((r) => r.is_active !== false).map((r) => r.id));
+      const byStudent = {};
+      for (const r of range) {
+        if (!activeIds.has(r.student_id)) continue;
+        const a = byStudent[r.student_id] ||= { days: 0, present: 0 };
+        a.days += 1;
+        if (isPresentish(r.status)) a.present += 1;
+      }
+      below75 = Object.values(byStudent).filter((a) => a.days > 0 && (a.present / a.days) * 100 < 75).length;
+    }
+    setTopStats({ tasksDue, tasksOverdue, mentorSessions, below75 });
+  }, []);
+
+  useEffect(() => { reloadToday(); reloadAttendance(); reloadStats(); }, [reloadToday, reloadAttendance, reloadStats]);
+  useEffect(() => { if (tab === "dashboard") { reloadToday(); reloadAttendance(); reloadStats(); } }, [tab, reloadToday, reloadAttendance, reloadStats]);
 
   const name = useMemo(() => firstName(session), [session]);
   const dateLine = now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -120,7 +156,7 @@ export default function ProfessorDashboard({ session }) {
     if (refreshing) return;
     setRefreshing(true);
     try {
-      await Promise.all([reloadToday(), reloadAttendance()]);
+      await Promise.all([reloadToday(), reloadAttendance(), reloadStats()]);
       setRefreshKey((k) => k + 1);
       setLastRefreshed(new Date());
     } finally { setRefreshing(false); }
@@ -134,6 +170,33 @@ export default function ProfessorDashboard({ session }) {
         <div className="ic-brand">
           <div className="ic-brand-name">Argus</div>
           <div className="ic-brand-sub">Instructor Console</div>
+        </div>
+        <div className="ic-topstats" aria-label="Dashboard stats">
+          <button className="ic-stat" onClick={() => setTab("attendance")} title="Today's attendance — open Attendance">
+            <span className="ic-stat-k">Attendance</span>
+            <b>{attToday === null ? "…"
+              : attToday.error || attToday.total === 0 ? "—"
+              : attToday.marked ? `${attToday.total - attToday.absent}/${attToday.total} · ${Math.round(((attToday.total - attToday.absent) / attToday.total) * 100)}%`
+              : "Not marked"}</b>
+          </button>
+          <button className="ic-stat ic-stat-hide-sm" onClick={() => setTab("report-absentees")} title="Absentees today — open Absentee List">
+            <span className="ic-stat-k">Absent today</span>
+            <b>{attToday === null ? "…" : attToday.error || !attToday.marked ? "—" : attToday.absent}</b>
+          </button>
+          <button className="ic-stat" onClick={() => setTab("tasks")}
+            title={topStats?.tasksOverdue ? `Tasks due today/overdue (${topStats.tasksOverdue} overdue) — open Tasks` : "Tasks due today/overdue — open Tasks"}>
+            <span className="ic-stat-k">Tasks due</span>
+            <b>{topStats === null ? "…" : topStats.tasksDue === null ? "—" : topStats.tasksDue}
+              {topStats?.tasksOverdue > 0 && <span className="ic-stat-alert"> {topStats.tasksOverdue} overdue</span>}</b>
+          </button>
+          <button className="ic-stat ic-stat-hide-md" onClick={() => setTab("mentor")} title="Mentor sessions in the next 7 days — open Mentor">
+            <span className="ic-stat-k">Mentor · 7 days</span>
+            <b>{topStats === null ? "…" : topStats.mentorSessions === null ? "—" : topStats.mentorSessions}</b>
+          </button>
+          <button className="ic-stat ic-stat-hide-md" onClick={() => setTab("students")} title="Students below 75% attendance — open Students">
+            <span className="ic-stat-k">Below 75%</span>
+            <b>{topStats === null ? "…" : topStats.below75 === null ? "—" : topStats.below75}</b>
+          </button>
         </div>
         <div className="ic-appbar-right">
           {lastRefreshed && (
@@ -216,7 +279,19 @@ const CSS = `
 .ic-brand{display:flex;align-items:baseline;gap:14px}
 .ic-brand-name{font-family:var(--font-display),Georgia,serif;font-size:27px;font-weight:600;letter-spacing:.01em}
 .ic-brand-sub{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#d8c493}
-.ic-appbar-right{display:flex;align-items:center;gap:16px}
+/* top-bar dashboard stat chips */
+.ic-topstats{display:flex;align-items:stretch;gap:8px;margin-left:auto;min-width:0}
+.ic-stat{display:flex;flex-direction:column;justify-content:center;gap:1px;text-align:left;white-space:nowrap;
+  background:rgba(243,233,210,.07);border:1px solid rgba(201,162,39,.45);border-radius:9px;
+  padding:6px 12px;color:#f3e9d2;cursor:pointer;transition:.15s;font-family:var(--sans)}
+.ic-stat:hover{background:rgba(201,162,39,.18)}
+.ic-stat-k{font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#d8c493}
+.ic-stat b{font-size:14.5px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.ic-stat-alert{color:#f0b429;font-size:11.5px;font-weight:700}
+@media(max-width:1280px){.ic-stat-hide-md{display:none}}
+@media(max-width:1020px){.ic-stat-hide-sm{display:none}.ic-who{display:none}}
+@media(max-width:720px){.ic-topstats{display:none}}
+.ic-appbar-right{display:flex;align-items:center;gap:16px;flex:none}
 .ic-who{font-size:12.5px;color:#d8c493}
 .ic-signout{background:transparent;border:1px solid rgba(201,162,39,.55);color:#f3e9d2;border-radius:8px;
   padding:8px 14px;font-size:13px;font-weight:600;transition:.15s}
