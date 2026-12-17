@@ -99,7 +99,7 @@ export function SessionsSection({ ctx }) {
               <td>{s.observations}{s.student_commitments && <div className="mt-dim">Plan: {s.student_commitments}</div>}{s.outcome && <div className="mt-dim">Outcome: {s.outcome}</div>}</td>
               <td><Badge tone={statusTone(s.status || "COMPLETED")}>{titleCase(s.status || "COMPLETED")}</Badge></td>
               <td>{fmtDate(s.follow_up_date)}</td>
-              <td style={{ whiteSpace: "nowrap" }}>
+              <td>
                 <button className="mt-link" onClick={() => setForm(s)}>Edit</button>
                 {s.status === "PLANNED" && <button className="mt-link" onClick={() => run(async () => must(supabase.from("sessions").update({ status: "COMPLETED", session_date: today() }).eq("id", s.id)), "Session marked completed.")}>Complete</button>}
                 {s.status !== "CANCELLED" && s.status === "PLANNED" && <button className="mt-link" onClick={() => run(async () => must(supabase.from("sessions").update({ status: "CANCELLED" }).eq("id", s.id)), "Session cancelled.")}>Cancel</button>}
@@ -366,7 +366,7 @@ export function RoadmapsSection({ ctx }) {
                     <td style={{ minWidth: 110 }}><Bar value={m.completion_percentage || 0} max={100} label={`${m.completion_percentage || 0}%`} /></td>
                     <td>{fmtDate(m.target_date)}</td>
                     <td>{done}/{tasks.length}</td>
-                    <td style={{ whiteSpace: "nowrap" }}>
+                    <td>
                       <button className="mt-link" onClick={() => setOpenMilestone(open ? null : m.id)}>{open ? "Hide tasks" : "Tasks"}</button>
                       <button className="mt-link" onClick={() => setMForm(m)}>Edit</button>
                       <button className="mt-link danger" onClick={() => confirmDel("this milestone and its tasks") && run(async () => {
@@ -454,7 +454,7 @@ export function GroupsSection({ ctx }) {
                   <td>{titleCase(g.category)}</td>
                   <td>{membersOf(g.id).length}</td>
                   <td><Badge tone={statusTone(g.status)}>{titleCase(g.status)}</Badge></td>
-                  <td style={{ whiteSpace: "nowrap" }} onClick={(e) => e.stopPropagation()}>
+                  <td onClick={(e) => e.stopPropagation()}>
                     <button className="mt-link" onClick={() => setForm(g)}>Edit</button>
                     <button className="mt-link" onClick={() => run(async () => must(supabase.from("groups").update({ status: g.status === "ARCHIVED" ? "ACTIVE" : "ARCHIVED" }).eq("id", g.id)), "Group status updated.")}>{g.status === "ARCHIVED" ? "Restore" : "Archive"}</button>
                     <button className="mt-link danger" onClick={() => confirmDel("this group") && run(async () => must(supabase.from("groups").delete().eq("id", g.id)), "Group deleted.")}>Delete</button>
@@ -586,7 +586,7 @@ export function InternshipsSection({ ctx }) {
               <td>{fmtDate(i.applied_date)}</td>
               <td style={{ whiteSpace: "nowrap" }}>{fmtDate(i.start_date)} → {fmtDate(i.end_date)}</td>
               <td>{i.is_verified ? <Badge tone="ok">Verified</Badge> : <button className="mt-link" onClick={() => run(async () => must(supabase.from("internships").update({ is_verified: true, verified_by: me, verified_at: new Date().toISOString() }).eq("id", i.id)), "Internship verified.")}>Verify</button>}</td>
-              <td style={{ whiteSpace: "nowrap" }}>
+              <td>
                 <button className="mt-link" onClick={() => setForm(i)}>Edit</button>
                 <button className="mt-link danger" onClick={() => confirmDel("this internship record") && run(async () => must(supabase.from("internships").delete().eq("id", i.id)), "Internship deleted.")}>Delete</button>
               </td>
@@ -605,7 +605,7 @@ export function InternshipsSection({ ctx }) {
               <td>{fmtDate(o.application_deadline)}</td>
               <td>{o.application_url ? <a href={o.application_url} target="_blank" rel="noreferrer">Open ↗</a> : "—"}</td>
               <td><Badge tone={o.is_active === false ? "bad" : "ok"}>{o.is_active === false ? "Archived" : "Open"}</Badge></td>
-              <td style={{ whiteSpace: "nowrap" }}>
+              <td>
                 <button className="mt-link" onClick={() => setOppForm(o)}>Edit</button>
                 <button className="mt-link" onClick={() => run(async () => must(supabase.from("internship_opportunities").update({ is_active: o.is_active === false }).eq("id", o.id)), "Opportunity updated.")}>{o.is_active === false ? "Restore" : "Archive"}</button>
                 <button className="mt-link danger" onClick={() => confirmDel("this opportunity") && run(async () => must(supabase.from("internship_opportunities").delete().eq("id", o.id)), "Opportunity deleted.")}>Delete</button>
@@ -704,7 +704,7 @@ export function ResourcesSection({ ctx }) {
               <td>{titleCase(r.resource_type)}</td>
               <td>{r.provider || "—"}</td>
               <td><Badge tone={r.is_active === false ? "bad" : "ok"}>{r.is_active === false ? "Archived" : "Active"}</Badge></td>
-              <td style={{ whiteSpace: "nowrap" }}>
+              <td>
                 <button className="mt-link" onClick={() => setLinkFor(r)}>Link to milestone</button>
                 <button className="mt-link" onClick={() => setForm(r)}>Edit</button>
                 <button className="mt-link" onClick={() => run(async () => must(supabase.from("resources").update({ is_active: r.is_active === false }).eq("id", r.id)), "Resource updated.")}>{r.is_active === false ? "Restore" : "Archive"}</button>
@@ -775,7 +775,7 @@ export function AchievementsSection({ ctx }) {
               <td>{a.issued_by || "—"}</td>
               <td>{fmtDate(a.date_achieved)}</td>
               <td>{a.is_verified ? <Badge tone="ok">Verified</Badge> : <button className="mt-link" onClick={() => run(async () => must(supabase.from("achievements").update({ is_verified: true, verified_by: me, verified_at: new Date().toISOString() }).eq("id", a.id)), "Achievement verified.")}>Verify</button>}</td>
-              <td style={{ whiteSpace: "nowrap" }}>
+              <td>
                 <button className="mt-link" onClick={() => setForm(a)}>Edit</button>
                 <button className="mt-link danger" onClick={() => confirmDel("this achievement") && run(async () => must(supabase.from("achievements").delete().eq("id", a.id)), "Achievement deleted.")}>Delete</button>
               </td>
