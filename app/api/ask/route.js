@@ -1,7 +1,7 @@
-// AI tutor (NDT Bay + GTEM) — grounded Q&A for a single session.
+// AI tutor (NDT Bay + GTEM + Propulsion) — grounded Q&A for a single session.
 // The client posts the current session's context (title, overview, sections,
 // key terms, case study), the student's question and which `module` it is in
-// ("ndt" | "gtem"; default "ndt"). We build a tightly scoped prompt so the model
+// ("ndt" | "gtem" | "propulsion"; default "ndt"). We build a tightly scoped prompt so the model
 // answers ONLY from that course's material and says so when a doubt falls
 // outside it. `spoken: true` (asked by voice / read aloud) asks for short plain
 // sentences instead of markdown. Key stays server-side (OPENROUTER_API_KEY).
@@ -27,6 +27,13 @@ const COURSES = {
     scope: "gas turbine engines and their aviation-engineering context — the Brayton cycle and thermodynamics, compressors, combustors, turbines, nozzles, fuel and control systems, performance, and engine maintenance / health monitoring",
     title: "ARGUS GTEM",
     fallback: "rely on general gas-turbine-engine knowledge for this session",
+  },
+  propulsion: {
+    name: "Propulsion",
+    course: "Aerospace Propulsion course, 24DBAR41 (B.Sc Aeronautical Science)",
+    scope: "aerospace propulsion and its aviation-engineering context — piston engines, jet engine inlets, compressors and combustion chambers, turbines, and exhaust systems/nozzles",
+    title: "ARGUS Propulsion",
+    fallback: "rely on general aerospace-propulsion knowledge for this session",
   },
 };
 

@@ -148,6 +148,7 @@ export default function GtemBay() {
       </main>
       {search && <SearchPalette onClose={() => setSearch(false)} go={(id) => { go(id); setSearch(false); }} />}
       {notesOpen && <ModuleNotes module="PROPULSION" onClose={() => setNotesOpen(false)} />}
+      <TutorDock session={session || null} />
     </div>
   );
 }
@@ -672,7 +673,18 @@ function tutorContext(session) {
     caseStudy: x.caseStudy || null,
   };
 }
-function AskTutor({ session }) {
+/* General course context when the tutor is opened from the overview (no session). */
+function courseContext() {
+  return {
+    unit: COURSE.title + " · " + COURSE.code,
+    title: "Course overview",
+    overview: "Aerospace Propulsion (" + COURSE.code + "), " + COURSE.program + ", instructor " + COURSE.instructor + ". Five units: " + UNITS.map((u) => "Unit " + u.code + " " + u.title).join("; ") + ". The student is on the course overview, not inside a specific session — answer at course level and point them to the relevant unit/session when useful.",
+    sections: UNITS.map((u) => ({ h: "Unit " + u.code + " · " + u.title, p: u.sessions.map((s) => s.id + " " + s.title).join("; ") })),
+    terms: [],
+    caseStudy: null,
+  };
+}
+function AskTutor({ session, onClose }) {
   const [q, setQ] = useState("");
   const [msgs, setMsgs] = useState([]); // {id, role:'you'|'tutor', text, ok?}
   const [busy, setBusy] = useState(false);
@@ -681,10 +693,10 @@ function AskTutor({ session }) {
   const heardRef = useRef(null);       // set below; called when the mic hears a full question
   const aliveRef = useRef(true);       // the tutor remounts per session, so "unmounted" = the student moved on
   useEffect(() => { aliveRef.current = true; return () => { aliveRef.current = false; }; }, []);
-  const voice = useTutorVoice({ heardRef, module: "gtem" });
+  const voice = useTutorVoice({ heardRef, module: "propulsion" });
 
   // Fresh thread (and silence) when the session changes.
-  useEffect(() => { setMsgs([]); setQ(""); setBusy(false); voice.stopSpeaking(); }, [session.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setMsgs([]); setQ(""); setBusy(false); voice.stopSpeaking(); }, [session?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight; }, [msgs, busy]);
 
   // `viaVoice`: the question was spoken, so the answer is spoken back (short, plain sentences).
@@ -700,7 +712,7 @@ function AskTutor({ session }) {
       const r = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question, module: "gtem", spoken, context: tutorContext(session) }),
+        body: JSON.stringify({ question, module: "propulsion", spoken, context: session ? tutorContext(session) : courseContext() }),
       });
       const d = await r.json();
       if (!aliveRef.current) return; // the student moved to another session meanwhile — drop the stale answer
@@ -720,20 +732,33 @@ function AskTutor({ session }) {
   }, [q, busy, session, voice.autoSpeak, voice.speak, voice.stopSpeaking]); // eslint-disable-line react-hooks/exhaustive-deps
   heardRef.current = (t) => send(t, true);
 
-  const suggestions = [
+  const suggestions = session ? [
     "Explain this session simply",
     "Give me a real aviation example",
-    "How is this method different from the others?",
+    "What should I remember for the exam?",
+  ] : [
+    "What does this course cover?",
+    "Which unit should I revise first?",
+    "How do piston and jet engines differ?",
   ];
 
   return (
-    <div className="gtem-side-card gtem-ask">
+    <div className="prop-tutor">
       <style dangerouslySetInnerHTML={{ __html: TUTOR_VOICE_CSS }} />
-      <div className="gtem-side-k">Ask a doubt <span className="gtem-ask-badge">AI tutor</span></div>
-      <div className="gtem-ask-log" ref={scrollRef}>
+      <div className="prop-tutor-head">
+        <div className="prop-tutor-title">
+          <span className="prop-tutor-ava" aria-hidden="true">◆</span>
+          <div>
+            <b>Ask a doubt <span className="gtem-ask-badge">AI tutor</span></b>
+            <small>{session ? session.id + " · " + session.title : "Course overview — open a session for lesson-specific help"}</small>
+          </div>
+        </div>
+        <button className="prop-tutor-x" onClick={onClose} aria-label="Close tutor">✕</button>
+      </div>
+      <div className="gtem-ask-log prop-tutor-log" ref={scrollRef}>
         {msgs.length === 0 && !busy && (
           <div className="gtem-ask-empty">
-            <p>Stuck on anything in this session? Ask and I'll explain — grounded in this lesson.{voice.supported ? " Tap the mic to ask out loud." : ""}</p>
+            <p>{session ? "Stuck on anything in this session? Ask and I'll explain — grounded in this lesson." : "Ask anything about the course — units, topics, where to start revising."}{voice.supported ? " Tap the mic to ask out loud." : ""}</p>
             <div className="gtem-ask-sugs">
               {suggestions.map((s) => (
                 <button key={s} className="gtem-ask-sug" onClick={() => setQ(s)} disabled={busy}>{s}</button>
@@ -754,6 +779,7 @@ function AskTutor({ session }) {
       </div>
       <div className="gtem-ask-in">
         <textarea
+          id="prop-tutor-input"
           value={voice.listening ? voice.interim : q}
           readOnly={voice.listening}
           onChange={(e) => setQ(e.target.value)}
@@ -768,6 +794,36 @@ function AskTutor({ session }) {
       <VoiceFoot voice={voice} />
       <div className="gtem-ask-foot">AI can be wrong — verify anything important with your instructor.</div>
     </div>
+  );
+}
+/* Floating "Ask tutor" button + slide-over panel (bottom sheet on phones).
+   Panel stays mounted after first open so the chat survives close/reopen. */
+function TutorDock({ session }) {
+  const [open, setOpen] = useState(false);
+  const [everOpened, setEverOpened] = useState(false);
+  const openPanel = () => { setEverOpened(true); setOpen(true); };
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    const t = setTimeout(() => document.getElementById("prop-tutor-input")?.focus(), 280);
+    return () => { window.removeEventListener("keydown", onKey); clearTimeout(t); };
+  }, [open]);
+  return (
+    <>
+      <button className={"prop-tutor-fab" + (open ? " hide" : "")} onClick={openPanel} aria-label="Ask the AI tutor" aria-expanded={open}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></svg>
+        Ask tutor
+      </button>
+      {everOpened && (
+        <>
+          <div className={"prop-tutor-backdrop" + (open ? " open" : "")} onClick={() => setOpen(false)} aria-hidden="true" />
+          <aside className={"prop-tutor-panel" + (open ? " open" : "")} role="dialog" aria-label="AI tutor" aria-hidden={!open}>
+            <AskTutor session={session} onClose={() => setOpen(false)} />
+          </aside>
+        </>
+      )}
+    </>
   );
 }
 function SidePanel({ session, secs, active, onJump, unitDone, unitTotal, done, onDone, bookmarked, onBookmark, nextSession, go }) {
@@ -791,7 +847,6 @@ function SidePanel({ session, secs, active, onJump, unitDone, unitTotal, done, o
         <div className="gtem-side-k">Quick spec · {session.method}</div>
         <div className="gtem-spec">{specFor(session).map(([k, v]) => <div key={k} className="gtem-spec-row"><span>{k}</span><b>{v}</b></div>)}</div>
       </div>
-      <AskTutor session={session} />
       <Notes id={session.id} />
     </aside>
   );
@@ -1630,4 +1685,34 @@ const CSS = `
 .gtem-lab-out b{font-size:24px;font-weight:800;color:var(--red);font-variant-numeric:tabular-nums}
 .gtem-lab-out span{font-size:11.5px;color:var(--muted)}
 .gtem-lab-note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+/* ── floating Ask tutor button + slide-over panel ── */
+.gtem .gtem-main{padding-bottom:110px}
+.prop-tutor-fab{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:8px;padding:13px 20px;border:none;border-radius:999px;background:var(--grad);color:#fff;font-family:var(--font);font-size:14.5px;font-weight:800;cursor:pointer;box-shadow:0 10px 28px rgba(22,163,74,.45),0 2px 8px rgba(0,0,0,.35);transition:transform .18s ease,opacity .18s ease;animation:proptutorin .35s ease}
+.prop-tutor-fab:hover{transform:translateY(-2px)}
+.prop-tutor-fab.hide{opacity:0;pointer-events:none;transform:translateY(12px) scale(.92)}
+@keyframes proptutorin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.prop-tutor-backdrop{position:fixed;inset:0;z-index:74;background:rgba(4,10,6,.55);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s ease}
+.prop-tutor-backdrop.open{opacity:1;pointer-events:auto}
+.prop-tutor-panel{position:fixed;top:0;right:0;bottom:0;z-index:75;width:min(430px,100vw);background:var(--panel);border-left:1px solid var(--border);box-shadow:-24px 0 60px rgba(0,0,0,.45);transform:translateX(105%);visibility:hidden;transition:transform .28s cubic-bezier(.32,.72,.24,1),visibility 0s linear .28s}
+.prop-tutor-panel.open{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.32,.72,.24,1)}
+.prop-tutor{display:flex;flex-direction:column;height:100%;height:100dvh;padding:18px 18px calc(14px + env(safe-area-inset-bottom))}
+.prop-tutor-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.prop-tutor-title{display:flex;align-items:center;gap:11px;min-width:0}
+.prop-tutor-ava{flex:none;width:38px;height:38px;border-radius:12px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 6px 16px rgba(22,163,74,.4)}
+.prop-tutor-title b{display:block;font-size:16px;font-weight:800;color:var(--ink);line-height:1.2}
+.prop-tutor-title small{display:block;margin-top:3px;font-size:11.5px;color:var(--muted);line-height:1.35}
+.prop-tutor-x{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:14px;cursor:pointer;transition:color .15s,border-color .15s}
+.prop-tutor-x:hover{color:var(--ink);border-color:var(--red)}
+.prop-tutor-log{flex:1;min-height:0;max-height:none;margin-bottom:12px}
+.prop-tutor .gtem-ask-bubble{font-size:13.5px;line-height:1.6;padding:10px 13px}
+.prop-tutor .gtem-ask-empty p{font-size:13.5px}
+.prop-tutor .gtem-ask-sug{font-size:13px;padding:10px 12px}
+.prop-tutor .gtem-ask-in textarea{font-size:13.5px;padding:11px 12px}
+@media(max-width:640px){
+  .prop-tutor-panel{top:auto;left:0;right:0;bottom:0;width:auto;height:88dvh;border-left:none;border-top:1px solid var(--border);border-radius:20px 20px 0 0;box-shadow:0 -24px 60px rgba(0,0,0,.45);transform:translateY(105%)}
+  .prop-tutor-panel.open{transform:none}
+  .prop-tutor{padding-top:14px}
+  .prop-tutor-fab{padding:12px 18px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.prop-tutor-fab{animation:none}.prop-tutor-panel,.prop-tutor-backdrop{transition:none}}
 `;
