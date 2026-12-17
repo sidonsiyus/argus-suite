@@ -82,7 +82,7 @@ export default function TickerTool({ onChanged }) {
       {needsSetup && (
         <div className="tk-setup">
           <b>⚠ One-time setup needed.</b> The <code>ticker_items</code> table isn't in Supabase yet.
-          Open your <b>sid-lms</b> project → SQL Editor and run the P3 migration
+          Open the <b>Argus-suite</b> project → SQL Editor and run the P3 migration
           (<code>supabase/migrations/20260924_ticker_items.sql</code>), then
           <button className="tk-retry" onClick={load}>retry</button>.
           If you just ran it and still see this, run <code>NOTIFY pgrst, 'reload schema';</code> once.

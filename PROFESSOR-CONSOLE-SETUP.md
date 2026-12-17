@@ -6,7 +6,12 @@ becomes the console; logged-out visitors see the normal public site. It reuses
 the existing `public.is_faculty()` function that already gates MENTOR OS and
 Ground School.
 
-## 1. Run the migrations (Supabase → SQL Editor, the `sid-lms` project)
+## 1. Run the migrations (Supabase → SQL Editor, the `Argus-suite` project)
+
+> Rebuilt 2026-12-17 after the old `sid-lms` project was deleted: mentor-OS,
+> attendance, marks, schedules, ticker, tasks and bug-report migrations were
+> re-applied to Argus-suite, plus `20261217_instructor_console_rebuild.sql`
+> (subjects, notes library, cohort seed).
 
 Run these once, in order. All are idempotent and faculty-only via RLS
 (`is_faculty()`); the only public read is *active* ticker announcements.

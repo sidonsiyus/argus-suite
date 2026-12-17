@@ -89,7 +89,7 @@ export default function MarksTool() {
     return (
       <div className="prof-panel">
         <div className="prof-panel-h"><h2>Marks</h2><span className="prof-chip">Setup</span></div>
-        <div className="mk-setup"><b>⚠ One-time setup needed.</b> Run <code>supabase/migrations/20260925_marks.sql</code> in your sid-lms project, then reload.</div>
+        <div className="mk-setup"><b>⚠ One-time setup needed.</b> The marks tables live in the Argus-suite Supabase project — check <code>supabase/migrations/20260925_marks.sql</code>, then reload.</div>
         <style dangerouslySetInnerHTML={{ __html: CSS }} />
       </div>
     );

@@ -58,7 +58,7 @@ export default function AttendanceTool({ nav } = {}) {
       {needsSetup && (
         <div className="att-setup">
           <b>⚠ One-time setup needed.</b> The attendance tables aren't fully set up yet.
-          Run <code>20260924_attendance.sql</code> and <code>20260924_attendance_detail.sql</code> in your sid-lms project, then reload.
+          The attendance tables live in the Argus-suite Supabase project — check the migrations in <code>supabase/migrations/</code>, then reload.
         </div>
       )}
       {rosterErr && !needsSetup && <div className="att-err">{rosterErr}</div>}
