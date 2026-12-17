@@ -110,7 +110,7 @@ export default function ProfessorDashboard({ session }) {
   const classes = todayEntries.filter((e) => e.subject || e.time);
   const crumb = LABEL[tab] || LABEL.dashboard;
 
-  async function doSignOut() { try { await signOut(); } catch { /* ignore */ } }
+  async function doSignOut() { try { await fetch("/api/professor/login", { method: "DELETE" }); } catch { /* ignore */ } try { await signOut(); } catch { /* ignore */ } }
 
   // Manual refresh: re-fetch dashboard data and remount the active view so
   // roster, attendance records and sheet read-back all reload fresh
