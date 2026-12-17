@@ -6,8 +6,8 @@
  * Draft auto-saves after edits; Save & Submit locks the day and syncs
  * to the Google Sheet via the existing writer (lib/attendance-sheets)
  * when connected. Export Excel (CSV) + Print included.
- * Absentee email lives in Reports → Absentee List (existing mailer);
- * sending from siddarth@mhcglobal.info is phase two.
+ * Absentee email panel below the table (shared AbsenteeEmail component,
+ * also in Reports → Absentee List); sends from Sid's mailbox.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -17,6 +17,8 @@ import {
 } from "@/lib/attendance";
 import { prettyDay } from "@/lib/professor";
 import { pushToSheet, writerConnected } from "@/lib/attendance-sheets";
+import AbsenteeEmail from "@/components/professor/AbsenteeEmail";
+import { getMhForm } from "@/lib/attendance-report";
 
 const STATUS_BTNS = [
   { k: "present", label: "P", title: "Present" },
@@ -46,6 +48,7 @@ export default function AttendanceMark() {
   const [msg, setMsg] = useState("");
   const [draftState, setDraftState] = useState(""); // "" | saving | saved HH:MM | failed
   const [query, setQuery] = useState("");
+  const [showMailer, setShowMailer] = useState(false);
   const dirtyRef = useRef(false);
   const stateRef = useRef({});
   stateRef.current = { day, roster, entries, locked };
@@ -332,8 +335,8 @@ export default function AttendanceMark() {
               <button className="erp-btn" onClick={manualSync} disabled={syncing || busy}>
                 {syncing ? "Syncing…" : "Sync to Google Sheet"}
               </button>
-              <button className="erp-btn" disabled title="Phase two: email from siddarth@mhcglobal.info">
-                Email absentees — coming soon
+              <button className="erp-btn" onClick={() => setShowMailer((v) => !v)} aria-expanded={showMailer}>
+                ✉ Email absentees{counts.absent ? ` (${counts.absent})` : ""}
               </button>
             </div>
             {locked
@@ -342,10 +345,15 @@ export default function AttendanceMark() {
                   {busy ? "Submitting…" : "Save & Submit"}
                 </button>}
           </div>
+          {showMailer && (
+            marked
+              ? <AbsenteeEmail day={day} roster={roster} recs={entries} form={getMhForm()} semPct={semPct} />
+              : <p className="am-msg">Mark and save attendance first (draft auto-saves after edits), then email absentees from here.</p>
+          )}
           <p className="am-hint">
             Everyone is Present by default — tap A / L / OD only for exceptions. Drafts auto-save;
             Save &amp; Submit locks the day{writerConnected() ? " and syncs the Google Sheet" : ""}.
-            Absentee report &amp; mailer: Reports → Absentee List.
+            Absentee report: Reports → Absentee List.
           </p>
         </>
       )}

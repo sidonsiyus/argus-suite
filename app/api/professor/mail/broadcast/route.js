@@ -38,5 +38,5 @@ export async function POST(request) {
   }
 
   const failed = results.filter((r) => !r.ok);
-  return Response.json({ sent: results.length - failed.length, total: results.length, failed });
+  return Response.json({ sent: results.length - failed.length, total: results.length, failed, results });
 }
