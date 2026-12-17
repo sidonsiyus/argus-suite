@@ -28,6 +28,9 @@ import CalendarTool from "@/components/professor/CalendarTool";
 import StudentsTool from "@/components/professor/StudentsTool";
 import InternshipsTool from "@/components/professor/InternshipsTool";
 import AssistantTool from "@/components/professor/AssistantTool";
+import TasksTool from "@/components/professor/TasksTool";
+import SettingsTool from "@/components/professor/SettingsTool";
+import ReportsTool from "@/components/professor/ReportsTool";
 
 const MENU = [
   { group: "Main Menu", items: [
@@ -42,8 +45,11 @@ const MENU = [
     { id: "internships", label: "Internships" },
     { id: "assistant", label: "AI Assistant" },
     { id: "email", label: "Email" },
+    { id: "tasks", label: "Tasks" },
+    { id: "settings", label: "Settings" },
   ]},
   { group: "Reports", items: [
+    { id: "reports", label: "Reports Centre" },
     { id: "report-pct", label: "Attendance %" },
     { id: "report-absentees", label: "Absentee List" },
     { id: "report-class", label: "Class Report" },
@@ -227,6 +233,9 @@ export default function ProfessorDashboard({ session }) {
           {tab === "email" && <div className="ic-view"><CoordinatorTool key={refreshKey} /></div>}
           {tab === "internships" && <div className="ic-view"><InternshipsTool key={refreshKey} /></div>}
           {tab === "assistant" && <div className="ic-view"><AssistantTool key={refreshKey} /></div>}
+          {tab === "tasks" && <div className="ic-view"><TasksTool key={refreshKey} /></div>}
+          {tab === "settings" && <div className="ic-view"><SettingsTool key={refreshKey} session={session} /></div>}
+          {tab === "reports" && <div className="ic-view"><ReportsTool key={refreshKey} onGoto={setTab} /></div>}
           {tab === "report-pct" && <div className="ic-view"><AttendanceTool key={"pct-" + refreshKey} nav={{ view: "analytics", token: 1 }} /></div>}
           {tab === "report-absentees" && <div className="ic-view"><AttendanceTool key={"abs-" + refreshKey} nav={{ view: "report", token: 1 }} /></div>}
           {tab === "report-class" && <div className="ic-view"><AttendanceTool key={"cls-" + refreshKey} nav={{ view: "roster", token: 1 }} /></div>}
