@@ -55,7 +55,7 @@ export default function CalendarTool({ onGoto }) {
     setSelected(today);
   };
 
-  const sel = byDay[selected] || { schedule: [], attendance: null, tasks: [] };
+  const sel = byDay[selected] || { schedule: [], attendance: null, tasks: [], mentor: [] };
   const manualTasks = sel.tasks.filter((t) => t.kind === "manual");
   const fixedTasks = sel.tasks.filter((t) => t.kind !== "manual");
 
@@ -101,6 +101,7 @@ export default function CalendarTool({ onGoto }) {
         <span><i className="cal-dot sched" /> Timetable</span>
         <span><i className="cal-dot att" /> Attendance marked</span>
         <span><i className="cal-dot task" /> Task / event</span>
+        <span><i className="cal-dot mentor" /> Mentor OS</span>
       </div>
 
       <div className="cal-grid" role="grid" aria-label={monthLabel}>
@@ -109,6 +110,7 @@ export default function CalendarTool({ onGoto }) {
           const info = byDay[key];
           const nSched = info?.schedule?.length || 0;
           const nTasks = info?.tasks?.filter((t) => t.kind === "manual").length || 0;
+          const nMentor = info?.mentor?.length || 0;
           const att = info?.attendance;
           return (
             <button
@@ -130,6 +132,7 @@ export default function CalendarTool({ onGoto }) {
                 {nSched > 0 && <span className="cal-chip sched">{nSched} class{nSched === 1 ? "" : "es"}</span>}
                 {att && <span className="cal-chip att">{att.locked ? "Att ✓ locked" : "Att ✓"}</span>}
                 {nTasks > 0 && <span className="cal-chip task">{nTasks} event{nTasks === 1 ? "" : "s"}</span>}
+                {nMentor > 0 && <span className="cal-chip mentor">Mentor {nMentor}</span>}
               </span>
             </button>
           );
@@ -181,6 +184,21 @@ export default function CalendarTool({ onGoto }) {
           </ul>
         ) : <p className="cal-empty">Nothing scheduled.</p>}
 
+        <h4>Mentor OS</h4>
+        {sel.mentor?.length ? (
+          <ul className="cal-list">
+            {sel.mentor.map((m, i) => (
+              <li key={i}>
+                <span className={`cal-chip mentor`}>{m.kind}</span>
+                <span>{m.label}{m.student ? ` — ${m.student}` : ""}</span>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="cal-empty">No mentor sessions, milestones, internships or achievements this day.</p>}
+        {onGoto && sel.mentor?.length > 0 && (
+          <button type="button" className="cal-btn" style={{ marginTop: 8 }} onClick={() => onGoto("mentor")}>Open Mentor tab</button>
+        )}
+
         <form className="cal-add" onSubmit={addEvent}>
           <input
             value={newTitle}
@@ -212,7 +230,7 @@ const CSS = `
 .cal-status{color:#b03a34;font-size:13px}
 .cal-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--dim,#7a6a55);margin-bottom:10px}
 .cal-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
-.cal-dot.sched{background:#7a1f33}.cal-dot.att{background:#2e7d52}.cal-dot.task{background:#c9a227}
+.cal-dot.sched{background:#7a1f33}.cal-dot.att{background:#2e7d52}.cal-dot.task{background:#c9a227}.cal-dot.mentor{background:#5b4a8a}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .cal-dow{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7a1f33;text-align:center;padding:4px 0}
 .cal-cell{min-height:84px;text-align:left;vertical-align:top;background:#fff;border:1px solid var(--line,#e6dcc4);border-radius:10px;padding:7px 8px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:5px}
@@ -227,6 +245,7 @@ const CSS = `
 .cal-chip.sched{background:rgba(122,31,51,.1);color:#7a1f33}
 .cal-chip.att{background:rgba(46,125,82,.12);color:#2e7d52}
 .cal-chip.task{background:rgba(201,162,39,.18);color:#7a5c00}
+.cal-chip.mentor{background:rgba(91,74,138,.14);color:#5b4a8a;text-transform:capitalize}
 .cal-detail{margin-top:16px;background:#fff;border:1px solid var(--line,#e6dcc4);border-top:3px solid #c9a227;border-radius:12px;padding:16px}
 .cal-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .cal-detail h3{font-family:Newsreader,Georgia,serif;margin:0;font-size:19px;color:#4a1220}
