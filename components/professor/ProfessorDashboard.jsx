@@ -54,6 +54,9 @@ export default function ProfessorDashboard({ session }) {
   const [now, setNow] = useState(() => new Date());
   const [todayEntries, setTodayEntries] = useState([]);
   const [attToday, setAttToday] = useState(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastRefreshed, setLastRefreshed] = useState(null);
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 60_000);
@@ -88,6 +91,19 @@ export default function ProfessorDashboard({ session }) {
 
   async function doSignOut() { try { await signOut(); } catch { /* ignore */ } }
 
+  // Manual refresh: re-fetch dashboard data and remount the active view so
+  // roster, attendance records and sheet read-back all reload fresh
+  // (e.g. after adding a new month tab to the Google Sheet).
+  async function doRefresh() {
+    if (refreshing) return;
+    setRefreshing(true);
+    try {
+      await Promise.all([reloadToday(), reloadAttendance()]);
+      setRefreshKey((k) => k + 1);
+      setLastRefreshed(new Date());
+    } finally { setRefreshing(false); }
+  }
+
   return (
     <div className="ic-root">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
@@ -98,6 +114,13 @@ export default function ProfessorDashboard({ session }) {
           <div className="ic-brand-sub">Instructor Console</div>
         </div>
         <div className="ic-appbar-right">
+          {lastRefreshed && (
+            <span className="ic-refreshed">Refreshed {lastRefreshed.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", second: "2-digit" })}</span>
+          )}
+          <button className="ic-refresh" onClick={doRefresh} disabled={refreshing} title="Re-fetch roster, attendance and sheet data">
+            <span className={"ic-refresh-ic" + (refreshing ? " spin" : "")} aria-hidden>↻</span>
+            {refreshing ? "Refreshing…" : "Refresh"}
+          </button>
           <span className="ic-who">{session?.user?.email}</span>
           <button className="ic-signout" onClick={doSignOut}>Sign out</button>
         </div>
@@ -179,13 +202,13 @@ export default function ProfessorDashboard({ session }) {
             </div>
           )}
 
-          {tab === "attendance" && <div className="ic-view"><AttendanceMark /></div>}
-          {tab === "marks" && <div className="ic-view"><MarksTool /></div>}
-          {tab === "notes" && <div className="ic-view"><NotesTool /></div>}
-          {tab === "timetable" && <div className="ic-view"><ScheduleTool onSaved={reloadToday} /></div>}
-          {tab === "report-pct" && <div className="ic-view"><AttendanceTool key="pct" nav={{ view: "analytics", token: 1 }} /></div>}
-          {tab === "report-absentees" && <div className="ic-view"><AttendanceTool key="abs" nav={{ view: "report", token: 1 }} /></div>}
-          {tab === "report-class" && <div className="ic-view"><AttendanceTool key="cls" nav={{ view: "roster", token: 1 }} /></div>}
+          {tab === "attendance" && <div className="ic-view"><AttendanceMark key={refreshKey} /></div>}
+          {tab === "marks" && <div className="ic-view"><MarksTool key={refreshKey} /></div>}
+          {tab === "notes" && <div className="ic-view"><NotesTool key={refreshKey} /></div>}
+          {tab === "timetable" && <div className="ic-view"><ScheduleTool key={refreshKey} onSaved={reloadToday} /></div>}
+          {tab === "report-pct" && <div className="ic-view"><AttendanceTool key={"pct-" + refreshKey} nav={{ view: "analytics", token: 1 }} /></div>}
+          {tab === "report-absentees" && <div className="ic-view"><AttendanceTool key={"abs-" + refreshKey} nav={{ view: "report", token: 1 }} /></div>}
+          {tab === "report-class" && <div className="ic-view"><AttendanceTool key={"cls-" + refreshKey} nav={{ view: "roster", token: 1 }} /></div>}
 
           <footer className="ic-foot">Argus · Instructor Console · made by sid</footer>
         </main>
@@ -218,6 +241,15 @@ const CSS = `
 .ic-signout{background:transparent;border:1px solid rgba(201,162,39,.55);color:#f3e9d2;border-radius:8px;
   padding:8px 14px;font-size:13px;font-weight:600;transition:.15s}
 .ic-signout:hover{background:rgba(201,162,39,.15)}
+.ic-refresh{display:inline-flex;align-items:center;gap:7px;background:rgba(201,162,39,.14);
+  border:1px solid rgba(201,162,39,.55);color:#f3e9d2;border-radius:8px;padding:8px 14px;
+  font-size:13px;font-weight:600;transition:.15s;cursor:pointer}
+.ic-refresh:hover:not(:disabled){background:rgba(201,162,39,.28)}
+.ic-refresh:disabled{opacity:.65;cursor:wait}
+.ic-refresh-ic{display:inline-block;font-size:15px;line-height:1}
+.ic-refresh-ic.spin{animation:icSpin .8s linear infinite}
+@keyframes icSpin{to{transform:rotate(360deg)}}
+.ic-refreshed{font-size:11.5px;color:#d8c493}
 /* ── shell: vertical menu tree + content ── */
 .ic-shell{display:flex;align-items:stretch}
 .ic-rail{position:sticky;top:64px;height:calc(100vh - 64px);width:228px;flex:none;overflow-y:auto;

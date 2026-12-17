@@ -88,6 +88,7 @@ export default function AttendanceAnalytics({ roster }) {
             <option value="pct">Lowest %</option><option value="sno">S.No</option><option value="name">Name</option>
           </select>
         </label>
+        <button className="prof-btn ghost" onClick={load} disabled={loading}>{loading ? "Refreshing…" : "↻ Refresh"}</button>
       </div>
 
       {msg && <div className="att-status">{msg}</div>}
@@ -169,13 +170,25 @@ function LiveSheet({ threshold = 75, roster = [] }) {
   const [sortKey, setSortKey] = useState("pct");  // pct | sno | name
   const [thr, setThr] = useState(threshold);      // below-% cutoff for defaulters
   const [exporting, setExporting] = useState(false);
+  const [lastRefreshed, setLastRefreshed] = useState(null);
 
-  const loadAll = useCallback(async () => {
+  const loadAll = useCallback(async (currentView) => {
     setLoading(true); setErr("");
     try {
-      const d = await fetchLiveAll();
+      // Discover tabs from BOTH calls: all=1 only lists tabs it summed, so a
+      // newly added (still empty) month tab like DEC-26 can be missing there;
+      // the current-month call returns every available tab.
+      const [d, cur] = await Promise.all([
+        fetchLiveAll(),
+        fetchLiveMonth().catch(() => null),
+      ]);
       setData(d);
-      setMonths((d.sheets || []).filter(isMonthSheet));
+      const tabs = [...(d.sheets || []), ...(cur?.availableSheets || [])].filter(isMonthSheet);
+      setMonths([...new Set(tabs)]);
+      if (currentView && currentView !== "all") {
+        setMonthData(await fetchLiveMonth(currentView));
+      }
+      setLastRefreshed(new Date());
     } catch (e) { setErr(e?.message || "Could not reach the attendance sheet."); }
     finally { setLoading(false); }
   }, []);
@@ -258,7 +271,8 @@ function LiveSheet({ threshold = 75, roster = [] }) {
         </label>
         <label className="an-f">Below %<input type="number" min={0} max={100} value={thr} onChange={(e) => setThr(+e.target.value || 0)} className="an-th" /></label>
         <div className="an-bar-spacer" />
-        <button className="prof-btn ghost" onClick={loadAll} disabled={loading}>{loading ? "Loading…" : "↻ Refresh"}</button>
+        {lastRefreshed && <span className="an-refreshed">Refreshed {lastRefreshed.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", second: "2-digit" })}</span>}
+        <button className="prof-btn ghost" onClick={() => loadAll(view)} disabled={loading}>{loading ? "Refreshing…" : "↻ Refresh"}</button>
         <button className="prof-btn primary" onClick={exportPng} disabled={!hasData || loading || exporting} title="Download a shareable image of this view">{exporting ? "Creating…" : "⬇ Export PNG"}</button>
       </div>
 
@@ -416,6 +430,7 @@ const CSS = `
 .an-f input,.an-f select{font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line-2);border-radius:8px;padding:7px 9px}
 .an-th{width:64px}
 .an-bar-spacer{flex:1}
+.an-refreshed{font-size:11.5px;color:var(--dim)}
 .an-exports{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .an-exp-label{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 .an-notify{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:16px}
