@@ -13,6 +13,7 @@ import { Visual } from "./visuals";
 import { FullEngineSim, FaultGame, OrderGame } from "./visuals/labs";
 import { QuestionBank, NotesExport } from "./study-tools";
 import { StreakBadges, ExamPlanner } from "./engagement";
+import { Engine3D } from "./engine3d";
 import { IdentityGate, track, useSessionTracking } from "./tracking";
 import { istDayKey, recordActivity } from "../../lib/propulsion/engagement-logic";
 import ModuleNotes from "../../components/ModuleNotes";
@@ -504,6 +505,7 @@ function Home({ go, done, engage, onSetExamDate }) {
         })}
       </div>
       <EngineXSection go={go} />
+      <Engine3D go={go} />
       <FormulaLab />
       <EngineLabs go={go} />
       <RevisionPDFs />
