@@ -34,7 +34,6 @@ function shiftDay(key, delta) {
 
 export default function AttendanceMark() {
   const [day, setDay] = useState(() => dayKey());
-  const [session, setSession] = useState("Full Day");
   const [roster, setRoster] = useState([]);
   const [entries, setEntries] = useState({});
   const [semPct, setSemPct] = useState({});
@@ -225,8 +224,10 @@ export default function AttendanceMark() {
           </span>
         </label>
         <label>Session
-          <select value={session} onChange={(e) => setSession(e.target.value)}>
-            <option>Full Day</option><option>FN</option><option>AN</option>
+          {/* Full Day only for now: schema stores one record per student
+              per day. FN/AN split is future work (Sid, 2026-12-17). */}
+          <select value="Full Day" disabled>
+            <option>Full Day</option>
           </select>
         </label>
         <label className="am-searchwrap">Search
