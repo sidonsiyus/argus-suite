@@ -13,6 +13,7 @@ import { Visual } from "./visuals";
 import { FullEngineSim, FaultGame, OrderGame } from "./visuals/labs";
 import { QuestionBank, NotesExport } from "./study-tools";
 import { StreakBadges, ExamPlanner } from "./engagement";
+import { IdentityGate, track, useSessionTracking } from "./tracking";
 import { istDayKey, recordActivity } from "../../lib/propulsion/engagement-logic";
 import ModuleNotes from "../../components/ModuleNotes";
 import { shuffleOptions } from "../../lib/quiz-shuffle";
@@ -83,7 +84,8 @@ export default function GtemBay() {
   }, []);
   /* Exam submitted: streak activity + best mock/timed + latest weak units
      (feeds the badge and the planner's weakest-first ordering). */
-  const noteExamResult = useCallback((kind, pct, unitRows) => {
+  const noteExamResult = useCallback((kind, pct, unitRows, detail) => {
+    if (detail) track("exam", { score: detail.score, total: detail.total, detail: detail.title });
     setEngage((e) => {
       const weakUnits = { ...e.weakUnits };
       (unitRows || []).forEach((u) => { if (u.uid) weakUnits[u.uid] = { pct: u.pct, right: u.right, total: u.total }; });
@@ -98,6 +100,9 @@ export default function GtemBay() {
   }, []);
   const setExamDate = useCallback((d) => setEngage((e) => ({ ...e, examDate: d })), []);
   useEffect(() => { if (mainRef.current) mainRef.current.scrollTop = 0; }, [cur]);
+  /* Teacher-dashboard tracking: session opened + visible-time heartbeat
+     (identified students only; no-op otherwise). */
+  useSessionTracking(loaded ? cur : null);
 
   const session = useMemo(() => ALL_SESSIONS.find((s) => s.id === cur), [cur]);
   const idx = useMemo(() => ALL_SESSIONS.findIndex((s) => s.id === cur), [cur]);
@@ -113,7 +118,10 @@ export default function GtemBay() {
     try { window.history.replaceState(null, "", s ? "?s=" + s.id : window.location.pathname); } catch (e) {}
   }, [noteActivity]); // NDT sessions carry `unitId`, GTEM sessions carry `unit`
   const goHome = () => { setCur("home"); setNavOpen(false); };
-  const markDone = (id) => setDone((d) => ({ ...d, [id]: true }));
+  const markDone = (id) => {
+    if (!done[id]) track("session_complete", { sessionId: id });
+    setDone((d) => ({ ...d, [id]: true }));
+  };
   const toggleMark = (id) => setMarks((m) => ({ ...m, [id]: !m[id] }));
   const prev = () => idx > 0 && go(ALL_SESSIONS[idx - 1].id);
   const next = () => idx < ALL_SESSIONS.length - 1 && go(ALL_SESSIONS[idx + 1].id);
@@ -188,6 +196,7 @@ export default function GtemBay() {
       {search && <SearchPalette onClose={() => setSearch(false)} go={(id) => { go(id); setSearch(false); }} />}
       {notesOpen && <ModuleNotes module="PROPULSION" onClose={() => setNotesOpen(false)} />}
       <TutorDock session={session || null} />
+      <IdentityGate />
     </div>
   );
 }
@@ -379,7 +388,7 @@ function ExamRunner({ exam, onClose, go, onResult }) {
     if (!submitted) { recordedRef.current = false; return; }
     if (recordedRef.current) return;
     recordedRef.current = true;
-    onResult?.(exam.kind || "exam", pct, weak ? weak.unitRows : []);
+    onResult?.(exam.kind || "exam", pct, weak ? weak.unitRows : [], { score, total: qs.length, title: exam.title });
   }, [submitted]); // eslint-disable-line
   const reviseUnit = (uid) => {
     const s = weak && weak.sessRows.find((x) => x.uid === uid);
@@ -515,14 +524,14 @@ function RevisionPDFs() {
         {UNITS.map((u) => {
           const pdf = UNIT_PDFS[u.id];
           return (
-            <a key={u.id} className="gtem-card" href={`/propulsion/notes/${pdf.file}`} download style={{ display: "block", textDecoration: "none" }}>
+            <a key={u.id} className="gtem-card" href={`/propulsion/notes/${pdf.file}`} download onClick={() => track("pdf_download", { detail: pdf.file })} style={{ display: "block", textDecoration: "none" }}>
               <div className="gtem-card-h"><span className="gtem-k">Unit {u.code}</span><h2 style={{ fontSize: 16 }}>{u.title}</h2></div>
               <p style={{ color: "var(--sub)", fontSize: 13, lineHeight: 1.55 }}>12 sessions · {pdf.pages} pages · {pdf.size} · PDF</p>
               <p style={{ color: "var(--red)", fontSize: 13, fontWeight: 700 }}>⤓ Download unit notes</p>
             </a>
           );
         })}
-        <a className="gtem-card" href={`/propulsion/notes/${FORMULA_PDF.file}`} download style={{ display: "block", textDecoration: "none" }}>
+        <a className="gtem-card" href={`/propulsion/notes/${FORMULA_PDF.file}`} download onClick={() => track("pdf_download", { detail: FORMULA_PDF.file })} style={{ display: "block", textDecoration: "none" }}>
           <div className="gtem-card-h"><span className="gtem-k">Formula sheet</span><h2 style={{ fontSize: 16 }}>Every key formula, one page</h2></div>
           <p style={{ color: "var(--sub)", fontSize: 13, lineHeight: 1.55 }}>Otto · thrust · compressors · turbines · nozzles · {FORMULA_PDF.pages} page · {FORMULA_PDF.size} · PDF</p>
           <p style={{ color: "var(--red)", fontSize: 13, fontWeight: 700 }}>⤓ Download formula sheet</p>
@@ -534,8 +543,25 @@ function RevisionPDFs() {
 
 /* ── engine labs: full-engine simulator, fault game, order game ── */
 function EngineLabs({ go }) {
+  const labsRef = useRef(null);
+  useEffect(() => {
+    const el = labsRef.current;
+    if (!el) return;
+    let seen = false;
+    try { seen = sessionStorage.getItem("propulsion_lab_seen") === "1"; } catch (e) {}
+    if (seen) return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        try { sessionStorage.setItem("propulsion_lab_seen", "1"); } catch (e) {}
+        track("lab_open", { detail: "engine-labs" });
+        io.disconnect();
+      }
+    }, { threshold: 0.12 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   return (
-    <div className="gtem-xsec" id="engine-labs">
+    <div className="gtem-xsec" id="engine-labs" ref={labsRef}>
       <div className="gtem-sec-eyebrow">Engine labs · put it all together</div>
       <div className="gtem-course-h"><span className="gtem-k">Simulator</span><h2>Fly the whole engine</h2></div>
       <p style={{ color: "var(--sub)", fontSize: 14, lineHeight: 1.6 }}>One dashboard for the entire engine — throttle, altitude and Mach drive live thrust, fuel burn, exhaust temperature and the pressure at every station. Then test yourself: diagnose four faults from the gauges, and put the engine back together in airflow order.</p>
@@ -759,6 +785,7 @@ function AskTutor({ session, onClose }) {
     const question = (typeof override === "string" ? override : q).trim();
     if (!question || busy) return;
     const spoken = viaVoice || voice.autoSpeak;
+    track("tutor_question", { sessionId: session?.id, detail: question });
     voice.stopSpeaking();
     setMsgs((m) => [...m, { id: ++idRef.current, role: "you", text: question }]);
     setQ("");
@@ -986,7 +1013,7 @@ function SessionView({ session, done, onDone, onActivity, onPrev, onNext, hasPre
           <div className="gtem-meta">
             <span className="gtem-chip red">{session.method}</span>
             <span className="gtem-chip">Session {session.n} of 12</span>
-            <a className="gtem-chip" href={`/propulsion/notes/${UNIT_PDFS[session.id.split(".")[0]].file}`} download style={{ textDecoration: "none" }}>⤓ Unit notes (PDF)</a>
+            <a className="gtem-chip" href={`/propulsion/notes/${UNIT_PDFS[session.id.split(".")[0]].file}`} download onClick={() => track("pdf_download", { sessionId: session.id, detail: UNIT_PDFS[session.id.split(".")[0]].file })} style={{ textDecoration: "none" }}>⤓ Unit notes (PDF)</a>
             <a className="gtem-chip" href={`https://wa.me/?text=${encodeURIComponent(`Aerospace Propulsion (${COURSE.code}) — Unit ${session.unitCode} · ${session.unitTitle}\n${session.id} ${session.title}\nhttps://madebysid.space/propulsion?s=${session.id}`)}`} target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>Share on WhatsApp</a>
             {detail && <span className="gtem-chip">◷ ~{readMins(detail, extra)} min read</span>}
             {extra?.caseStudy && <span className="gtem-chip">▦ Case study</span>}
@@ -1083,7 +1110,7 @@ function SessionView({ session, done, onDone, onActivity, onPrev, onNext, hasPre
           </section>
         )}
 
-        {quiz.length > 0 && <div id="sec-quiz"><Quiz key={session.id} quiz={quiz} onPass={onDone} onActivity={onActivity} /></div>}
+        {quiz.length > 0 && <div id="sec-quiz"><Quiz key={session.id} quiz={quiz} sessionId={session.id} onPass={onDone} onActivity={onActivity} /></div>}
 
         <div className="gtem-sess-foot">
           <button className={"gtem-navbtn done" + (done ? " is" : "")} onClick={onDone} disabled={done}>{done ? "✓ Completed" : "Mark complete"}</button>
@@ -1189,7 +1216,7 @@ function CaseStudy({ c }) {
 }
 
 /* ── knowledge check ── */
-function Quiz({ quiz: rawQuiz, onPass, onActivity }) {
+function Quiz({ quiz: rawQuiz, sessionId, onPass, onActivity }) {
   const quiz = useMemo(() => rawQuiz.map((q) => shuffleOptions(q)), [rawQuiz]); // authored answers skew to B — shuffle for display
   const [ans, setAns] = useState({});
   const [checked, setChecked] = useState(false);
@@ -1219,7 +1246,7 @@ function Quiz({ quiz: rawQuiz, onPass, onActivity }) {
         ))}
       </div>
       {!checked ? (
-        <button className="gtem-btn sm" onClick={() => { onActivity?.(); setChecked(true); }} disabled={!all}>Check answers</button>
+        <button className="gtem-btn sm" onClick={() => { onActivity?.(); track("quiz", { sessionId, score, total: quiz.length }); setChecked(true); }} disabled={!all}>Check answers</button>
       ) : (
         <div className="gtem-quiz-foot">
           <span>{score === quiz.length ? "Perfect — session marked complete." : `${score}/${quiz.length} correct. Review the explanations and retry.`}</span>
