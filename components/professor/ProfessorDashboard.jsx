@@ -21,6 +21,7 @@ import AttendanceMark from "@/components/professor/AttendanceMark";
 import AttendanceTool from "@/components/professor/AttendanceTool";
 import MarksTool from "@/components/professor/MarksTool";
 import MentorTool from "@/components/professor/MentorTool";
+import CalendarTool from "@/components/professor/CalendarTool";
 
 const MENU = [
   { group: "Main Menu", items: [
@@ -29,6 +30,7 @@ const MENU = [
     { id: "marks", label: "Marks Entry" },
     { id: "notes", label: "Notes & Subjects" },
     { id: "timetable", label: "Timetable" },
+    { id: "calendar", label: "Calendar" },
     { id: "mentor", label: "Mentor" },
   ]},
   { group: "Reports", items: [
@@ -209,6 +211,7 @@ export default function ProfessorDashboard({ session }) {
           {tab === "marks" && <div className="ic-view"><MarksTool key={refreshKey} /></div>}
           {tab === "notes" && <div className="ic-view"><NotesTool key={refreshKey} /></div>}
           {tab === "timetable" && <div className="ic-view"><ScheduleTool key={refreshKey} onSaved={reloadToday} /></div>}
+          {tab === "calendar" && <div className="ic-view"><CalendarTool key={refreshKey} onGoto={setTab} /></div>}
           {tab === "mentor" && <div className="ic-view"><MentorTool key={refreshKey} session={session} /></div>}
           {tab === "report-pct" && <div className="ic-view"><AttendanceTool key={"pct-" + refreshKey} nav={{ view: "analytics", token: 1 }} /></div>}
           {tab === "report-absentees" && <div className="ic-view"><AttendanceTool key={"abs-" + refreshKey} nav={{ view: "report", token: 1 }} /></div>}
