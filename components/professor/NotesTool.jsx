@@ -166,7 +166,7 @@ export default function NotesTool() {
 const CSS = `
 .nt-ext{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--dim);text-decoration:none}
 .nt-ext:hover{color:var(--accent)}
-.nt-wrap{display:grid;grid-template-columns:260px 1fr;gap:16px;margin-top:6px}
+.nt-wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;margin-top:6px}
 .nt-newsub{display:flex;gap:6px;margin-bottom:10px}
 .nt-newsub input{flex:1;min-width:0;font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .nt-newsub .nt-code{max-width:80px}

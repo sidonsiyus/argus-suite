@@ -15,6 +15,45 @@ import {
 const initials = (name) =>
   String(name || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
+
+/* Quick actions (2026-12-17): call / WhatsApp / email / copy. Links only —
+ * nothing is sent automatically. Indian numbers get the 91 prefix for wa.me. */
+const waNumber = (phone) => {
+  const d = String(phone || "").replace(/\D/g, "");
+  if (!d) return "";
+  return d.length === 10 ? "91" + d : d;
+};
+function QuickActions({ s, compact }) {
+  const [copied, setCopied] = useState("");
+  const copy = async (label, value) => {
+    try { await navigator.clipboard.writeText(String(value)); setCopied(label);
+      setTimeout(() => setCopied(""), 1500); } catch {}
+  };
+  const btn = (label, href, title) => href ? (
+    <a key={label} className="sd-qa" href={href} target={href.startsWith("http") ? "_blank" : undefined}
+      rel="noreferrer" title={title} onClick={(e) => e.stopPropagation()}>{label}</a>
+  ) : null;
+  return (
+    <span className={"sd-qas" + (compact ? " compact" : "")}>
+      {btn("Call", s.phone && `tel:${s.phone}`, "Call student")}
+      {btn("Call parent", s.parentPhone && `tel:${s.parentPhone}`, "Call parent")}
+      {btn("WhatsApp", s.phone && `https://wa.me/${waNumber(s.phone)}`, "WhatsApp student")}
+      {btn("WA parent", s.parentPhone && `https://wa.me/${waNumber(s.parentPhone)}`, "WhatsApp parent")}
+      {btn("Email", s.email && `mailto:${s.email}`, "Email student")}
+      <button type="button" className="sd-qa" title="Copy register number"
+        onClick={(e) => { e.stopPropagation(); copy("reg", s.reg_no); }}>
+        {copied === "reg" ? "Copied" : "Copy reg"}
+      </button>
+      {s.phone && (
+        <button type="button" className="sd-qa" title="Copy student phone"
+          onClick={(e) => { e.stopPropagation(); copy("phone", s.phone); }}>
+          {copied === "phone" ? "Copied" : "Copy phone"}
+        </button>
+      )}
+    </span>
+  );
+}
+
 export default function StudentsTool() {
   const [students, setStudents] = useState([]);
   const [skills, setSkills] = useState([]);
@@ -130,7 +169,7 @@ export default function StudentsTool() {
               <tr>
                 <th>S.No</th><th>Student</th><th>Reg No</th><th>Phone</th>
                 <th>Email</th><th>Parent Phone</th><th>Career Goal</th>
-                <th style={{ textAlign: "right" }}>Att %</th>
+                <th style={{ textAlign: "right" }}>Att %</th><th>Quick actions</th>
               </tr>
             </thead>
             <tbody>
@@ -143,19 +182,20 @@ export default function StudentsTool() {
                       <b>{s.full_name}</b>
                     </span>
                   </td>
-                  <td>{s.reg_no}</td>
-                  <td>{s.phone || "—"}</td>
+                  <td className="sd-num">{s.reg_no}</td>
+                  <td className="sd-num">{s.phone ? <a className="sd-tel" href={`tel:${s.phone}`} onClick={(e) => e.stopPropagation()}>{s.phone}</a> : "—"}</td>
                   <td className="sd-email">{s.email || "—"}</td>
-                  <td>{s.parentPhone || <span className="sd-warn">missing</span>}</td>
+                  <td className="sd-num">{s.parentPhone ? <a className="sd-tel" href={`tel:${s.parentPhone}`} onClick={(e) => e.stopPropagation()}>{s.parentPhone}</a> : <span className="sd-warn">missing</span>}</td>
                   <td>{s.careerGoal}</td>
                   <td style={{ textAlign: "right" }}
                     className={s.band === "watch" ? "sd-warn" : ""}>
                     {s.attendancePct != null ? `${s.attendancePct}%` : "—"}
                   </td>
+                  <td><QuickActions s={s} compact /></td>
                 </tr>
               ))}
               {!filtered.length && (
-                <tr><td colSpan={8} className="sd-dim" style={{ textAlign: "center" }}>
+                <tr><td colSpan={9} className="sd-dim" style={{ textAlign: "center" }}>
                   {students.length ? "No students match this category / search."
                     : "No students in the roster yet — import the class list to populate the directory."}
                 </td></tr>
@@ -179,11 +219,13 @@ export default function StudentsTool() {
                 </div>
               </div>
 
+              <div className="sd-sec">Quick actions</div>
+              <QuickActions s={selStudent} />
               <div className="sd-sec">Contact</div>
               <dl className="sd-dl">
-                <dt>Phone</dt><dd>{selStudent.phone || "—"}</dd>
+                <dt>Phone</dt><dd className="sd-num">{selStudent.phone ? <a className="sd-tel" href={`tel:${selStudent.phone}`}>{selStudent.phone}</a> : "—"}</dd>
                 <dt>Email</dt><dd>{selStudent.email || "—"}</dd>
-                <dt>Parent phone</dt><dd>{selStudent.parentPhone || "—"}</dd>
+                <dt>Parent phone</dt><dd className="sd-num">{selStudent.parentPhone ? <a className="sd-tel" href={`tel:${selStudent.parentPhone}`}>{selStudent.parentPhone}</a> : "—"}</dd>
                 <dt>Emergency</dt>
                 <dd>{selStudent.emergencyPhone
                   ? `${selStudent.emergencyPhone}${selStudent.emergencyRelation ? ` (${selStudent.emergencyRelation})` : ""}`
@@ -267,29 +309,34 @@ const CSS = `
 .sd-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .sd-input{border:1px solid #ddd3ba;border-radius:8px;padding:8px 10px;font-size:13px;background:#fff;font-family:inherit}
 .sd-input.grow{flex:1;min-width:200px}
-.sd-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr);gap:14px;align-items:start}
-@media(max-width:1000px){.sd-grid{grid-template-columns:1fr}}
+.sd-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+@media(max-width:1500px){.sd-grid{grid-template-columns:minmax(0,1fr)}}
 .sd-table-wrap{overflow-x:auto;background:#fff;border:1px solid #e5ddcb;border-radius:10px}
-.sd-table{width:100%;border-collapse:collapse;font-size:12.5px;white-space:nowrap}
+.sd-table{width:100%;min-width:900px;border-collapse:collapse;font-size:12.5px}
 .sd-table th{background:#4a1220;color:#f3e9d2;text-align:left;padding:8px}
-.sd-table td{padding:7px 8px;border-bottom:1px solid #efe8d8}
+.sd-table td{padding:7px 8px;border-bottom:1px solid #efe8d8;vertical-align:top;overflow-wrap:anywhere}
+.sd-table th{white-space:nowrap}
+.sd-num{white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.sd-tel{color:inherit;text-decoration:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sd-tel:hover{color:#7a1f33;text-decoration:underline}
 .sd-table tbody tr{cursor:pointer}
 .sd-table tbody tr:hover{background:#faf5e9}
 .sd-table tr.on{background:#f7ecd2}
-.sd-email{max-width:190px;overflow:hidden;text-overflow:ellipsis}
-.sd-person{display:inline-flex;align-items:center;gap:9px}
+.sd-email{min-width:170px;overflow-wrap:anywhere;word-break:break-word}
+.sd-person{display:inline-flex;align-items:center;gap:9px;min-width:150px}
+.sd-person b{overflow-wrap:anywhere}
 .sd-person.big{display:flex}
 .sd-avatar{width:28px;height:28px;flex:none;border-radius:50%;background:#4a1220;color:#f3e9d2;
   border:1.5px solid #c9a227;font-size:10.5px;font-weight:700;display:inline-flex;
   align-items:center;justify-content:center}
 .sd-avatar.big{width:44px;height:44px;font-size:15px}
 .sd-detail{background:#fff;border:1px solid #e5ddcb;border-radius:10px;padding:14px;position:sticky;top:84px}
-@media(max-width:1000px){.sd-detail{position:static}}
+@media(max-width:1500px){.sd-detail{position:static}}
 .sd-name{font-family:Newsreader,Georgia,serif;font-size:19px;margin:0;color:#4a1220}
 .sd-sec{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7a1f33;
   margin:14px 0 6px;padding-bottom:4px;border-bottom:1px solid #efe8d8}
 .sd-dl{display:grid;grid-template-columns:118px 1fr;gap:5px 10px;font-size:13px;margin:0}
-.sd-dl dt{color:#7a7264}.sd-dl dd{margin:0;word-break:break-word}
+.sd-dl dt{color:#7a7264}.sd-dl dd{margin:0;overflow-wrap:anywhere;min-width:0}
 .sd-abs{margin:4px 0;padding-left:18px;font-size:12.5px;color:#4a3d2e}
 .sd-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;padding:3px 0}
 .sd-bar{flex:1;height:5px;background:#efe8d8;border-radius:99px;overflow:hidden}
@@ -298,4 +345,10 @@ const CSS = `
   padding:9px 16px;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit}
 .sd-btn.ghost{background:transparent;color:#7a1f33;border:1px solid #d8c9a3}
 .sd-btn:disabled{opacity:.55;cursor:default}
+.sd-qas{display:inline-flex;gap:4px;flex-wrap:wrap}
+.sd-qa{border:1px solid #d8c9a3;background:#faf5e9;color:#7a1f33;border-radius:6px;
+  padding:4px 8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;
+  text-decoration:none;white-space:nowrap}
+.sd-qa:hover{border-color:#c9a227;background:#f7ecd2}
+.sd-qas.compact .sd-qa{padding:3px 6px;font-size:10.5px}
 `;

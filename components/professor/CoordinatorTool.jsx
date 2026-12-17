@@ -262,7 +262,7 @@ export default function CoordinatorTool({ onChanged }) {
                   aria-pressed={m.answered}
                 >{m.answered ? "✓" : ""}</button>
                 <button className="cm-row-main" onClick={() => setSelUid(m.uid)}>
-                  <span className="cm-row-subj">{m.subject}</span>
+                  <span className="cm-row-subj" title={m.subject}>{m.subject}</span>
                   <span className="cm-row-meta">
                     {m.from?.name || m.from?.address}
                     {m.hasAttachments && <span className="cm-clip" title="Has attachment">📎</span>}
@@ -367,7 +367,7 @@ export default function CoordinatorTool({ onChanged }) {
                       >
                         <span className="cm-hist-check">✓</span>
                         <span className="cm-hist-main">
-                          <span className="cm-hist-subj">{m.subject}</span>
+                          <span className="cm-hist-subj" title={m.subject}>{m.subject}</span>
                           <span className="cm-hist-date">{dateLabel(m.date)}</span>
                         </span>
                       </button>

@@ -280,7 +280,7 @@ const CSS = `
 .mk-row:nth-child(even){background:var(--fill-weak)}
 .mk-row.head{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);background:transparent}
 .mk-row.def{background:rgba(192,70,63,.08)}
-.mk-name{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-name{font-size:13.5px;font-weight:600;overflow-wrap:anywhere;line-height:1.3}
 .mk-cell{text-align:center;font-size:12.5px}
 .mk-cell em{font-style:normal;color:var(--faint);font-size:9px;margin-left:2px}
 .mk-in{width:100%;text-align:center;font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:6px 4px;outline:none}
