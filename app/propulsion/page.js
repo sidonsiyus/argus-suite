@@ -471,6 +471,7 @@ function Home({ go, done, engage, onSetExamDate }) {
           <div className="gtem-hero-cta">
             <button className="gtem-btn" onClick={() => go(doneCount ? nextUndone(done) : "1.1")}>{doneCount ? "Resume learning" : "Begin Unit I"} →</button>
             <button className="gtem-btn ghost" onClick={() => go("revise")}>Mock test →</button>
+            <a className="gtem-btn teacher" href="/propulsion/teacher"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><rect x="4" y="11" width="16" height="10" rx="2" fill="currentColor" stroke="none" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>Teacher login</a>
             <span className="gtem-hero-stat"><b>{doneCount}</b> / {SESSION_COUNT} sessions complete</span>
           </div>
         </div>
@@ -1021,6 +1022,7 @@ function SessionView({ session, done, onDone, onActivity, onPrev, onNext, hasPre
             {detail && <span className="gtem-chip">◷ ~{readMins(detail, extra)} min read</span>}
             {extra?.caseStudy && <span className="gtem-chip">▦ Case study</span>}
             {done && <span className="gtem-chip ok">✓ Complete</span>}
+            <a className="gtem-chip teacher" href="/propulsion/teacher">Teacher login</a>
           </div>
         </header>
 
@@ -1457,6 +1459,7 @@ const CSS = `
 .gtem-btn:hover{filter:brightness(1.06)}
 .gtem-btn.sm{padding:10px 18px;font-size:13px}
 .gtem-btn.ghost{background:transparent;border:1px solid var(--border);color:var(--sub);box-shadow:none}
+.gtem-btn.teacher{background:linear-gradient(120deg,#ef4444,#b91c1c);color:#fff;box-shadow:0 10px 24px -12px #dc2626;text-decoration:none;display:inline-flex;align-items:center;gap:7px;font-family:inherit;cursor:pointer}
 .gtem-hero-stat{font-family:var(--mono);font-size:12px;color:var(--muted)}
 .gtem-hero-stat b{color:var(--ink)}
 .gtem-sec-eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:34px 0 14px;padding-left:2px}
@@ -1557,6 +1560,8 @@ const CSS = `
 .gtem-meta{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .gtem-chip{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--panel);border:1px solid var(--border);padding:6px 11px;border-radius:7px}
 .gtem-chip.red{color:var(--red);border-color:var(--red-soft);background:var(--red-soft)}
+.gtem-chip.teacher{color:#fff;background:#dc2626;border-color:#b91c1c;font-weight:700;text-decoration:none;cursor:pointer}
+.gtem-chip.teacher:hover{background:#b91c1c}
 .gtem-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:24px;margin-top:18px;box-shadow:var(--shadow)}
 .gtem-card-h{display:flex;align-items:center;gap:11px;margin-bottom:18px;position:relative}
 .gtem-card-h.stripe{padding-left:14px}
