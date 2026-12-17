@@ -26,6 +26,8 @@ import MentorTool from "@/components/professor/MentorTool";
 import CoordinatorTool from "@/components/professor/CoordinatorTool";
 import CalendarTool from "@/components/professor/CalendarTool";
 import StudentsTool from "@/components/professor/StudentsTool";
+import InternshipsTool from "@/components/professor/InternshipsTool";
+import AssistantTool from "@/components/professor/AssistantTool";
 
 const MENU = [
   { group: "Main Menu", items: [
@@ -37,6 +39,8 @@ const MENU = [
     { id: "timetable", label: "Timetable" },
     { id: "calendar", label: "Calendar" },
     { id: "mentor", label: "Mentor" },
+    { id: "internships", label: "Internships" },
+    { id: "assistant", label: "AI Assistant" },
     { id: "email", label: "Email" },
   ]},
   { group: "Reports", items: [
@@ -221,6 +225,8 @@ export default function ProfessorDashboard({ session }) {
           {tab === "calendar" && <div className="ic-view"><CalendarTool key={refreshKey} onGoto={setTab} /></div>}
           {tab === "mentor" && <div className="ic-view"><MentorTool key={refreshKey} session={session} /></div>}
           {tab === "email" && <div className="ic-view"><CoordinatorTool key={refreshKey} /></div>}
+          {tab === "internships" && <div className="ic-view"><InternshipsTool key={refreshKey} /></div>}
+          {tab === "assistant" && <div className="ic-view"><AssistantTool key={refreshKey} /></div>}
           {tab === "report-pct" && <div className="ic-view"><AttendanceTool key={"pct-" + refreshKey} nav={{ view: "analytics", token: 1 }} /></div>}
           {tab === "report-absentees" && <div className="ic-view"><AttendanceTool key={"abs-" + refreshKey} nav={{ view: "report", token: 1 }} /></div>}
           {tab === "report-class" && <div className="ic-view"><AttendanceTool key={"cls-" + refreshKey} nav={{ view: "roster", token: 1 }} /></div>}
