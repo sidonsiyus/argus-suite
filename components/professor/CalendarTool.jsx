@@ -1,0 +1,247 @@
+"use client";
+
+/*
+ * Calendar — merged into the Instructor Console 2026-12-17 (maroon+gold ERP).
+ * Month view over the rebuilt tables: timetable entries (schedules),
+ * attendance marked/locked (attendance_days), tasks/events (tasks).
+ * Click a day for detail; add a task/event inline; jump to Timetable or
+ * Attendance for that day's full tools.
+ */
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { dayKey, prettyDay } from "@/lib/professor";
+import { getCalendarMonth } from "@/lib/calendar";
+import { addManual, setDone, deleteTask } from "@/lib/tasks";
+
+const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+function monthWindow(anchor) {
+  const y = anchor.getFullYear(), m = anchor.getMonth();
+  const first = new Date(y, m, 1);
+  const start = new Date(y, m, 1 - ((first.getDay() + 6) % 7)); // Monday on/before 1st
+  const cells = Array.from({ length: 42 }, (_, i) => {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    return { key: dayKey(d), date: d, inMonth: d.getMonth() === m };
+  });
+  return { cells, from: cells[0].key, to: cells[41].key };
+}
+
+export default function CalendarTool({ onGoto }) {
+  const today = dayKey();
+  const [anchor, setAnchor] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
+  const [selected, setSelected] = useState(today);
+  const [byDay, setByDay] = useState({});
+  const [status, setStatus] = useState("");
+  const [newTitle, setNewTitle] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const { cells, from, to } = useMemo(() => monthWindow(anchor), [anchor]);
+  const monthLabel = anchor.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+
+  const load = useCallback(async () => {
+    try {
+      setByDay(await getCalendarMonth(from, to));
+      setStatus("");
+    } catch (e) {
+      setStatus(e?.message || "Could not load calendar data.");
+    }
+  }, [from, to]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const move = (n) => setAnchor((a) => new Date(a.getFullYear(), a.getMonth() + n, 1));
+  const goToday = () => {
+    const d = new Date();
+    setAnchor(new Date(d.getFullYear(), d.getMonth(), 1));
+    setSelected(today);
+  };
+
+  const sel = byDay[selected] || { schedule: [], attendance: null, tasks: [] };
+  const manualTasks = sel.tasks.filter((t) => t.kind === "manual");
+  const fixedTasks = sel.tasks.filter((t) => t.kind !== "manual");
+
+  async function addEvent(e) {
+    e.preventDefault();
+    const title = newTitle.trim();
+    if (!title || busy) return;
+    setBusy(true);
+    try {
+      await addManual(selected, { title });
+      setNewTitle("");
+      await load();
+    } catch (err) {
+      setStatus(err?.message || "Could not add event.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function toggleTask(t) {
+    try { await setDone(t.id, !t.done); await load(); }
+    catch (err) { setStatus(err?.message || "Could not update task."); }
+  }
+
+  async function removeTask(t) {
+    try { await deleteTask(t.id); await load(); }
+    catch (err) { setStatus(err?.message || "Could not delete task."); }
+  }
+
+  return (
+    <div className="cal-root">
+      <div className="cal-head">
+        <h2 className="cal-title">Calendar</h2>
+        <div className="cal-nav">
+          <button type="button" className="cal-btn" onClick={() => move(-1)} aria-label="Previous month">‹</button>
+          <span className="cal-month">{monthLabel}</span>
+          <button type="button" className="cal-btn" onClick={() => move(1)} aria-label="Next month">›</button>
+          <button type="button" className="cal-btn gold" onClick={goToday}>Today</button>
+        </div>
+      </div>
+      {status && <p className="cal-status" role="status">{status}</p>}
+      <div className="cal-legend">
+        <span><i className="cal-dot sched" /> Timetable</span>
+        <span><i className="cal-dot att" /> Attendance marked</span>
+        <span><i className="cal-dot task" /> Task / event</span>
+      </div>
+
+      <div className="cal-grid" role="grid" aria-label={monthLabel}>
+        {DOW.map((d) => <div key={d} className="cal-dow">{d}</div>)}
+        {cells.map(({ key, date, inMonth }) => {
+          const info = byDay[key];
+          const nSched = info?.schedule?.length || 0;
+          const nTasks = info?.tasks?.filter((t) => t.kind === "manual").length || 0;
+          const att = info?.attendance;
+          return (
+            <button
+              key={key}
+              type="button"
+              role="gridcell"
+              aria-label={prettyDay(key)}
+              aria-current={key === today ? "date" : undefined}
+              className={
+                "cal-cell" +
+                (inMonth ? "" : " out") +
+                (key === today ? " today" : "") +
+                (key === selected ? " sel" : "")
+              }
+              onClick={() => setSelected(key)}
+            >
+              <span className="cal-daynum">{date.getDate()}</span>
+              <span className="cal-marks">
+                {nSched > 0 && <span className="cal-chip sched">{nSched} class{nSched === 1 ? "" : "es"}</span>}
+                {att && <span className="cal-chip att">{att.locked ? "Att ✓ locked" : "Att ✓"}</span>}
+                {nTasks > 0 && <span className="cal-chip task">{nTasks} event{nTasks === 1 ? "" : "s"}</span>}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <section className="cal-detail" aria-label={`Detail for ${prettyDay(selected)}`}>
+        <div className="cal-detail-head">
+          <h3>{prettyDay(selected)}{selected === today ? " · Today" : ""}</h3>
+          <div className="cal-detail-actions">
+            {onGoto && <button type="button" className="cal-btn" onClick={() => onGoto("timetable")}>Timetable</button>}
+            {onGoto && <button type="button" className="cal-btn" onClick={() => onGoto("attendance")}>Attendance</button>}
+          </div>
+        </div>
+
+        <h4>Timetable</h4>
+        {sel.schedule.length ? (
+          <ul className="cal-list">
+            {sel.schedule.map((e, i) => (
+              <li key={i}>
+                <b>{e.subject || "Class"}</b>
+                {e.time ? ` · ${e.time}` : ""}{e.group ? ` · ${e.group}` : ""}{e.room ? ` · ${e.room}` : ""}
+              </li>
+            ))}
+          </ul>
+        ) : <p className="cal-empty">No timetable saved for this day.</p>}
+
+        <h4>Attendance</h4>
+        <p className="cal-empty">
+          {sel.attendance
+            ? sel.attendance.locked ? "Marked and locked." : "Marked (not locked yet)."
+            : "Not marked yet."}
+        </p>
+
+        <h4>Tasks &amp; events</h4>
+        {manualTasks.length || fixedTasks.length ? (
+          <ul className="cal-list">
+            {[...manualTasks, ...fixedTasks].map((t) => (
+              <li key={t.id} className={t.done ? "done" : ""}>
+                <label>
+                  <input type="checkbox" checked={!!t.done} onChange={() => toggleTask(t)} />{" "}
+                  {t.title}{t.deadline ? ` · ${t.deadline}` : ""}
+                </label>
+                {t.kind === "manual" && (
+                  <button type="button" className="cal-del" onClick={() => removeTask(t)} aria-label={`Delete ${t.title}`}>×</button>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : <p className="cal-empty">Nothing scheduled.</p>}
+
+        <form className="cal-add" onSubmit={addEvent}>
+          <input
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            placeholder={`Add event on ${prettyDay(selected)}…`}
+            aria-label="New event title"
+          />
+          <button type="submit" className="cal-btn gold" disabled={busy || !newTitle.trim()}>
+            {busy ? "Adding…" : "Add event"}
+          </button>
+        </form>
+      </section>
+
+      <style>{CSS}</style>
+    </div>
+  );
+}
+
+const CSS = `
+.cal-root{animation:icFade .25s ease both;color:var(--ink,#2b2118)}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.cal-title{font-family:Newsreader,Georgia,serif;font-size:24px;margin:0;color:#4a1220}
+.cal-nav{display:flex;align-items:center;gap:8px}
+.cal-month{font-weight:700;min-width:150px;text-align:center;color:#4a1220}
+.cal-btn{border:1px solid var(--line-2,#d5c69e);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px;color:#4a1220}
+.cal-btn:hover{background:#f7ecd2}
+.cal-btn.gold{background:#7a1f33;color:#f3e9d2;border-color:#7a1f33;border-bottom:2px solid #c9a227;font-weight:600}
+.cal-btn.gold:disabled{opacity:.55;cursor:default}
+.cal-status{color:#b03a34;font-size:13px}
+.cal-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--dim,#7a6a55);margin-bottom:10px}
+.cal-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.cal-dot.sched{background:#7a1f33}.cal-dot.att{background:#2e7d52}.cal-dot.task{background:#c9a227}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-dow{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7a1f33;text-align:center;padding:4px 0}
+.cal-cell{min-height:84px;text-align:left;vertical-align:top;background:#fff;border:1px solid var(--line,#e6dcc4);border-radius:10px;padding:7px 8px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:5px}
+.cal-cell:hover{border-color:#c9a227}
+.cal-cell.out{opacity:.45}
+.cal-cell.today{border-color:#c9a227;box-shadow:inset 0 0 0 1px #c9a227}
+.cal-cell.sel{background:#f7ecd2;border-color:#7a1f33}
+.cal-daynum{font-weight:700;font-size:14px;color:#4a1220}
+.cal-cell.today .cal-daynum{background:#7a1f33;color:#f3e9d2;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center}
+.cal-marks{display:flex;flex-direction:column;gap:3px}
+.cal-chip{font-size:10.5px;font-weight:600;border-radius:99px;padding:1px 7px;width:fit-content}
+.cal-chip.sched{background:rgba(122,31,51,.1);color:#7a1f33}
+.cal-chip.att{background:rgba(46,125,82,.12);color:#2e7d52}
+.cal-chip.task{background:rgba(201,162,39,.18);color:#7a5c00}
+.cal-detail{margin-top:16px;background:#fff;border:1px solid var(--line,#e6dcc4);border-top:3px solid #c9a227;border-radius:12px;padding:16px}
+.cal-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cal-detail h3{font-family:Newsreader,Georgia,serif;margin:0;font-size:19px;color:#4a1220}
+.cal-detail h4{margin:14px 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7a1f33}
+.cal-detail-actions{display:flex;gap:8px}
+.cal-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.cal-list li{display:flex;align-items:center;gap:8px}
+.cal-list li.done{opacity:.55;text-decoration:line-through}
+.cal-del{border:none;background:transparent;color:#b03a34;font-size:16px;cursor:pointer;padding:0 4px}
+.cal-empty{color:var(--dim,#7a6a55);font-size:13.5px;margin:0}
+.cal-add{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.cal-add input{flex:1;min-width:200px;border:1px solid var(--line-2,#d5c69e);border-radius:8px;padding:8px 12px;font:inherit;font-size:13.5px;background:#fff}
+@media (max-width:640px){
+  .cal-cell{min-height:58px;padding:5px}
+  .cal-chip{font-size:9px;padding:1px 5px}
+  .cal-month{min-width:120px}
+}
+`;
