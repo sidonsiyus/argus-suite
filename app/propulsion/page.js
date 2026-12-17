@@ -143,7 +143,10 @@ export default function GtemBay() {
             hasPrev={idx > 0} hasNext={idx < ALL_SESSIONS.length - 1}
             unitDone={curUnit ? unitProgress(curUnit) : 0} unitTotal={12}
             bookmarked={!!marks[session.id]} onBookmark={() => toggleMark(session.id)}
-            nextSession={idx < ALL_SESSIONS.length - 1 ? ALL_SESSIONS[idx + 1] : null} go={go} />
+            nextSession={idx < ALL_SESSIONS.length - 1 ? ALL_SESSIONS[idx + 1] : null}
+            prevSession={idx > 0 ? ALL_SESSIONS[idx - 1] : null}
+            prevDone={idx > 0 ? !!done[ALL_SESSIONS[idx - 1].id] : false}
+            nextDone={idx < ALL_SESSIONS.length - 1 ? !!done[ALL_SESSIONS[idx + 1].id] : false} go={go} />
         ) : null}
       </main>
       {search && <SearchPalette onClose={() => setSearch(false)} go={(id) => { go(id); setSearch(false); }} />}
@@ -602,6 +605,11 @@ function readMins(detail, extra) {
   return Math.max(3, Math.round(w / 190));
 }
 
+function sessionReadMins(sess) {
+  const d = sess && DETAIL[sess.id];
+  return d ? readMins(d, EXTRA[sess.id]) : null;
+}
+
 /* ── one session ── */
 function useScrollSpy(ids) {
   const [active, setActive] = useState(ids[0]);
@@ -852,7 +860,7 @@ function SidePanel({ session, secs, active, onJump, unitDone, unitTotal, done, o
   );
 }
 
-function SessionView({ session, done, onDone, onPrev, onNext, hasPrev, hasNext, unitDone, unitTotal, bookmarked, onBookmark, nextSession, go }) {
+function SessionView({ session, done, onDone, onPrev, onNext, hasPrev, hasNext, unitDone, unitTotal, bookmarked, onBookmark, nextSession, prevSession, prevDone, nextDone, go }) {
   const videos = VIDEOS[session.id] || [];
   const quiz = QUIZ[session.id] || [];
   const detail = DETAIL[session.id];
@@ -871,11 +879,59 @@ function SessionView({ session, done, onDone, onPrev, onNext, hasPrev, hasNext, 
   ];
   const active = useScrollSpy(secs.map((s) => "sec-" + s.id));
   const jump = (id) => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  /* Sticky mini-header: appears once the main session header has scrolled
+     out of the .gtem-main scroll container; the reading-progress bar and %
+     are written straight to the DOM so scrolling never re-renders the
+     session (visuals, quiz) — only the show/hide toggle is state. */
+  const [miniOn, setMiniOn] = useState(false);
+  const headRef = useRef(null), articleRef = useRef(null), barRef = useRef(null), pctRef = useRef(null), chipsRef = useRef(null);
+  useEffect(() => {
+    const main = document.querySelector(".gtem-main");
+    if (!main) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const mainRect = main.getBoundingClientRect();
+      const head = headRef.current, art = articleRef.current;
+      if (head) setMiniOn(head.getBoundingClientRect().bottom < mainRect.top + 8);
+      if (art && barRef.current) {
+        const r = art.getBoundingClientRect();
+        const span = r.height - mainRect.height;
+        const p = span > 0 ? Math.min(1, Math.max(0, (mainRect.top - r.top) / span)) : 0;
+        barRef.current.style.width = (p * 100).toFixed(1) + "%";
+        if (pctRef.current) pctRef.current.textContent = Math.round(p * 100) + "%";
+      }
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    main.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => { main.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, []);
+  /* Keep the active mobile chip centred in its scrollable row. */
+  useEffect(() => {
+    const row = chipsRef.current;
+    if (!row || !row.offsetParent) return;
+    const btn = row.querySelector('[data-sec="' + active + '"]');
+    if (btn) row.scrollTo({ left: btn.offsetLeft - row.clientWidth / 2 + btn.clientWidth / 2, behavior: "smooth" });
+  }, [active]);
+  const toTop = () => { const main = document.querySelector(".gtem-main"); if (main) main.scrollTo({ top: 0, behavior: "smooth" }); };
   return (
     <div className="gtem-sesswrap" style={{ "--uc": session.accent, "--uc2": session.accent2 }}>
+      <div className={"prop-minihead" + (miniOn ? " on" : "")} aria-hidden={!miniOn}>
+        <div className="prop-minihead-in">
+          <button className="prop-minihead-title" onClick={toTop} tabIndex={miniOn ? 0 : -1} title="Back to top of session">
+            <span className="prop-minihead-id">{session.id}</span>
+            <span className="prop-minihead-tx">{session.title}</span>
+          </button>
+          <span className="prop-minihead-pct" ref={pctRef}>0%</span>
+          <button className={"prop-minihead-done" + (done ? " is" : "")} onClick={onDone} disabled={done} tabIndex={miniOn ? 0 : -1}>{done ? "✓ Completed" : "Mark complete"}</button>
+        </div>
+        <div className="prop-minihead-track"><i ref={barRef} /></div>
+      </div>
       <Spine secs={secs} active={active} onJump={jump} />
-      <article className="gtem-session">
-        <header className="gtem-sess-head">
+      <article className="gtem-session" ref={articleRef}>
+        <header className="gtem-sess-head" ref={headRef}>
           <span className="gtem-sess-wm" aria-hidden>{session.unitCode}.{session.n}</span>
           <span className="gtem-sess-crumb">Unit {session.unitCode} · {session.unitTitle}<b>· {session.method}</b></span>
           <h1>{session.title}</h1>
@@ -890,6 +946,18 @@ function SessionView({ session, done, onDone, onPrev, onNext, hasPrev, hasNext, 
             {done && <span className="gtem-chip ok">✓ Complete</span>}
           </div>
         </header>
+
+        <nav className="prop-chips" aria-label="On this page">
+          <span className="prop-chips-k">On this page</span>
+          <div className="prop-chips-row" ref={chipsRef}>
+            {secs.map((sec) => (
+              <button key={sec.id} data-sec={"sec-" + sec.id}
+                className={"prop-chip" + (active === "sec-" + sec.id ? " on" : "")}
+                aria-current={active === "sec-" + sec.id ? "true" : undefined}
+                onClick={() => jump("sec-" + sec.id)}>{sec.label}</button>
+            ))}
+          </div>
+        </nav>
 
         <section id="sec-interactive" className="gtem-card gtem-console">
           <div className="gtem-card-h"><span className="gtem-k">Interactive</span><h2>Explore it</h2></div>
@@ -971,10 +1039,36 @@ function SessionView({ session, done, onDone, onPrev, onNext, hasPrev, hasNext, 
         {quiz.length > 0 && <div id="sec-quiz"><Quiz key={session.id} quiz={quiz} onPass={onDone} /></div>}
 
         <div className="gtem-sess-foot">
-          <button className="gtem-navbtn" onClick={onPrev} disabled={!hasPrev}>← Previous</button>
           <button className={"gtem-navbtn done" + (done ? " is" : "")} onClick={onDone} disabled={done}>{done ? "✓ Completed" : "Mark complete"}</button>
-          <button className="gtem-navbtn" onClick={onNext} disabled={!hasNext}>Next →</button>
         </div>
+        <nav className="prop-navcards" aria-label="Previous and next session">
+          {prevSession ? (
+            <button className="prop-navcard prev" onClick={onPrev} aria-label={"Previous session: " + prevSession.id + " " + prevSession.title}>
+              <span className="prop-navcard-k">← Previous session</span>
+              <b><span className="prop-navcard-id">{prevSession.id}</span>{prevSession.title}</b>
+              <small>Unit {prevSession.unitCode} · {prevSession.unitTitle}{sessionReadMins(prevSession) ? " · ◷ ~" + sessionReadMins(prevSession) + " min read" : ""}{prevDone ? " · ✓ Complete" : ""}</small>
+            </button>
+          ) : (
+            <div className="prop-navcard prev empty" aria-hidden="true">
+              <span className="prop-navcard-k">← Previous session</span>
+              <b>Start of the course</b>
+              <small>This is the first session — nothing before it.</small>
+            </div>
+          )}
+          {nextSession ? (
+            <button className="prop-navcard next" onClick={onNext} aria-label={"Next session: " + nextSession.id + " " + nextSession.title}>
+              <span className="prop-navcard-k">Next session →</span>
+              <b><span className="prop-navcard-id">{nextSession.id}</span>{nextSession.title}</b>
+              <small>Unit {nextSession.unitCode} · {nextSession.unitTitle}{sessionReadMins(nextSession) ? " · ◷ ~" + sessionReadMins(nextSession) + " min read" : ""}{nextDone ? " · ✓ Complete" : ""}</small>
+            </button>
+          ) : (
+            <div className="prop-navcard next empty" aria-hidden="true">
+              <span className="prop-navcard-k">Next session →</span>
+              <b>End of the course</b>
+              <small>You have reached the final session. 🎓</small>
+            </div>
+          )}
+        </nav>
       </article>
       <SidePanel session={session} secs={secs} active={active} onJump={jump} unitDone={unitDone} unitTotal={unitTotal} done={done} onDone={onDone} bookmarked={bookmarked} onBookmark={onBookmark} nextSession={nextSession} go={go} />
     </div>
@@ -1715,4 +1809,61 @@ const CSS = `
   .prop-tutor-fab{padding:12px 18px;font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){.prop-tutor-fab{animation:none}.prop-tutor-panel,.prop-tutor-backdrop{transition:none}}
+/* ── Phase 1: sticky mini-header, mobile section chips, prev/next cards ── */
+/* anchor jumps land clear of the mini-header (and the mobile top bar) */
+.gtem-session [id^="sec-"]{scroll-margin-top:76px}
+@media(max-width:880px){.gtem-session [id^="sec-"]{scroll-margin-top:132px}}
+/* keep the sticky side panel / spine clear of the mini-header */
+.gtem-side{top:72px}
+.gtem-spine{top:84px}
+/* mini-header: fixed over the main column (rail is 300px), slides in once
+   the session header scrolls away; below the tutor fab (60) and panel (75) */
+.prop-minihead{position:fixed;top:0;left:300px;right:0;z-index:35;background:var(--bg2);border-bottom:1px solid var(--border);box-shadow:0 10px 28px -18px rgba(0,0,0,.55);transform:translateY(-110%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .26s ease,opacity .26s ease,visibility 0s linear .26s}
+.prop-minihead.on{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .26s ease,opacity .26s ease}
+.prop-minihead-in{display:flex;align-items:center;gap:12px;max-width:1240px;margin:0 auto;padding:9px 30px}
+.prop-minihead-title{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px 0;text-align:left;color:var(--ink)}
+.prop-minihead-id{flex:none;font-family:var(--mono);font-size:11px;font-weight:800;color:#fff;background:var(--grad);border-radius:7px;padding:4px 8px}
+.prop-minihead-tx{font-size:14px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prop-minihead-title:hover .prop-minihead-tx{color:var(--red)}
+.prop-minihead-pct{flex:none;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.prop-minihead-done{flex:none;background:var(--grad);color:#fff;border:0;border-radius:9px;padding:8px 14px;font-size:12.5px;font-weight:700}
+.prop-minihead-done:hover:not(:disabled){filter:brightness(1.07)}
+.prop-minihead-done.is,.prop-minihead-done:disabled{background:#3fae5a;opacity:1;cursor:default}
+.prop-minihead-track{height:3px;background:var(--panel2)}
+.prop-minihead-track i{display:block;height:100%;width:0;background:var(--grad);box-shadow:0 0 8px var(--red-soft)}
+@media(max-width:880px){
+  .prop-minihead{left:0;top:54px}
+  .prop-minihead-in{padding:8px 14px;gap:9px}
+  .prop-minihead-tx{font-size:13px}
+  .prop-minihead-pct{display:none}
+  .prop-minihead-done{padding:8px 11px;font-size:12px}
+}
+/* mobile section chips: only where the side panel is hidden (<1000px) */
+.prop-chips{display:none}
+@media(max-width:1000px){
+  .prop-chips{display:block;margin:2px 0 4px}
+  .prop-chips-k{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:700;margin-bottom:8px}
+  .prop-chips-row{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .prop-chips-row::-webkit-scrollbar{display:none}
+  .prop-chip{flex:none;background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:600;color:var(--sub);transition:border-color .15s,color .15s,background .15s}
+  .prop-chip:hover{border-color:var(--red);color:var(--ink)}
+  .prop-chip.on{background:var(--grad);border-color:transparent;color:#fff}
+}
+/* big prev/next cards */
+.prop-navcards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.prop-navcard{display:flex;flex-direction:column;gap:5px;text-align:left;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px 18px;color:var(--ink);transition:border-color .15s,transform .15s,box-shadow .15s;min-height:104px}
+button.prop-navcard:hover{border-color:var(--red);transform:translateY(-2px);box-shadow:0 14px 32px -20px var(--red)}
+.prop-navcard-k{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.prop-navcard b{font-size:15.5px;font-weight:700;line-height:1.3;letter-spacing:-.01em}
+.prop-navcard-id{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--red);margin-right:8px}
+.prop-navcard small{font-size:12px;line-height:1.5;color:var(--muted)}
+.prop-navcard.next{background:linear-gradient(135deg,var(--red-soft),var(--panel));border-color:var(--red-soft);text-align:right;align-items:flex-end}
+.prop-navcard.next .prop-navcard-k{color:var(--red)}
+.prop-navcard.empty{opacity:.55;border-style:dashed;justify-content:center}
+@media(max-width:640px){
+  .prop-navcards{grid-template-columns:1fr}
+  .prop-navcard.next{order:-1}
+  .prop-navcard{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){.prop-minihead,.prop-navcard,.prop-chip{transition:none}}
 `;
