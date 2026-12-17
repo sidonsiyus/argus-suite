@@ -25,11 +25,13 @@ import MarksTool from "@/components/professor/MarksTool";
 import MentorTool from "@/components/professor/MentorTool";
 import CoordinatorTool from "@/components/professor/CoordinatorTool";
 import CalendarTool from "@/components/professor/CalendarTool";
+import StudentsTool from "@/components/professor/StudentsTool";
 
 const MENU = [
   { group: "Main Menu", items: [
     { id: "dashboard", label: "Dashboard" },
     { id: "attendance", label: "Attendance" },
+    { id: "students", label: "Students" },
     { id: "marks", label: "Marks Entry" },
     { id: "notes", label: "Notes & Subjects" },
     { id: "timetable", label: "Timetable" },
@@ -212,6 +214,7 @@ export default function ProfessorDashboard({ session }) {
           )}
 
           {tab === "attendance" && <div className="ic-view"><AttendanceMark key={refreshKey} /></div>}
+          {tab === "students" && <div className="ic-view"><StudentsTool key={refreshKey} /></div>}
           {tab === "marks" && <div className="ic-view"><MarksTool key={refreshKey} /></div>}
           {tab === "notes" && <div className="ic-view"><NotesTool key={refreshKey} /></div>}
           {tab === "timetable" && <div className="ic-view"><ScheduleTool key={refreshKey} onSaved={reloadToday} /></div>}
