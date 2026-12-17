@@ -12,12 +12,18 @@ import { VIDEOS } from "../../lib/propulsion/videos";
 import { Visual } from "./visuals";
 import { FullEngineSim, FaultGame, OrderGame } from "./visuals/labs";
 import { QuestionBank, NotesExport } from "./study-tools";
+import { StreakBadges, ExamPlanner } from "./engagement";
+import { istDayKey, recordActivity } from "../../lib/propulsion/engagement-logic";
 import ModuleNotes from "../../components/ModuleNotes";
 import { shuffleOptions } from "../../lib/quiz-shuffle";
 import { useTutorVoice } from "../../lib/tutor-voice";
 import { MicButton, SpeakButton, VoiceFoot, TUTOR_VOICE_CSS } from "../../components/TutorVoiceUI";
 
 const KEY = "propulsion_v1";
+/* Phase 2 engagement (streak, best mock/timed, weak units, exam date) —
+   separate key so existing propulsion_v1 progress is never touched. */
+const ENGAGE_KEY = "propulsion_engage_v1";
+const ENGAGE_DEFAULT = { streak: { current: 0, best: 0, last: null }, bestMock: 0, bestTimed: 0, weakUnits: {}, examDate: "" };
 
 /* ── printable revision PDFs (generated from the lesson data, served from /public) ── */
 const UNIT_PDFS = {
@@ -39,6 +45,7 @@ export default function GtemBay() {
   const [navOpen, setNavOpen] = useState(false);
   const [search, setSearch] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
+  const [engage, setEngage] = useState(ENGAGE_DEFAULT);
   const mainRef = useRef(null);
 
   useEffect(() => {
@@ -51,16 +58,45 @@ export default function GtemBay() {
   }, []);
 
   useEffect(() => {
-    try { const s = JSON.parse(localStorage.getItem(KEY) || "{}"); if (s.done) setDone(s.done); if (s.marks) setMarks(s.marks); if (s.dark != null) setDark(s.dark); if (s.cur) setCur(s.cur); } catch (e) {}
+    let startCur = "1.1";
+    try { const s = JSON.parse(localStorage.getItem(KEY) || "{}"); if (s.done) setDone(s.done); if (s.marks) setMarks(s.marks); if (s.dark != null) setDark(s.dark); if (s.cur) { setCur(s.cur); startCur = s.cur; } } catch (e) {}
     /* Deep link: /propulsion?s=2.2 opens that session (shared links beat saved state). */
     try {
       const sp = new URLSearchParams(window.location.search).get("s");
       const target = sp && ALL_SESSIONS.find((x) => x.id === sp);
-      if (target) { setCur(target.id); setOpenUnit(target.unitId ?? target.unit); }
+      if (target) { setCur(target.id); setOpenUnit(target.unitId ?? target.unit); startCur = target.id; }
+    } catch (e) {}
+    /* Engagement state; landing on a session counts as today's activity. */
+    try {
+      const e = { ...ENGAGE_DEFAULT, ...JSON.parse(localStorage.getItem(ENGAGE_KEY) || "{}") };
+      if (ALL_SESSIONS.some((x) => x.id === startCur)) e.streak = recordActivity(e.streak, istDayKey());
+      setEngage(e);
     } catch (e) {}
     setLoaded(true);
   }, []);
   useEffect(() => { if (!loaded) return; try { localStorage.setItem(KEY, JSON.stringify({ done, marks, dark, cur })); } catch (e) {} }, [done, marks, dark, cur, loaded]);
+  useEffect(() => { if (!loaded) return; try { localStorage.setItem(ENGAGE_KEY, JSON.stringify(engage)); } catch (e) {} }, [engage, loaded]);
+
+  /* Streak activity: session opened, or quiz/exam attempted (IST day). */
+  const noteActivity = useCallback(() => {
+    setEngage((e) => ({ ...e, streak: recordActivity(e.streak, istDayKey()) }));
+  }, []);
+  /* Exam submitted: streak activity + best mock/timed + latest weak units
+     (feeds the badge and the planner's weakest-first ordering). */
+  const noteExamResult = useCallback((kind, pct, unitRows) => {
+    setEngage((e) => {
+      const weakUnits = { ...e.weakUnits };
+      (unitRows || []).forEach((u) => { if (u.uid) weakUnits[u.uid] = { pct: u.pct, right: u.right, total: u.total }; });
+      return {
+        ...e,
+        streak: recordActivity(e.streak, istDayKey()),
+        bestMock: kind === "mock" ? Math.max(e.bestMock || 0, pct) : e.bestMock,
+        bestTimed: kind === "timed" ? Math.max(e.bestTimed || 0, pct) : e.bestTimed,
+        weakUnits,
+      };
+    });
+  }, []);
+  const setExamDate = useCallback((d) => setEngage((e) => ({ ...e, examDate: d })), []);
   useEffect(() => { if (mainRef.current) mainRef.current.scrollTop = 0; }, [cur]);
 
   const session = useMemo(() => ALL_SESSIONS.find((s) => s.id === cur), [cur]);
@@ -72,10 +108,10 @@ export default function GtemBay() {
   const go = useCallback((id) => {
     setCur(id); setNavOpen(false);
     const s = ALL_SESSIONS.find((x) => x.id === id);
-    if (s) setOpenUnit(s.unitId ?? s.unit);
+    if (s) { setOpenUnit(s.unitId ?? s.unit); noteActivity(); }
     /* Keep the URL shareable: ?s=<id> for sessions, clean URL otherwise. */
     try { window.history.replaceState(null, "", s ? "?s=" + s.id : window.location.pathname); } catch (e) {}
-  }, []); // NDT sessions carry `unitId`, GTEM sessions carry `unit`
+  }, [noteActivity]); // NDT sessions carry `unitId`, GTEM sessions carry `unit`
   const goHome = () => { setCur("home"); setNavOpen(false); };
   const markDone = (id) => setDone((d) => ({ ...d, [id]: true }));
   const toggleMark = (id) => setMarks((m) => ({ ...m, [id]: !m[id] }));
@@ -137,7 +173,7 @@ export default function GtemBay() {
 
       {/* ── main ── */}
       <main className="gtem-main" ref={mainRef}>
-        {cur === "home" ? <Home go={go} done={done} /> : cur === "revise" ? <Revise go={go} /> : session ? (
+        {cur === "home" ? <Home go={go} done={done} engage={engage} onSetExamDate={setExamDate} /> : cur === "revise" ? <Revise go={go} onExamResult={noteExamResult} /> : session ? (
           <SessionView key={session.id} session={session} done={!!done[session.id]}
             onDone={() => markDone(session.id)} onPrev={prev} onNext={next}
             hasPrev={idx > 0} hasNext={idx < ALL_SESSIONS.length - 1}
@@ -145,7 +181,7 @@ export default function GtemBay() {
             bookmarked={!!marks[session.id]} onBookmark={() => toggleMark(session.id)}
             nextSession={idx < ALL_SESSIONS.length - 1 ? ALL_SESSIONS[idx + 1] : null}
             prevSession={idx > 0 ? ALL_SESSIONS[idx - 1] : null}
-            prevDone={idx > 0 ? !!done[ALL_SESSIONS[idx - 1].id] : false}
+            onActivity={noteActivity} prevDone={idx > 0 ? !!done[ALL_SESSIONS[idx - 1].id] : false}
             nextDone={idx < ALL_SESSIONS.length - 1 ? !!done[ALL_SESSIONS[idx + 1].id] : false} go={go} />
         ) : null}
       </main>
@@ -196,7 +232,7 @@ function unitTerms(uid) { const u = UNITS.find((x) => x.id === uid); return u ? 
 function allTerms() { return UNITS.flatMap((u) => unitTerms(u.id)); }
 function unitQuestions(uid) { const u = UNITS.find((x) => x.id === uid); return u ? u.sessions.flatMap((s) => (QUIZ[s.id] || []).map((q) => ({ ...q, sid: s.id }))) : []; }
 
-function Revise({ go }) {
+function Revise({ go, onExamResult }) {
   const [mode, setMode] = useState("flash");
   const [exam, setExam] = useState(null);
   return (
@@ -211,7 +247,7 @@ function Revise({ go }) {
         <button className={mode === "exam" ? "on" : ""} onClick={() => setMode("exam")}>▦ Exams</button>
       </div>
       {mode === "flash" ? <FlashHub /> : <ExamHub onStart={setExam} />}
-      {exam && <ExamRunner exam={exam} onClose={() => setExam(null)} go={go} />}
+      {exam && <ExamRunner exam={exam} onClose={() => setExam(null)} go={go} onResult={onExamResult} />}
     </div>
   );
 }
@@ -254,7 +290,7 @@ function Flashcards({ cards }) {
   );
 }
 function ExamHub({ onStart }) {
-  const start = (title, qs, limit = 12, minutes) => { const nonce = String(Date.now()); onStart({ title, ...(minutes ? { minutes } : {}), questions: shuffle(qs).slice(0, Math.min(qs.length, limit)).map((q) => shuffleOptions(q, nonce)) }); };
+  const start = (title, qs, limit = 12, minutes, kind = "exam") => { const nonce = String(Date.now()); onStart({ title, kind, ...(minutes ? { minutes } : {}), questions: shuffle(qs).slice(0, Math.min(qs.length, limit)).map((q) => shuffleOptions(q, nonce)) }); };
   return (
     <div className="gtem-examcards">
       {UNITS.map((u) => { const qs = unitQuestions(u.id); return (
@@ -265,16 +301,16 @@ function ExamHub({ onStart }) {
       <button className="gtem-examcard final" onClick={() => start("Final exam · all units", UNITS.flatMap((u) => unitQuestions(u.id)))}>
         <span className="gtem-examcard-k">Final</span><b>All five units</b><small>12 questions · pass 70%</small>
       </button>
-      <button className="gtem-examcard final" onClick={() => start("Mock test · all units", UNITS.flatMap((u) => unitQuestions(u.id)), 60)}>
+      <button className="gtem-examcard final" onClick={() => start("Mock test · all units", UNITS.flatMap((u) => unitQuestions(u.id)), 60, undefined, "mock")}>
         <span className="gtem-examcard-k">Mock test</span><b>60 questions, shuffled</b><small>60 questions · pass 70% · drawn from all 180</small>
       </button>
-      <button className="gtem-examcard final" onClick={() => start("Timed exam · all units", UNITS.flatMap((u) => unitQuestions(u.id)), 60, 60)}>
+      <button className="gtem-examcard final" onClick={() => start("Timed exam · all units", UNITS.flatMap((u) => unitQuestions(u.id)), 60, 60, "timed")}>
         <span className="gtem-examcard-k">Timed exam</span><b>60 questions · 60 minutes</b><small>Countdown timer · auto-submits at zero · pass 70%</small>
       </button>
     </div>
   );
 }
-function ExamRunner({ exam, onClose, go }) {
+function ExamRunner({ exam, onClose, go, onResult }) {
   const [ans, setAns] = useState({});
   const [submitted, setSubmitted] = useState(false);
   /* Timed mode (exam.minutes set): countdown to a fixed deadline so interval
@@ -336,6 +372,15 @@ function ExamRunner({ exam, onClose, go }) {
     const sessRows = [...sessions.values()].filter((s) => s.wrong > 0).sort((a, b) => b.wrong - a.wrong);
     return { unitRows, sessRows };
   }, [submitted, qs, ans]);
+  /* Record the result once per submission (streak, best mock/timed, weak
+     units). Retake flips submitted off, re-arming this for the next submit. */
+  const recordedRef = useRef(false);
+  useEffect(() => {
+    if (!submitted) { recordedRef.current = false; return; }
+    if (recordedRef.current) return;
+    recordedRef.current = true;
+    onResult?.(exam.kind || "exam", pct, weak ? weak.unitRows : []);
+  }, [submitted]); // eslint-disable-line
   const reviseUnit = (uid) => {
     const s = weak && weak.sessRows.find((x) => x.uid === uid);
     const target = s ? s.sid : (UNITS.find((x) => x.id === uid) || {}).sessions?.[0]?.id;
@@ -402,7 +447,7 @@ function ExamRunner({ exam, onClose, go }) {
 }
 
 /* ── overview / home ── */
-function Home({ go, done }) {
+function Home({ go, done, engage, onSetExamDate }) {
   const doneCount = Object.values(done).filter(Boolean).length;
   return (
     <div className="gtem-home-wrap">
@@ -419,6 +464,8 @@ function Home({ go, done }) {
           </div>
         </div>
       </div>
+      <StreakBadges done={done} engage={engage} />
+      <ExamPlanner done={done} engage={engage} go={go} onSetExamDate={onSetExamDate} />
       <div className="gtem-course">
         <div className="gtem-course-h"><span className="gtem-k">Course</span><h2>{COURSE.title} · {COURSE.code}</h2></div>
         <p className="gtem-course-meta">Instructor <b>{COURSE.instructor}</b> · {COURSE.program} · {COURSE.hours} hours · {COURSE.credits} credits</p>
@@ -860,7 +907,7 @@ function SidePanel({ session, secs, active, onJump, unitDone, unitTotal, done, o
   );
 }
 
-function SessionView({ session, done, onDone, onPrev, onNext, hasPrev, hasNext, unitDone, unitTotal, bookmarked, onBookmark, nextSession, prevSession, prevDone, nextDone, go }) {
+function SessionView({ session, done, onDone, onActivity, onPrev, onNext, hasPrev, hasNext, unitDone, unitTotal, bookmarked, onBookmark, nextSession, prevSession, prevDone, nextDone, go }) {
   const videos = VIDEOS[session.id] || [];
   const quiz = QUIZ[session.id] || [];
   const detail = DETAIL[session.id];
@@ -1036,7 +1083,7 @@ function SessionView({ session, done, onDone, onPrev, onNext, hasPrev, hasNext, 
           </section>
         )}
 
-        {quiz.length > 0 && <div id="sec-quiz"><Quiz key={session.id} quiz={quiz} onPass={onDone} /></div>}
+        {quiz.length > 0 && <div id="sec-quiz"><Quiz key={session.id} quiz={quiz} onPass={onDone} onActivity={onActivity} /></div>}
 
         <div className="gtem-sess-foot">
           <button className={"gtem-navbtn done" + (done ? " is" : "")} onClick={onDone} disabled={done}>{done ? "✓ Completed" : "Mark complete"}</button>
@@ -1142,7 +1189,7 @@ function CaseStudy({ c }) {
 }
 
 /* ── knowledge check ── */
-function Quiz({ quiz: rawQuiz, onPass }) {
+function Quiz({ quiz: rawQuiz, onPass, onActivity }) {
   const quiz = useMemo(() => rawQuiz.map((q) => shuffleOptions(q)), [rawQuiz]); // authored answers skew to B — shuffle for display
   const [ans, setAns] = useState({});
   const [checked, setChecked] = useState(false);
@@ -1172,7 +1219,7 @@ function Quiz({ quiz: rawQuiz, onPass }) {
         ))}
       </div>
       {!checked ? (
-        <button className="gtem-btn sm" onClick={() => setChecked(true)} disabled={!all}>Check answers</button>
+        <button className="gtem-btn sm" onClick={() => { onActivity?.(); setChecked(true); }} disabled={!all}>Check answers</button>
       ) : (
         <div className="gtem-quiz-foot">
           <span>{score === quiz.length ? "Perfect — session marked complete." : `${score}/${quiz.length} correct. Review the explanations and retry.`}</span>
