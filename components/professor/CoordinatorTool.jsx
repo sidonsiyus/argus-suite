@@ -1,11 +1,13 @@
 "use client";
 
 /*
- * Coordinator panel — today's emails from the coordinator (Aditya), reply from
- * here, and the whole thing clears to "All done for the day" once every one is
- * answered. Reading & sending go through faculty-gated API routes backed by the
- * Hostinger Mail API; "answered" is the mailbox's own \Answered flag, so a reply
- * sent in Outlook/webmail counts too.
+ * Email tab (restored 2026-12-17) — coordinator inbox (today's emails from
+ * the coordinator, reply from here, clears to "All done for the day" once
+ * every one is answered) plus Compose with AI keyword drafting and quick
+ * templates. Reading & sending go through faculty-gated API routes backed
+ * by the Hostinger Mail API; "answered" is the mailbox's own \Answered
+ * flag, so a reply sent in Outlook/webmail counts too. AI drafts are only
+ * ever filled in for review/edit — never auto-sent.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchCoordinatorMail, fetchCoordinatorHistory, fetchMailBody, sendCoordinatorReply, markCoordinatorDone, sendEmail, draftEmail } from "@/lib/coordinator-mail";
@@ -213,8 +215,8 @@ export default function CoordinatorTool({ onChanged }) {
     <div className="prof-panel cm-root">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <div className="prof-panel-h">
-        <h2>Coordinator</h2>
-        {state.coordinator && <span className="cm-addr">{state.coordinator}</span>}
+        <h2>Email</h2>
+        {state.coordinator && <span className="cm-addr">coordinator: {state.coordinator}</span>}
         <div className="cm-h-spacer" />
         <button className="cm-refresh" onClick={load} disabled={state.loading} title="Refresh">
           {state.loading ? "…" : "↻"}
@@ -381,6 +383,20 @@ export default function CoordinatorTool({ onChanged }) {
 }
 
 /* ── compose: send an email to anyone (Cc, attachments, autofill, AI draft) ── */
+// Quick templates: seed the AI keyword brief (and tone) — Sid edits the
+// keywords, AI builds the draft, he reviews before anything sends.
+const TEMPLATES = [
+  { id: "absentee-parent", label: "Absentee parent mail", tone: "polite and concerned",
+    brief: "inform parent, ward absent today, B.Sc Aeronautical Science II-A, request reason / leave letter, polite" },
+  { id: "parent-meeting", label: "Parent meeting", tone: "formal and polite",
+    brief: "invite parent for a meeting with class in-charge, discuss ward's attendance and academic progress, request confirmation" },
+  { id: "student-warning", label: "Student warning", tone: "firm but supportive",
+    brief: "warn student, attendance below 75%, risk of detention, improve immediately, meet class in-charge" },
+  { id: "hod-request", label: "HOD request", tone: "formal and respectful",
+    brief: "request to HOD, department of aviation, seek approval, brief justification" },
+];
+const TONES = ["professional and warm", "polite and concerned", "formal and polite", "formal and respectful", "firm but supportive", "short and direct"];
+
 function Compose({ contacts = [], onSent }) {
   const [to, setTo] = useState([]);
   const [cc, setCc] = useState([]);
@@ -389,6 +405,7 @@ function Compose({ contacts = [], onSent }) {
   const [bodyText, setBodyText] = useState("");
   const [files, setFiles] = useState([]);
   const [brief, setBrief] = useState("");
+  const [tone, setTone] = useState(TONES[0]);
   const [sending, setSending] = useState(false);
   const [drafting, setDrafting] = useState(false);
   const [err, setErr] = useState("");
@@ -399,11 +416,24 @@ function Compose({ contacts = [], onSent }) {
     if (!brief.trim() || drafting) return;
     setDrafting(true); setErr("");
     try {
-      const d = await draftEmail({ brief: brief.trim() });
+      const recipients = [...to, ...cc].join(", ");
+      const fullBrief = brief.trim() + (recipients ? `\nRecipient(s): ${recipients}` : "");
+      const d = await draftEmail({ brief: fullBrief, tone });
       if (d.subject && !subject.trim()) setSubject(d.subject);
       if (d.body) setBodyText(d.body);
-    } catch (e) { setErr(e?.message || "Draft failed."); }
+    } catch (e) {
+      const m = e?.message || "";
+      setErr(m === "draft_unconfigured"
+        ? "AI drafting isn't configured on the server yet (OPENROUTER_API_KEY) — you can still write and send manually."
+        : m || "Draft failed.");
+    }
     finally { setDrafting(false); }
+  }
+
+  function applyTemplate(t) {
+    setBrief(t.brief);
+    setTone(t.tone);
+    setErr("");
   }
 
   async function doSend() {
@@ -428,10 +458,19 @@ function Compose({ contacts = [], onSent }) {
       {showCc
         ? <RecipientInput label="Cc" value={cc} onChange={setCc} contacts={contacts} placeholder="Add people to copy" />
         : <button type="button" className="cm-linkbtn cm-addcc" onClick={() => setShowCc(true)}>+ Add Cc</button>}
+      <div className="cm-templates" aria-label="Quick templates">
+        <span className="cm-templates-label">Templates</span>
+        {TEMPLATES.map((t) => (
+          <button key={t.id} type="button" className="cm-template" onClick={() => applyTemplate(t)}>{t.label}</button>
+        ))}
+      </div>
       <div className="cm-ai">
         <input className="cm-ai-in" value={brief} onChange={(e) => setBrief(e.target.value)}
-          placeholder="Keywords for an AI draft — e.g. remind AVI 2A, lab report due tomorrow, polite"
+          placeholder="Keywords for an AI draft — e.g. absent 3 days, parent meeting friday 10am, polite"
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); draft(); } }} />
+        <select className="cm-tone" value={tone} onChange={(e) => setTone(e.target.value)} aria-label="Tone" title="Tone">
+          {TONES.map((t) => <option key={t} value={t}>{t}</option>)}
+        </select>
         <button className="cm-ai-btn" onClick={draft} disabled={drafting || !brief.trim()}>{drafting ? "Drafting…" : "✦ Draft with AI"}</button>
       </div>
       <label className="cm-f">Subject<input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Subject" /></label>
@@ -472,6 +511,13 @@ const CSS = MAIL_PARTS_CSS + `
 .cm-ai-in{flex:1;min-width:0;font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px;outline:none}
 .cm-ai-in:focus{border-color:var(--accent)}
 .cm-ai-btn{flex:none;font-family:var(--sans);font-size:12.5px;font-weight:700;border:none;border-radius:8px;padding:9px 14px;background:var(--accent);color:#fff;cursor:pointer}
+.cm-templates{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.cm-templates-label{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.cm-template{font-family:var(--sans);font-size:12px;font-weight:600;color:#4a1220;background:#fdf6e0;border:1px solid var(--line-2);border-radius:999px;padding:6px 12px;cursor:pointer;transition:.14s}
+.cm-template:hover{border-color:#c9a227;background:#f7ecd2}
+.cm-tone{flex:none;max-width:170px;font-family:var(--sans);font-size:12.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 8px;outline:none}
+.cm-tone:focus{border-color:var(--accent)}
+@media(max-width:640px){.cm-ai{flex-wrap:wrap}.cm-tone{max-width:none;flex:1}}
 .cm-ai-btn:disabled{opacity:.5;cursor:default}
 .cm-confirm-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:11px 13px;font-size:13.5px}
 .cm-confirm-btns{display:flex;gap:8px;margin-left:auto}

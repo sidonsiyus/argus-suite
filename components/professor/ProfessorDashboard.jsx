@@ -4,7 +4,8 @@
  * Instructor Console — maroon + gold university ERP facelift (2026-12-17, mock v4).
  * Deep maroon app bar (#4a1220) with gold rule (#c9a227), cream text,
  * left vertical menu tree, breadcrumb, clean light content area.
- * Main Menu: Dashboard, Attendance, Marks Entry, Notes & Subjects, Timetable.
+ * Main Menu: Dashboard, Attendance, Marks Entry, Notes & Subjects, Timetable,
+ * Mentor (Mentor OS merged 2026-12-17; full app remains at /mentor-os).
  * Reports: Attendance %, Absentee List, Class Report (existing report /
  * analytics / absentee-mailer / export tools preserved under these entries).
  * Dropped from nav (files left in repo): Ticker, Tickets, Coordinator,
@@ -19,6 +20,7 @@ import NotesTool from "@/components/professor/NotesTool";
 import AttendanceMark from "@/components/professor/AttendanceMark";
 import AttendanceTool from "@/components/professor/AttendanceTool";
 import MarksTool from "@/components/professor/MarksTool";
+import MentorTool from "@/components/professor/MentorTool";
 
 const MENU = [
   { group: "Main Menu", items: [
@@ -27,6 +29,7 @@ const MENU = [
     { id: "marks", label: "Marks Entry" },
     { id: "notes", label: "Notes & Subjects" },
     { id: "timetable", label: "Timetable" },
+    { id: "mentor", label: "Mentor" },
   ]},
   { group: "Reports", items: [
     { id: "report-pct", label: "Attendance %" },
@@ -206,6 +209,7 @@ export default function ProfessorDashboard({ session }) {
           {tab === "marks" && <div className="ic-view"><MarksTool key={refreshKey} /></div>}
           {tab === "notes" && <div className="ic-view"><NotesTool key={refreshKey} /></div>}
           {tab === "timetable" && <div className="ic-view"><ScheduleTool key={refreshKey} onSaved={reloadToday} /></div>}
+          {tab === "mentor" && <div className="ic-view"><MentorTool key={refreshKey} session={session} /></div>}
           {tab === "report-pct" && <div className="ic-view"><AttendanceTool key={"pct-" + refreshKey} nav={{ view: "analytics", token: 1 }} /></div>}
           {tab === "report-absentees" && <div className="ic-view"><AttendanceTool key={"abs-" + refreshKey} nav={{ view: "report", token: 1 }} /></div>}
           {tab === "report-class" && <div className="ic-view"><AttendanceTool key={"cls-" + refreshKey} nav={{ view: "roster", token: 1 }} /></div>}
