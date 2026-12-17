@@ -39,6 +39,7 @@ const pctOf = (n, d) => (d ? Math.round((n / d) * 100) : 0);
 
 const EVENT_LABEL = {
   identify: "Identified on device",
+  overview_view: "Viewed overview",
   session_open: "Opened session",
   session_complete: "Completed session",
   quiz: "Knowledge check",
@@ -101,10 +102,35 @@ function derive(data) {
     return {
       ...st,
       perUnit,
+      // Viewed (opened) is first-class: a student who viewed 10 sessions
+      // but completed 0 is active, and the table must say so.
+      viewed: st.openedSessions.size,
       overall: pctOf(st.completed.size, SESSION_COUNT),
       quizAvg: st.quizTotal ? pctOf(st.quizScore, st.quizTotal) : null,
     };
   });
+
+  // Recent activity feed: latest identified events, views included —
+  // not just completions. Events arrive newest-first from the RPC.
+  const nameByReg = new Map(students.map((s) => [s.reg_no, s.name]));
+  const recent = events.slice(0, 40).map((ev) => ({
+    ...ev,
+    studentName: nameByReg.get(ev.reg_no) || ev.reg_no,
+  }));
+
+  // Anonymous aggregate usage (students who haven't identified yet).
+  const anon = data?.anon || null;
+  const anonByType = Object.fromEntries(
+    (anon?.by_type || []).map((t) => [t.type, t]));
+  const anonTotal = anon?.events_total || 0;
+  // Most-viewed including anonymous opens (RPC-combined); fall back to
+  // identified-only derivation if an older payload has no anon block.
+  const mostViewedCombined = (anon?.most_viewed || []).map((v) => ({
+    sid: v.session_id,
+    opens: Number(v.opens) || 0,
+    anonOpens: Number(v.anon_opens) || 0,
+    viewers: Number(v.viewers) || 0,
+  }));
 
   const now = Date.now();
   const todayKey = istDateKey(new Date());
@@ -166,7 +192,11 @@ function derive(data) {
   const inactive = rows.filter((r) =>
     !r.last_active || now - new Date(r.last_active).getTime() >= 7 * DAY || r.openedSessions.size === 0);
 
-  return { rows, activeToday, activeWeek, mostViewed, funnel, weakest, tutorTotal: tutorEvents.length, tutorWeek, tutorDays, tutorTop, inactive };
+  return {
+    rows, activeToday, activeWeek, recent, anonByType, anonTotal,
+    mostViewed: mostViewedCombined.length ? mostViewedCombined : mostViewed,
+    funnel, weakest, tutorTotal: tutorEvents.length, tutorWeek, tutorDays, tutorTop, inactive,
+  };
 }
 
 function csvCell(v) {
@@ -216,6 +246,7 @@ export default function TeacherDashboard({ adminEmail }) {
         case "section": return (r.section || "").toLowerCase();
         case "quiz": return r.quizAvg ?? -1;
         case "tutor": return r.tutorCount;
+        case "viewed": return r.viewed;
         case "time": return r.seconds;
         case "last": return r.last_active ? new Date(r.last_active).getTime() : 0;
         default: return r.overall;
@@ -240,16 +271,19 @@ export default function TeacherDashboard({ adminEmail }) {
   const exportCsv = () => {
     if (!a) return;
     const head = ["Name", "Register number", "Section",
+      "Sessions viewed", "Session opens", "Time on sessions", "Last active",
       ...UNITS.map((u) => `Unit ${u.code} %`), "Overall %", "Sessions completed",
       "Quiz average %", "Quiz attempts", "Exams attempted", "Tutor questions",
-      "Time on sessions", "PDF downloads", "Lab opens", "First seen", "Last active"];
+      "PDF downloads", "Lab opens", "First seen"];
     const lines = [head.map(csvCell).join(",")];
     for (const r of visibleRows) {
       lines.push([
-        r.name, r.reg_no, r.section, ...r.perUnit, r.overall, r.completed.size,
+        r.name, r.reg_no, r.section,
+        r.viewed, r.opens, fmtDur(r.seconds),
+        r.last_active ? new Date(r.last_active).toISOString() : "",
+        ...r.perUnit, r.overall, r.completed.size,
         r.quizAvg ?? "", r.quizAttempts, r.exams.length, r.tutorCount,
-        fmtDur(r.seconds), r.pdfCount, r.labCount,
-        fmtDate(r.first_seen), r.last_active ? new Date(r.last_active).toISOString() : "",
+        r.pdfCount, r.labCount, fmtDate(r.first_seen),
       ].map(csvCell).join(","));
     }
     const blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
@@ -293,21 +327,40 @@ export default function TeacherDashboard({ adminEmail }) {
 
         {a && a.rows.length === 0 && (
           <div className="ptd-empty">
-            <b>No students yet.</b>
+            <b>No registered students yet.</b>
             <p>When students open <a href="/propulsion">/propulsion</a> and enter their name and register
-            number, their activity will appear here. Students who skip the prompt are not tracked.</p>
+            number, their named activity will appear here. Until then, usage still shows below as
+            anonymous counts — views and tutor questions with no name attached.</p>
           </div>
         )}
 
-        {a && a.rows.length > 0 && (
+        {a && (
           <>
             <section className="ptd-stats">
               <div className="ptd-stat"><b>{a.rows.length}</b><span>Registered students</span></div>
               <div className="ptd-stat"><b>{a.activeToday}</b><span>Active today</span></div>
               <div className="ptd-stat"><b>{a.activeWeek}</b><span>Active this week</span></div>
-              <div className="ptd-stat"><b>{Math.round(a.rows.reduce((n, r) => n + r.overall, 0) / a.rows.length)}%</b><span>Average completion</span></div>
+              <div className="ptd-stat"><b>{a.anonByType.overview_view?.today || 0}</b><span>Anonymous visits today</span></div>
+              <div className="ptd-stat"><b>{a.rows.length ? Math.round(a.rows.reduce((n, r) => n + r.overall, 0) / a.rows.length) : 0}%</b><span>Average completion</span></div>
               <div className="ptd-stat"><b>{a.tutorTotal}</b><span>Tutor questions ({a.tutorWeek} this week)</span></div>
               <div className="ptd-stat"><b>{fmtDur(a.rows.reduce((n, r) => n + r.seconds, 0))}</b><span>Total time on sessions</span></div>
+            </section>
+
+            <section className="ptd-card ptd-recent">
+              <h2>Recent activity <small>(latest first — views count, not just completions)</small></h2>
+              {a.recent.length === 0 ? (
+                <p className="ptd-none">No named activity yet. Anonymous usage is counted in the panel below.</p>
+              ) : (
+                <ul className="ptd-feed">
+                  {a.recent.map((ev, i) => (
+                    <li key={i}>
+                      <span className="ptd-feed-when">{fmtWhen(ev.created_at)}</span>
+                      <span className="ptd-feed-who">{ev.studentName}</span>
+                      <span className="ptd-feed-what">{eventText(ev)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
 
             <section className="ptd-grid">
@@ -333,7 +386,7 @@ export default function TeacherDashboard({ adminEmail }) {
                       <li key={v.sid}>
                         <span className="ptd-rank-id">{v.sid}</span>
                         <span className="ptd-rank-t">{SESSION_TITLE[v.sid] || ""}</span>
-                        <span className="ptd-rank-n">{v.opens} opens · {v.viewers} students · {fmtDur(v.seconds)}</span>
+                        <span className="ptd-rank-n">{v.opens} opens{v.anonOpens ? ` (${v.anonOpens} anonymous)` : ""} · {v.viewers} students{v.seconds ? ` · ${fmtDur(v.seconds)}` : ""}</span>
                       </li>
                     ))}
                   </ol>
@@ -375,8 +428,41 @@ export default function TeacherDashboard({ adminEmail }) {
                     `${k === "overview" ? "course overview" : k} (${n})`).join(" · ")}</p>
                 )}
               </div>
+
+              <div className="ptd-card">
+                <h2>Anonymous usage <small>(before students identify — counts only, no names)</small></h2>
+                <table className="ptd-anon">
+                  <thead>
+                    <tr><th></th><th>Today</th><th>7 days</th><th>All time</th></tr>
+                  </thead>
+                  <tbody>
+                    {[
+                      ["overview_view", "Overview visits"],
+                      ["session_open", "Session views"],
+                      ["tutor_question", "Tutor questions"],
+                      ["pdf_download", "PDF downloads"],
+                      ["exam", "Exam attempts"],
+                    ].map(([type, label]) => {
+                      const t = a.anonByType[type] || {};
+                      return (
+                        <tr key={type}>
+                          <td>{label}</td>
+                          <td>{t.today || 0}</td>
+                          <td>{t.week || 0}</td>
+                          <td>{t.total || 0}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+                <p className="ptd-none">
+                  {a.anonTotal} anonymous events in total. Most-viewed sessions
+                  (left) already include anonymous opens.
+                </p>
+              </div>
             </section>
 
+            {a.rows.length > 0 && (
             <section className="ptd-card ptd-class">
               <div className="ptd-class-head">
                 <h2>Class ({visibleRows.length}{search ? ` of ${a.rows.length}` : ""})</h2>
@@ -390,14 +476,15 @@ export default function TeacherDashboard({ adminEmail }) {
                       <th><button onClick={() => toggleSort("name")}>Student{arrow("name")}</button></th>
                       <th><button onClick={() => toggleSort("reg")}>Reg no.{arrow("reg")}</button></th>
                       <th><button onClick={() => toggleSort("section")}>Section{arrow("section")}</button></th>
+                      <th className="num"><button onClick={() => toggleSort("viewed")}>Viewed{arrow("viewed")}</button></th>
+                      <th className="num"><button onClick={() => toggleSort("time")}>Time{arrow("time")}</button></th>
+                      <th><button onClick={() => toggleSort("last")}>Last active{arrow("last")}</button></th>
                       {UNITS.map((u) => (
                         <th key={u.id} className="num"><button onClick={() => toggleSort("unit" + u.id)}>U{u.code}{arrow("unit" + u.id)}</button></th>
                       ))}
                       <th className="num"><button onClick={() => toggleSort("overall")}>Overall{arrow("overall")}</button></th>
                       <th className="num"><button onClick={() => toggleSort("quiz")}>Quiz avg{arrow("quiz")}</button></th>
                       <th className="num"><button onClick={() => toggleSort("tutor")}>Tutor Qs{arrow("tutor")}</button></th>
-                      <th className="num"><button onClick={() => toggleSort("time")}>Time{arrow("time")}</button></th>
-                      <th><button onClick={() => toggleSort("last")}>Last active{arrow("last")}</button></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -408,22 +495,24 @@ export default function TeacherDashboard({ adminEmail }) {
                         <td className="ptd-name">{r.name}</td>
                         <td className="mono">{r.reg_no}</td>
                         <td>{r.section || "—"}</td>
+                        <td className="num"><b>{r.viewed}</b>/{SESSION_COUNT}<span className="ptd-mini-bar"><i style={{ width: pctOf(r.viewed, SESSION_COUNT) + "%" }} /></span></td>
+                        <td className="num">{fmtDur(r.seconds)}</td>
+                        <td>{fmtWhen(r.last_active)}</td>
                         {r.perUnit.map((p, i) => <td key={i} className="num">{p}%</td>)}
                         <td className="num"><b>{r.overall}%</b><span className="ptd-mini-bar"><i style={{ width: r.overall + "%" }} /></span></td>
                         <td className="num">{r.quizAvg == null ? "—" : r.quizAvg + "%"}</td>
                         <td className="num">{r.tutorCount}</td>
-                        <td className="num">{fmtDur(r.seconds)}</td>
-                        <td>{fmtWhen(r.last_active)}</td>
                       </tr>
                     ))}
                     {visibleRows.length === 0 && (
-                      <tr><td colSpan={13} className="ptd-none">No students match “{search}”.</td></tr>
+                      <tr><td colSpan={14} className="ptd-none">No students match “{search}”.</td></tr>
                     )}
                   </tbody>
                 </table>
               </div>
-              <p className="ptd-hint">Tap a student for their timeline, scores and tutor questions.</p>
+              <p className="ptd-hint">Tap a student for their timeline, scores and tutor questions. Viewed = sessions opened, whether completed or not.</p>
             </section>
+            )}
 
             {sel && (
               <section className="ptd-card ptd-detail">
@@ -432,7 +521,7 @@ export default function TeacherDashboard({ adminEmail }) {
                   <button className="ptd-ghost" onClick={() => setSelected(null)}>Close ✕</button>
                 </div>
                 <p className="ptd-sub">
-                  {sel.completed.size}/{SESSION_COUNT} sessions complete ({sel.overall}%) ·
+                  {sel.viewed}/{SESSION_COUNT} sessions viewed · {sel.completed.size} complete ({sel.overall}%) ·
                   {" "}{fmtDur(sel.seconds)} on sessions · {sel.opens} session opens ·
                   {" "}quiz average {sel.quizAvg == null ? "—" : sel.quizAvg + "%"} ({sel.quizAttempts} attempts) ·
                   {" "}{sel.exams.length} exams · {sel.tutorCount} tutor questions ·
@@ -506,6 +595,14 @@ export default function TeacherDashboard({ adminEmail }) {
             average completion {a.rows.length ? Math.round(a.rows.reduce((n, r) => n + r.overall, 0) / a.rows.length) : 0}% ·
             {a.tutorTotal} tutor questions in total ({a.tutorWeek} this week).
           </p>
+          <p>
+            Anonymous usage (before students identify, counts only):
+            {" "}{a.anonByType.overview_view?.total || 0} overview visits ·
+            {" "}{a.anonByType.session_open?.total || 0} session views ·
+            {" "}{a.anonByType.tutor_question?.total || 0} tutor questions ·
+            {" "}{a.anonByType.pdf_download?.total || 0} PDF downloads ·
+            {" "}{a.anonByType.exam?.total || 0} exam attempts, all time.
+          </p>
           <h2>Completion by unit</h2>
           <table>
             <thead><tr><th>Unit</th><th>Started</th><th>Finished unit</th><th>Class average</th><th>All sessions done</th></tr></thead>
@@ -577,6 +674,20 @@ const DASH_CSS = `
 .ptd-stat{background:#15211a;border:1px solid #2c4234;border-radius:14px;padding:16px 18px}
 .ptd-stat b{display:block;font-size:28px;letter-spacing:-.02em;color:#4ade80}
 .ptd-stat span{display:block;margin-top:3px;font-size:12px;color:#8f8078;font-weight:600}
+.ptd-recent{max-width:1280px;margin:14px auto 0}
+.ptd-feed{list-style:none;margin:0;padding:0;max-height:340px;overflow-y:auto}
+.ptd-feed li{display:flex;gap:14px;align-items:baseline;padding:7px 0;border-bottom:1px solid #223128;font-size:13.5px}
+.ptd-feed li:last-child{border-bottom:0}
+.ptd-feed-when{color:#8f8078;font-size:11.5px;font-family:var(--font-mono),ui-monospace,monospace;white-space:nowrap;min-width:118px}
+.ptd-feed-who{color:#4ade80;font-weight:700;white-space:nowrap}
+.ptd-feed-what{color:#c8b9af}
+.ptd-anon{width:100%;border-collapse:collapse;font-size:13.5px}
+.ptd-anon th{text-align:right;color:#22c55e;font-family:var(--font-mono),ui-monospace,monospace;
+  font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid #38503f}
+.ptd-anon th:first-child{text-align:left}
+.ptd-anon td{padding:8px;border-bottom:1px solid #223128;color:#c8b9af;text-align:right;font-variant-numeric:tabular-nums}
+.ptd-anon td:first-child{text-align:left;color:#f4eee9}
+.ptd-anon tr:last-child td{border-bottom:0}
 .ptd-grid{max-width:1280px;margin:14px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .ptd-card{background:#15211a;border:1px solid #2c4234;border-radius:16px;padding:20px 22px}
 .ptd-card h2{margin:0 0 14px;font-size:17px;letter-spacing:-.01em}
@@ -641,6 +752,8 @@ const DASH_CSS = `
 .ptd-print{display:none}
 @media(max-width:900px){
   .ptd-grid,.ptd-detail-grid{grid-template-columns:1fr}
+  .ptd-feed li{flex-wrap:wrap;gap:2px 10px}
+  .ptd-feed-when{min-width:0}
   .ptd-head h1{font-size:26px}
   .ptd-rank-n{white-space:normal;text-align:right}
 }

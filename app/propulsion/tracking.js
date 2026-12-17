@@ -6,10 +6,18 @@
  * skippable — the site works fully without it. The prompt states plainly
  * that the instructor can see activity on this site.
  *
- * Tracking: identified students only, fire-and-forget, batched, never
- * blocks the UI and never throws into it. Events go to
- * POST /api/propulsion/track which validates and stores them via the
- * prop_track() RPC. Anonymous (skipped / not yet identified) = no events.
+ * Tracking: fire-and-forget, batched, never blocks the UI and never
+ * throws into it. Events go to POST /api/propulsion/track which
+ * validates and stores them via the prop_track() RPC.
+ *
+ * Identified students: full activity (views, time, completions, scores,
+ * tutor questions with text) under their name + register number.
+ * Anonymous students (skipped / not yet identified): aggregate usage
+ * counts ONLY — overview views, session opens, tutor-question counts
+ * (no text), PDF downloads, exam attempts (no score) — with no name,
+ * register number or device identifier attached (prop_track_anon RPC).
+ * Events are routed to the anonymous or identified queue at call time,
+ * so identifying later never retroactively names earlier activity.
  */
 import { useEffect, useRef, useState } from "react";
 
@@ -60,37 +68,52 @@ export function validateIdentity(name, regNo, section) {
   return { identity: { name: n, regNo: r, section: s } };
 }
 
-/* ── batched fire-and-forget event queue ── */
-let queue = [];
+/* ── batched fire-and-forget event queues ──
+ * Two queues, routed at call time: identified events carry the student's
+ * name + register number; anonymous events carry nothing identifying.
+ * Keeping them separate means identifying mid-visit never attaches a
+ * name to activity recorded before it. */
+let queue = [];      // identified
+let anonQueue = [];  // anonymous aggregate counts only
 let flushTimer = null;
 let listenersBound = false;
 
-function payload(events) {
-  const id = getIdentity();
-  if (!id) return null;
-  return JSON.stringify({ name: id.name, regNo: id.regNo, section: id.section, events });
+/* The only event types recorded before a student identifies. Everything
+ * else (heartbeat, completions, quiz scores, labs) waits for identity. */
+const ANON_TYPES = new Set([
+  "overview_view", "session_open", "tutor_question", "pdf_download", "exam",
+]);
+
+function send(body, useBeacon) {
+  try {
+    if (useBeacon && navigator.sendBeacon) {
+      navigator.sendBeacon(ENDPOINT, new Blob([body], { type: "application/json" }));
+    } else {
+      fetch(ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+        keepalive: true,
+      }).catch(() => {});
+    }
+  } catch (e) {}
 }
 function flush(useBeacon) {
   if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
-  if (!queue.length) return;
-  const events = queue.slice(0, MAX_BATCH);
-  queue = queue.slice(events.length);
-  const body = payload(events);
-  if (body) {
-    try {
-      if (useBeacon && navigator.sendBeacon) {
-        navigator.sendBeacon(ENDPOINT, new Blob([body], { type: "application/json" }));
-      } else {
-        fetch(ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body,
-          keepalive: true,
-        }).catch(() => {});
-      }
-    } catch (e) {}
+  if (queue.length) {
+    const events = queue.slice(0, MAX_BATCH);
+    queue = queue.slice(events.length);
+    const id = getIdentity();
+    // Identity removed after queueing: drop rather than send unnamed
+    // identified-shaped events or resurrect a forgotten identity.
+    if (id) send(JSON.stringify({ name: id.name, regNo: id.regNo, section: id.section, events }), useBeacon);
   }
-  if (queue.length) scheduleFlush();
+  if (anonQueue.length) {
+    const events = anonQueue.slice(0, MAX_BATCH);
+    anonQueue = anonQueue.slice(events.length);
+    send(JSON.stringify({ anonymous: true, events }), useBeacon);
+  }
+  if (queue.length || anonQueue.length) scheduleFlush();
 }
 function scheduleFlush() {
   if (flushTimer) return;
@@ -105,20 +128,32 @@ function bindLifecycle() {
   window.addEventListener("pagehide", () => flush(true));
 }
 
-/** Queue one activity event. No-op when the student hasn't identified. */
+/** Queue one activity event. Identified students: full event. Anonymous:
+ *  aggregate-count types only, with content stripped (no tutor text, no
+ *  exam score/title — the server strips again as a backstop). */
 export function track(type, fields = {}) {
   try {
-    if (typeof window === "undefined" || !getIdentity()) return;
+    if (typeof window === "undefined") return;
     bindLifecycle();
-    const ev = { type };
-    if (fields.sessionId) ev.session_id = fields.sessionId;
-    if (fields.score != null) ev.score = Math.round(fields.score);
-    if (fields.total != null) ev.total = Math.round(fields.total);
-    if (fields.durationSec != null) ev.duration_sec = Math.max(0, Math.min(300, Math.round(fields.durationSec)));
-    if (fields.detail) ev.detail = String(fields.detail).slice(0, 1000);
-    queue.push(ev);
-    if (queue.length >= MAX_BATCH) flush(false);
-    else scheduleFlush();
+    if (getIdentity()) {
+      const ev = { type };
+      if (fields.sessionId) ev.session_id = fields.sessionId;
+      if (fields.score != null) ev.score = Math.round(fields.score);
+      if (fields.total != null) ev.total = Math.round(fields.total);
+      if (fields.durationSec != null) ev.duration_sec = Math.max(0, Math.min(300, Math.round(fields.durationSec)));
+      if (fields.detail) ev.detail = String(fields.detail).slice(0, 1000);
+      queue.push(ev);
+      if (queue.length >= MAX_BATCH) flush(false);
+      else scheduleFlush();
+    } else if (ANON_TYPES.has(type)) {
+      const ev = { type };
+      if (fields.sessionId && SESSION_RE.test(fields.sessionId)) ev.session_id = fields.sessionId;
+      // Only the PDF file name (identical for every student) survives.
+      if (type === "pdf_download" && fields.detail) ev.detail = String(fields.detail).slice(0, 200);
+      anonQueue.push(ev);
+      if (anonQueue.length >= MAX_BATCH) flush(false);
+      else scheduleFlush();
+    }
   } catch (e) {}
 }
 
@@ -163,6 +198,16 @@ export function useSessionTracking(cur) {
       window.removeEventListener("propulsion-identity", onIdentity);
       beat(true);
     };
+  }, [cur]);
+}
+
+/* ── overview visits ──
+ * Fires overview_view each time the course overview becomes the current
+ * view (identified: named activity; anonymous: aggregate visit count).
+ * Consecutive duplicates are suppressed by the effect dependency. */
+export function useOverviewTracking(cur) {
+  useEffect(() => {
+    if (cur === "home") track("overview_view", {});
   }, [cur]);
 }
 
@@ -246,6 +291,10 @@ export function IdentityGate() {
               No password, and it is remembered on this device.
             </p>
             <p className="prop-id-privacy">Your instructor can see your activity on this site.</p>
+            <p className="prop-id-sub" style={{ marginTop: 8 }}>
+              Until you add your details, only anonymous counts are recorded
+              (page views, tutor questions) — with no name attached.
+            </p>
             <form onSubmit={submit} noValidate>
               <label className="prop-id-lbl">Full name
                 <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ananya Sharma" autoComplete="name" />

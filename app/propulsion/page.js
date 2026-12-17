@@ -14,7 +14,7 @@ import { FullEngineSim, FaultGame, OrderGame } from "./visuals/labs";
 import { QuestionBank, NotesExport } from "./study-tools";
 import { StreakBadges, ExamPlanner } from "./engagement";
 import { Engine3D } from "./engine3d";
-import { IdentityGate, track, useSessionTracking } from "./tracking";
+import { IdentityGate, track, useSessionTracking, useOverviewTracking } from "./tracking";
 import { istDayKey, recordActivity } from "../../lib/propulsion/engagement-logic";
 import ModuleNotes from "../../components/ModuleNotes";
 import { shuffleOptions } from "../../lib/quiz-shuffle";
@@ -101,9 +101,10 @@ export default function GtemBay() {
   }, []);
   const setExamDate = useCallback((d) => setEngage((e) => ({ ...e, examDate: d })), []);
   useEffect(() => { if (mainRef.current) mainRef.current.scrollTop = 0; }, [cur]);
-  /* Teacher-dashboard tracking: session opened + visible-time heartbeat
-     (identified students only; no-op otherwise). */
+  /* Teacher-dashboard tracking: session opened + visible-time heartbeat,
+     overview visits (identified: named; anonymous: aggregate counts). */
   useSessionTracking(loaded ? cur : null);
+  useOverviewTracking(loaded ? cur : null);
 
   const session = useMemo(() => ALL_SESSIONS.find((s) => s.id === cur), [cur]);
   const idx = useMemo(() => ALL_SESSIONS.findIndex((s) => s.id === cur), [cur]);
