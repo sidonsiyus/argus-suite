@@ -8,13 +8,22 @@ export async function updateSession(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
+  // Mentor OS merged into the Instructor Console Mentor tab (2026-12-17):
+  // the standalone app and its separate login are retired. Every
+  // /mentor-os URL lands on home, where the instructor login/console lives.
+  if (pathname === "/mentor-os" || pathname.startsWith("/mentor-os/")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
   // Argus Workspace: only the admin portal is protected. Booking is
   // guest-only (name + email); /workspace/booking/<code> uses a token.
   const cwProtected = /^\/workspace\/admin(\/|$)/.test(pathname);
 
   // Only run authentication on protected routes
   if (
-    !pathname.startsWith("/mentor-os") &&
     !pathname.startsWith("/appointments/coordinator") &&
     pathname !== "/appointments/login" &&
     !cwProtected
@@ -82,40 +91,6 @@ export async function updateSession(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/appointments/coordinator";
     url.searchParams.delete("redirectTo");
-    return NextResponse.redirect(url);
-  }
-
-  const isAuthRoute = pathname.startsWith("/mentor-os/login");
-
-  // If mentor is not authenticated, redirect to /mentor-os/login
-  if (
-    !user &&
-    !isAuthRoute &&
-    (pathname === "/mentor-os" ||
-      pathname.startsWith("/mentor-os/dashboard") ||
-      pathname.startsWith("/mentor-os/analytics") ||
-      pathname.startsWith("/mentor-os/roadmaps") ||
-      pathname.startsWith("/mentor-os/students") ||
-      pathname.startsWith("/mentor-os/sessions") ||
-      pathname.startsWith("/mentor-os/calendar") ||
-      pathname.startsWith("/mentor-os/resources") ||
-      pathname.startsWith("/mentor-os/internships") ||
-      pathname.startsWith("/mentor-os/achievements") ||
-      pathname.startsWith("/mentor-os/groups"))
-  ) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/mentor-os/login";
-    if (pathname !== "/mentor-os") {
-      url.searchParams.set("redirect", pathname);
-    }
-    return NextResponse.redirect(url);
-  }
-
-  // If authenticated user visits /mentor-os/login, redirect to /mentor-os/dashboard
-  if (user && isAuthRoute) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/mentor-os/dashboard";
-    url.searchParams.delete("redirect");
     return NextResponse.redirect(url);
   }
 

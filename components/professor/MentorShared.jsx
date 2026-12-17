@@ -1,0 +1,201 @@
+"use client";
+
+/*
+ * MentorShared — shared constants, small UI pieces and CSS for the Mentor
+ * tab of the Instructor Console (full Mentor OS merge, 2026-12-17).
+ * Maroon + gold ERP style matching the console shell.
+ */
+import { useState } from "react";
+
+export const arr = (v) => (Array.isArray(v) ? v.filter(Boolean) : v ? [v] : []);
+export const today = () => new Date().toISOString().slice(0, 10);
+export const fmtDate = (v) => (v ? String(v).slice(0, 10) : "—");
+export const titleCase = (v) =>
+  String(v || "—").toLowerCase().replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
+export const SESSION_TYPES = ["GENERAL_MENTORING", "CAREER_GUIDANCE", "ACADEMIC_SUPPORT", "CAREER_READINESS", "INTERNSHIP", "PLACEMENT", "SKILL_DEVELOPMENT", "DOCUMENTATION", "FOLLOW_UP", "OTHER"];
+export const SESSION_STATUSES = ["PLANNED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "HISTORICAL"];
+export const MILESTONE_STATUSES = ["NOT_STARTED", "ACTIVE", "SUBMITTED", "UNDER_REVIEW", "COMPLETED", "BLOCKED", "CANCELLED"];
+export const PRIORITIES = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
+export const GROUP_CATEGORIES = ["CAREER", "SKILLS", "READINESS", "DOCUMENTATION", "INTERVIEW", "INTERNSHIP", "ACADEMIC_SUPPORT", "LANGUAGE", "PLACEMENT", "OTHER"];
+export const INTERNSHIP_STATUSES = ["SAVED", "RECOMMENDED", "APPLIED", "INTERVIEW", "SELECTED", "REJECTED", "COMPLETED"];
+export const WORK_MODES = ["ON_SITE", "REMOTE", "HYBRID"];
+export const RESOURCE_TYPES = ["COURSE", "DOCUMENT", "TOOL", "VIDEO", "GUIDE", "OFFICIAL_PORTAL", "CERTIFICATION_PREP"];
+export const ACHIEVEMENT_CATEGORIES = ["CERTIFICATION", "COMPETITION", "PROJECT", "WORKSHOP", "DGCA_EXAM", "ATHLETICS", "LEADERSHIP", "ACADEMIC_HONOR", "OTHER"];
+export const DOC_CATEGORIES = ["RESUME", "PASSPORT", "DRIVING_LICENSE", "PAN_CARD", "AADHAAR_CARD", "DGCA_RESULT", "INTERNSHIP_CERTIFICATE", "INDUSTRIAL_VISIT_CERTIFICATE", "MEDICAL_ASSESSMENT", "OTHER"];
+export const READINESS_FIELDS = [
+  ["resume_status", "Resume"], ["linkedin_status", "LinkedIn"], ["passport_status", "Passport"],
+  ["driving_license_status", "Driving licence"], ["pan_card_status", "PAN card"], ["aadhaar_card_status", "Aadhaar card"],
+];
+export const READINESS_STATES = ["NOT_REPORTED", "AVAILABLE", "VERIFIED"];
+
+export function Empty({ children }) {
+  return <p className="mt-dim" style={{ padding: "10px 2px" }}>{children}</p>;
+}
+
+export function Badge({ children, tone }) {
+  return <span className={`mt-badge${tone ? ` ${tone}` : ""}`}>{children}</span>;
+}
+
+export function statusTone(s) {
+  if (["COMPLETED", "VERIFIED", "SELECTED", "APPROVED", "ACTIVE"].includes(s)) return "ok";
+  if (["BLOCKED", "REJECTED", "CANCELLED"].includes(s)) return "bad";
+  if (["PLANNED", "PENDING", "UNDER_REVIEW", "SUBMITTED", "INTERVIEW"].includes(s)) return "warn";
+  return "";
+}
+
+export function Bar({ value, max = 5, label }) {
+  const pct = value == null ? 0 : Math.max(0, Math.min(100, (value / max) * 100));
+  return (
+    <span className="mt-barwrap">
+      <span className="mt-bar"><span style={{ width: `${pct}%` }} /></span>
+      {label != null && <b className={value != null && value < max * 0.5 ? "mt-low" : ""}>{label}</b>}
+    </span>
+  );
+}
+
+export function Kpi({ k, v, sub }) {
+  return (
+    <div className="mt-kpi">
+      <div className="mt-kpi-v">{v}</div>
+      <div className="mt-card-k" style={{ margin: 0 }}>{k}</div>
+      {sub && <div className="mt-dim">{sub}</div>}
+    </div>
+  );
+}
+
+/* Inline form panel: fields = [{key,label,type:'text|textarea|select|date|number|checkbox|student',options,required,placeholder,rows}]
+   onSave(values) may throw; panel closes on success. */
+export function FormPanel({ title, fields, initial = {}, roster = [], onSave, onClose, saveLabel = "Save" }) {
+  const [vals, setVals] = useState(() => {
+    const o = {};
+    for (const f of fields) o[f.key] = initial[f.key] ?? (f.type === "checkbox" ? false : "");
+    return o;
+  });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const set = (k, v) => setVals((s) => ({ ...s, [k]: v }));
+
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true); setErr("");
+    try { await onSave(vals); onClose(); }
+    catch (ex) { setErr(ex?.message || "Could not save."); setBusy(false); }
+  }
+
+  return (
+    <form className="mt-panel mt-formpanel" onSubmit={submit}>
+      <div className="mt-panel-head">
+        <span className="mt-card-k" style={{ margin: 0 }}>{title}</span>
+        <button type="button" className="mt-link" onClick={onClose}>Close ✕</button>
+      </div>
+      <div className="mt-formgrid">
+        {fields.map((f) => (
+          <label key={f.key} className={`mt-field${f.wide ? " wide" : ""}`}>
+            <span>{f.label}{f.required ? " *" : ""}</span>
+            {f.type === "textarea" ? (
+              <textarea className="mt-input" rows={f.rows || 3} value={vals[f.key]} placeholder={f.placeholder || ""}
+                onChange={(e) => set(f.key, e.target.value)} required={f.required} />
+            ) : f.type === "select" ? (
+              <select className="mt-input" value={vals[f.key]} onChange={(e) => set(f.key, e.target.value)} required={f.required}>
+                <option value="">{f.placeholder || "Select…"}</option>
+                {(f.options || []).map((o) => {
+                  const v = typeof o === "object" ? o.value : o;
+                  const l = typeof o === "object" ? o.label : titleCase(o);
+                  return <option key={v} value={v}>{l}</option>;
+                })}
+              </select>
+            ) : f.type === "student" ? (
+              <select className="mt-input" value={vals[f.key]} onChange={(e) => set(f.key, e.target.value)} required={f.required}>
+                <option value="">Select student…</option>
+                {roster.map((s) => <option key={s.id} value={s.id}>{s.sno}. {s.full_name} ({s.reg_no})</option>)}
+              </select>
+            ) : f.type === "checkbox" ? (
+              <input type="checkbox" checked={!!vals[f.key]} onChange={(e) => set(f.key, e.target.checked)} />
+            ) : (
+              <input className="mt-input" type={f.type || "text"} value={vals[f.key]} placeholder={f.placeholder || ""}
+                min={f.min} max={f.max} step={f.step}
+                onChange={(e) => set(f.key, e.target.value)} required={f.required} />
+            )}
+          </label>
+        ))}
+      </div>
+      {err && <p className="mt-err">{err}</p>}
+      <div className="mt-btnrow">
+        <button className="mt-btn" disabled={busy}>{busy ? "Saving…" : saveLabel}</button>
+        <button type="button" className="mt-btn ghost" onClick={onClose}>Cancel</button>
+      </div>
+    </form>
+  );
+}
+
+export const clean = (vals, keys) => {
+  const o = {};
+  for (const k of keys) {
+    let v = vals[k];
+    if (typeof v === "string") v = v.trim() || null;
+    o[k] = v === undefined ? null : v;
+  }
+  return o;
+};
+
+export const CSS = `
+.mt-wrap{font-family:Inter,system-ui,sans-serif;color:#26221c}
+.mt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.mt-title{font-family:Newsreader,Georgia,serif;font-size:22px;margin:0;color:#4a1220}
+.mt-dim{color:#7a7264;font-size:12.5px;margin:4px 0}
+.mt-err{color:#b03a34;font-size:13px}
+.mt-ok{color:#2e6b34;font-size:13px}
+.mt-subnav{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;border-bottom:2px solid #e5ddcb;padding-bottom:8px}
+.mt-subnav button{background:transparent;border:1px solid #d8c9a3;color:#7a1f33;font-weight:600;font-size:12.5px;padding:7px 12px;border-radius:99px;cursor:pointer;font-family:inherit}
+.mt-subnav button.on{background:#4a1220;color:#f3e9d2;border-color:#4a1220;box-shadow:inset 0 -2px 0 #c9a227}
+.mt-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:14px}
+.mt-card{background:#fff;border:1px solid #e5ddcb;border-top:3px solid #c9a227;border-radius:10px;padding:12px 14px}
+.mt-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.mt-kpi{background:#fff;border:1px solid #e5ddcb;border-top:3px solid #c9a227;border-radius:10px;padding:12px 14px}
+.mt-kpi-v{font-family:Newsreader,Georgia,serif;font-size:26px;color:#4a1220;line-height:1.1}
+.mt-panel{background:#fff;border:1px solid #e5ddcb;border-radius:10px;padding:14px;margin-bottom:14px}
+.mt-panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.mt-card-k{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7a1f33;margin-bottom:8px}
+.mt-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;padding:3px 0}
+.mt-low{color:#b03a34}
+.mt-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.mt-input{border:1px solid #ddd3ba;border-radius:8px;padding:8px 10px;font-size:13px;background:#fff;font-family:inherit;box-sizing:border-box}
+.mt-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.mt-grid{grid-template-columns:1fr}}
+.mt-table-wrap{overflow-x:auto;background:#fff;border:1px solid #e5ddcb;border-radius:10px;margin-bottom:14px}
+.mt-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.mt-table th{background:#4a1220;color:#f3e9d2;text-align:left;padding:8px;white-space:nowrap}
+.mt-table td{padding:7px 8px;border-bottom:1px solid #efe8d8;vertical-align:top}
+.mt-table tbody tr.clickable{cursor:pointer}
+.mt-table tbody tr.clickable:hover{background:#faf5e9}
+.mt-table tr.on{background:#f7ecd2}
+.mt-detail{background:#fff;border:1px solid #e5ddcb;border-radius:10px;padding:14px}
+.mt-name{font-family:Newsreader,Georgia,serif;font-size:18px;margin:0;color:#4a1220}
+.mt-dl{display:grid;grid-template-columns:140px 1fr;gap:5px 10px;font-size:13px;margin:10px 0}
+.mt-dl dt{color:#7a7264}.mt-dl dd{margin:0}
+.mt-barwrap{display:flex;align-items:center;gap:8px;flex:1;min-width:90px}
+.mt-bar{flex:1;height:5px;background:#efe8d8;border-radius:99px;overflow:hidden;display:block}
+.mt-bar span{display:block;height:100%;background:#7a1f33}
+.mt-session{border-left:3px solid #c9a227;background:#faf5e9;border-radius:0 8px 8px 0;padding:8px 10px;font-size:13px;margin-bottom:8px}
+.mt-form{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.mt-formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px}
+.mt-field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#7a7264;font-weight:600}
+.mt-field.wide{grid-column:1/-1}
+.mt-field .mt-input{width:100%}
+.mt-btn{background:#7a1f33;color:#f3e9d2;font-weight:600;border:none;border-bottom:2px solid #c9a227;padding:9px 16px;border-radius:8px;cursor:pointer;font-size:13px;text-decoration:none;display:inline-block;font-family:inherit}
+.mt-btn.ghost{background:transparent;color:#7a1f33;border:1px solid #d8c9a3}
+.mt-btn.small{padding:5px 10px;font-size:12px}
+.mt-btn:disabled{opacity:.6;cursor:default}
+.mt-btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mt-link{background:none;border:none;color:#7a1f33;font-weight:600;cursor:pointer;font-size:12.5px;padding:2px 4px;font-family:inherit}
+.mt-link.danger{color:#b03a34}
+.mt-badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:99px;background:#efe8d8;color:#7a1f33;white-space:nowrap}
+.mt-badge.ok{background:#e2efe0;color:#2e6b34}
+.mt-badge.bad{background:#f7e0de;color:#b03a34}
+.mt-badge.warn{background:#f7ecd2;color:#8a6d1a}
+.mt-stage{border:1px solid #e5ddcb;border-left:3px solid #d8c9a3;border-radius:0 8px 8px 0;padding:10px 12px;margin-bottom:8px;background:#fff}
+.mt-stage.current{border-left-color:#c9a227;background:#faf5e9}
+.mt-check{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:3px 0}
+.mt-warn{background:#f7ecd2;border:1px solid #e0cf9e;border-radius:8px;padding:8px 12px;font-size:12.5px;margin-bottom:12px}
+`;

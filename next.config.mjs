@@ -8,7 +8,19 @@ const nextConfig = {
     return [
       {
         source: "/mentor.html",
-        destination: "/mentor-os",
+        destination: "/",
+        permanent: false,
+      },
+      // Mentor OS merged into the Instructor Console Mentor tab
+      // (2026-12-17): standalone routes + separate login retired.
+      {
+        source: "/mentor-os",
+        destination: "/",
+        permanent: false,
+      },
+      {
+        source: "/mentor-os/:path*",
+        destination: "/",
         permanent: false,
       },
       {
