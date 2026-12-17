@@ -5,10 +5,12 @@
  * Deep maroon app bar (#4a1220) with gold rule (#c9a227), cream text,
  * left vertical menu tree, breadcrumb, clean light content area.
  * Main Menu: Dashboard, Attendance, Marks Entry, Notes & Subjects, Timetable,
- * Mentor (Mentor OS merged 2026-12-17; full app remains at /mentor-os).
+ * Mentor (Mentor OS merged 2026-12-17; full app remains at /mentor-os),
+ * Email (restored 2026-12-17 — coordinator inbox + compose + AI keyword
+ * drafting, reusing CoordinatorTool/mail plumbing).
  * Reports: Attendance %, Absentee List, Class Report (existing report /
  * analytics / absentee-mailer / export tools preserved under these entries).
- * Dropped from nav (files left in repo): Ticker, Tickets, Coordinator,
+ * Dropped from nav (files left in repo): Ticker, Tickets,
  * Jarvis panel, DayClose, checklist rail.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -21,6 +23,7 @@ import AttendanceMark from "@/components/professor/AttendanceMark";
 import AttendanceTool from "@/components/professor/AttendanceTool";
 import MarksTool from "@/components/professor/MarksTool";
 import MentorTool from "@/components/professor/MentorTool";
+import CoordinatorTool from "@/components/professor/CoordinatorTool";
 import CalendarTool from "@/components/professor/CalendarTool";
 
 const MENU = [
@@ -32,6 +35,7 @@ const MENU = [
     { id: "timetable", label: "Timetable" },
     { id: "calendar", label: "Calendar" },
     { id: "mentor", label: "Mentor" },
+    { id: "email", label: "Email" },
   ]},
   { group: "Reports", items: [
     { id: "report-pct", label: "Attendance %" },
@@ -213,6 +217,7 @@ export default function ProfessorDashboard({ session }) {
           {tab === "timetable" && <div className="ic-view"><ScheduleTool key={refreshKey} onSaved={reloadToday} /></div>}
           {tab === "calendar" && <div className="ic-view"><CalendarTool key={refreshKey} onGoto={setTab} /></div>}
           {tab === "mentor" && <div className="ic-view"><MentorTool key={refreshKey} session={session} /></div>}
+          {tab === "email" && <div className="ic-view"><CoordinatorTool key={refreshKey} /></div>}
           {tab === "report-pct" && <div className="ic-view"><AttendanceTool key={"pct-" + refreshKey} nav={{ view: "analytics", token: 1 }} /></div>}
           {tab === "report-absentees" && <div className="ic-view"><AttendanceTool key={"abs-" + refreshKey} nav={{ view: "report", token: 1 }} /></div>}
           {tab === "report-class" && <div className="ic-view"><AttendanceTool key={"cls-" + refreshKey} nav={{ view: "roster", token: 1 }} /></div>}
