@@ -1,5 +1,5 @@
 import "./globals.css";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import BugReport from "@/components/BugReport";
 
@@ -12,6 +12,12 @@ const sans = Inter({
 const mono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
+  display: "swap",
+});
+// Newsreader serif for instructor-console headings (Sid's portal style).
+const display = Newsreader({
+  subsets: ["latin"],
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -46,7 +52,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable} ${display.variable}`}>
       <body>
         {/* apply the saved theme before paint to avoid a flash */}
         <script
