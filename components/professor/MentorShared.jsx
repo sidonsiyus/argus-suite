@@ -66,7 +66,7 @@ export function Kpi({ k, v, sub }) {
 
 /* Inline form panel: fields = [{key,label,type:'text|textarea|select|date|number|checkbox|student',options,required,placeholder,rows}]
    onSave(values) may throw; panel closes on success. */
-export function FormPanel({ title, fields, initial = {}, roster = [], onSave, onClose, saveLabel = "Save" }) {
+export function FormPanel({ title, fields, initial = {}, roster = [], onSave, onClose, saveLabel = "Save", aiAssist = false }) {
   const [vals, setVals] = useState(() => {
     const o = {};
     for (const f of fields) o[f.key] = initial[f.key] ?? (f.type === "checkbox" ? false : "");
@@ -74,13 +74,46 @@ export function FormPanel({ title, fields, initial = {}, roster = [], onSave, on
   });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [keywords, setKeywords] = useState("");
+  const [tone, setTone] = useState("professional and supportive");
+  const [drafting, setDrafting] = useState(false);
+  const [aiMsg, setAiMsg] = useState("");
   const set = (k, v) => setVals((s) => ({ ...s, [k]: v }));
+
+  async function buildWithAi() {
+    if (!keywords.trim() || drafting) return;
+    setDrafting(true); setAiMsg(""); setErr("");
+    try {
+      const { draftEmail } = await import("@/lib/coordinator-mail");
+      const studentName = roster.find((s) => s.id === vals.student_id)?.full_name;
+      const brief = (studentName ? `Student: ${studentName}. ` : "") + keywords.trim();
+      const d = await draftEmail({ brief, tone, mode: "mentor-session" });
+      if (d?.error) throw new Error(d.error);
+      setVals((s) => ({
+        ...s,
+        ...(d.focus_area ? { focus_area: d.focus_area } : {}),
+        ...(d.observations ? { observations: d.observations } : {}),
+        ...(d.student_commitments ? { student_commitments: d.student_commitments } : {}),
+        ...(d.outcome && "outcome" in s ? { outcome: d.outcome } : {}),
+        ...(d.follow_up_notes && "follow_up_notes" in s ? { follow_up_notes: d.follow_up_notes } : {}),
+      }));
+      setAiMsg("AI draft filled below — review and edit before saving.");
+    } catch (ex) {
+      const m = ex?.message || "";
+      setAiMsg(m === "draft_unconfigured"
+        ? "AI drafting isn't configured on the server yet (OPENROUTER_API_KEY) — you can still fill and save manually."
+        : `AI draft failed (${m || "unknown error"}) — you can still fill and save manually.`);
+    } finally { setDrafting(false); }
+  }
 
   async function submit(e) {
     e.preventDefault();
     setBusy(true); setErr("");
     try { await onSave(vals); onClose(); }
-    catch (ex) { setErr(ex?.message || "Could not save."); setBusy(false); }
+    catch (ex) {
+      const detail = [ex?.message, ex?.details, ex?.hint].filter(Boolean).join(" — ");
+      setErr(detail || "Could not save."); setBusy(false);
+    }
   }
 
   return (
@@ -89,6 +122,28 @@ export function FormPanel({ title, fields, initial = {}, roster = [], onSave, on
         <span className="mt-card-k" style={{ margin: 0 }}>{title}</span>
         <button type="button" className="mt-link" onClick={onClose}>Close ✕</button>
       </div>
+      {aiAssist && (
+        <div className="mt-ai-box">
+          <span className="mt-card-k" style={{ margin: 0 }}>✦ AI keywords</span>
+          <div className="mt-ai-row">
+            <input className="mt-input" style={{ flex: "1 1 220px" }} value={keywords}
+              placeholder="Keywords, e.g. low attendance, discussed ATC prep, agreed weekly study plan"
+              onChange={(e) => setKeywords(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); buildWithAi(); } }} />
+            <select className="mt-input" style={{ flex: "0 1 200px" }} value={tone} onChange={(e) => setTone(e.target.value)} aria-label="Tone">
+              <option value="professional and supportive">Professional / supportive</option>
+              <option value="polite and concerned">Polite / concerned</option>
+              <option value="formal">Formal</option>
+              <option value="firm and supportive">Firm / supportive</option>
+              <option value="short and direct">Short / direct</option>
+            </select>
+            <button type="button" className="mt-btn small" disabled={drafting || !keywords.trim()} onClick={buildWithAi}>
+              {drafting ? "Building…" : "✦ Build with AI"}
+            </button>
+          </div>
+          {aiMsg && <p className="mt-dim" style={{ margin: "6px 0 0" }}>{aiMsg}</p>}
+        </div>
+      )}
       <div className="mt-formgrid">
         {fields.map((f) => (
           <label key={f.key} className={`mt-field${f.wide ? " wide" : ""}`}>
@@ -196,6 +251,9 @@ textarea.mt-input{resize:vertical}
 .mt-session{border-left:3px solid #c9a227;background:var(--panel-2);border-radius:0 8px 8px 0;padding:8px 10px;font-size:13px;margin-bottom:8px;overflow-wrap:anywhere;min-width:0}
 .mt-form{display:flex;flex-direction:column;gap:8px;margin-top:12px;min-width:0}
 .mt-formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px;margin-bottom:10px}
+.mt-ai-box{border:1px dashed #c9a227;border-radius:10px;padding:10px 12px;margin-bottom:12px;background:var(--panel-2,var(--panel));min-width:0}
+.mt-ai-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;min-width:0}
+.mt-ai-row .mt-input{min-width:0}
 .mt-field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim);font-weight:600;min-width:0}
 .mt-field.wide{grid-column:1/-1}
 .mt-field .mt-input{width:100%}

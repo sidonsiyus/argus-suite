@@ -35,8 +35,18 @@ export async function POST(request) {
     'Return ONLY strict JSON: {"subject": "...", "body": "..."} with no markdown and no code fence.',
   ];
 
+  const isMentorSession = body?.mode === "mentor-session";
   let system, user;
-  if (isReply) {
+  if (isMentorSession) {
+    system = [
+      "You write mentor session notes for Siddarth J, an Assistant Professor and class mentor at Vels University (aviation department), from the keywords he gives.",
+      "Do NOT invent facts, names, dates, numbers or commitments that are not in the keywords.",
+      `Tone: ${tone}.`,
+      'Return ONLY strict JSON: {"focus_area": "...", "observations": "...", "student_commitments": "...", "outcome": "...", "follow_up_notes": "..."} with no markdown and no code fence.',
+      "focus_area: short title (under 8 words). observations: 2-4 sentences on what was discussed/observed. student_commitments: concrete plan of action as short lines. outcome: one sentence, or empty string if unknown. follow_up_notes: one sentence, or empty string if none implied.",
+    ].join(" ");
+    user = `Mentor session keywords: ${brief}`;
+  } else if (isReply) {
     system = [
       ...baseRules,
       "You are writing a REPLY to the email provided between <email> tags.",
@@ -80,6 +90,22 @@ export async function POST(request) {
     const data = await r.json();
     const content = data?.choices?.[0]?.message?.content || "";
     const cleaned = content.replace(/```(json)?/gi, "").trim();
+    if (isMentorSession) {
+      let parsed = {};
+      try {
+        const a = cleaned.indexOf("{"), b = cleaned.lastIndexOf("}");
+        parsed = JSON.parse(a !== -1 && b !== -1 ? cleaned.slice(a, b + 1) : cleaned);
+      } catch { parsed = { observations: cleaned }; }
+      const out = {
+        focus_area: String(parsed.focus_area || "").trim(),
+        observations: String(parsed.observations || "").trim(),
+        student_commitments: String(parsed.student_commitments || "").trim(),
+        outcome: String(parsed.outcome || "").trim(),
+        follow_up_notes: String(parsed.follow_up_notes || "").trim(),
+      };
+      if (!out.focus_area && !out.observations) return Response.json({ error: "empty_draft" }, { status: 502 });
+      return Response.json(out);
+    }
     let subject = "", bodyText = "";
     try {
       const a = cleaned.indexOf("{"), b = cleaned.lastIndexOf("}");

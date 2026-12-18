@@ -51,15 +51,23 @@ export function SessionsSection({ ctx }) {
 
   async function save(vals) {
     const payload = clean(vals, ["student_id", "session_type", "status", "session_date", "focus_area", "observations", "student_commitments", "outcome", "follow_up_date", "follow_up_notes"]);
+    if (!payload.student_id) throw new Error("Pick a student first.");
     payload.session_type = payload.session_type || "GENERAL_MENTORING";
     payload.status = payload.status || "COMPLETED";
     payload.session_date = payload.session_date || today();
-    payload.observations = payload.observations || (payload.status === "PLANNED" ? "Scheduled session." : "");
-    if (!payload.observations) throw new Error("Observations are required for a completed session.");
+    payload.focus_area = payload.focus_area || "General mentoring";
+    payload.observations = payload.observations || (payload.status === "PLANNED" ? "Scheduled session." : "Mentor session held.");
     payload.duration_minutes = Number(vals.duration_minutes) || 30;
     payload.scheduled_at = vals.scheduled_at ? new Date(vals.scheduled_at).toISOString() : null;
     if (form === "new") {
-      await must(supabase.from("sessions").insert({ ...payload, mentor_id: me }));
+      // Resolve mentor id at save time — never rely on a possibly-stale prop.
+      let mentorId = me;
+      if (!mentorId) {
+        const { data } = await supabase.auth.getUser();
+        mentorId = data?.user?.id || null;
+      }
+      if (!mentorId) throw new Error("Your login session has expired — sign out and sign in again, then log the session.");
+      await must(supabase.from("sessions").insert({ ...payload, mentor_id: mentorId }));
     } else {
       await must(supabase.from("sessions").update(payload).eq("id", form.id));
     }
@@ -82,7 +90,7 @@ export function SessionsSection({ ctx }) {
         <span className="mt-dim">{rows.length} of {d.sessions.length} sessions</span>
       </div>
       {form && (
-        <FormPanel title={form === "new" ? "New mentor session" : "Edit session"} fields={fields} roster={d.roster}
+        <FormPanel title={form === "new" ? "New mentor session" : "Edit session"} fields={fields} roster={d.roster} aiAssist saveLabel="Save session"
           initial={form === "new" ? { session_date: today(), status: "COMPLETED", session_type: "GENERAL_MENTORING", duration_minutes: 30 }
             : { ...form, scheduled_at: form.scheduled_at ? String(form.scheduled_at).slice(0, 16) : "" }}
           onSave={save} onClose={() => setForm(null)} />

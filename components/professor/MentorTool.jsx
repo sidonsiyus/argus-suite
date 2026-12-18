@@ -418,11 +418,21 @@ function Students({ ctx, sel, setSel, setView }) {
     await run(null, "Skill assessment recorded.");
   }
   async function saveSession(vals) {
+    let mentorId = me;
+    if (!mentorId) {
+      const { data } = await supabase.auth.getUser();
+      mentorId = data?.user?.id || null;
+    }
+    if (!mentorId) throw new Error("Your login session has expired — sign out and sign in again, then log the session.");
     await must(supabase.from("sessions").insert({
-      student_id: stu.id, mentor_id: me, session_date: vals.session_date || today(),
-      focus_area: vals.focus_area.trim(), observations: vals.observations.trim(),
+      student_id: stu.id, mentor_id: mentorId, session_date: vals.session_date || today(),
+      focus_area: vals.focus_area?.trim() || "General mentoring",
+      observations: vals.observations?.trim() || "Mentor session held.",
       student_commitments: vals.student_commitments?.trim() || null,
-      follow_up_date: vals.follow_up_date || null, status: "COMPLETED",
+      outcome: vals.outcome?.trim() || null,
+      follow_up_date: vals.follow_up_date || null,
+      follow_up_notes: vals.follow_up_notes?.trim() || null,
+      status: "COMPLETED",
     }));
     await run(null, "Mentor session saved.");
   }
@@ -561,13 +571,15 @@ function Students({ ctx, sel, setSel, setView }) {
                   ]} />
               )}
               {form === "session" && (
-                <FormPanel title="Log mentor session" roster={d.roster} onSave={saveSession} onClose={() => setForm(null)}
+                <FormPanel title="Log mentor session" roster={d.roster} onSave={saveSession} onClose={() => setForm(null)} aiAssist
                   fields={[
                     { key: "session_date", label: "Date", type: "date" },
                     { key: "follow_up_date", label: "Follow-up date", type: "date" },
                     { key: "focus_area", label: "Focus area", required: true, wide: true },
-                    { key: "observations", label: "Observations / remarks", type: "textarea", required: true, wide: true },
+                    { key: "observations", label: "Observations / remarks", type: "textarea", wide: true },
                     { key: "student_commitments", label: "Plan of action / student commitments", type: "textarea", wide: true },
+                    { key: "outcome", label: "Outcome", type: "textarea", wide: true },
+                    { key: "follow_up_notes", label: "Follow-up notes", type: "textarea", wide: true },
                   ]}
                   initial={{ session_date: today() }} saveLabel="Save session" />
               )}
