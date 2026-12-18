@@ -14,7 +14,7 @@
  * generation stays server-side (cookie session + OpenRouter) and is not
  * faked in the console.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase, supabaseConfigured } from "@/lib/supabase";
 import { getRoster } from "@/lib/attendance";
 import { fetchMentorCalendarEvents } from "@/lib/mentor-calendar";
@@ -362,6 +362,21 @@ function Students({ ctx, sel, setSel, setView }) {
   const [careerFilter, setCareerFilter] = useState("all");
   const [form, setForm] = useState(null); // profile|goal|readiness|skill|session
   const [docForm, setDocForm] = useState({ title: "", category: "OTHER", file: null });
+  const detailRef = useRef(null);
+  // The detail panel stacks below the 43-row table at console widths, so a
+  // student click updated it off-screen and looked like nothing happened
+  // (Sid, 2026-12-18). Scroll it into view when it isn't already visible.
+  const scrollToDetail = useCallback(() => {
+    requestAnimationFrame(() => {
+      const el = detailRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.top > window.innerHeight - 120 || r.bottom < 80) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  }, []);
+  useEffect(() => { if (sel) scrollToDetail(); }, [sel, scrollToDetail]);
 
   const careerDist = useMemo(() => {
     const m = {};
@@ -483,7 +498,9 @@ function Students({ ctx, sel, setSel, setView }) {
               {filtered.map((s) => {
                 const avg = avgRating(s.id);
                 return (
-                  <tr key={s.id} className={`clickable${sel === s.id ? " on" : ""}`} onClick={() => { setSel(s.id); setForm(null); }}>
+                  <tr key={s.id} className={`clickable${sel === s.id ? " on" : ""}`} tabIndex={0} title={`Open ${s.full_name}'s mentor profile`}
+                    onClick={() => { setSel(s.id); setForm(null); scrollToDetail(); }}
+                    onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSel(s.id); setForm(null); scrollToDetail(); } }}>
                     <td>{s.sno}</td><td>{s.reg_no}</td><td><b>{s.full_name}</b></td>
                     <td>{goalTitle(s.id)}</td>
                     <td className={avg != null && avg < 2.5 ? "mt-low" : ""}>{avg != null ? avg.toFixed(1) : "—"}</td>
@@ -497,7 +514,7 @@ function Students({ ctx, sel, setSel, setView }) {
           </table>
         </div>
 
-        <div className="mt-detail">
+        <div className="mt-detail" ref={detailRef} style={{ scrollMarginTop: 76 }}>
           {!stu ? <p className="mt-dim">Select a student for their full mentor profile: goal, skills, readiness, documents, sessions, milestones, achievements, internships and AI recommendations.</p> : (
             <>
               <h3 className="mt-name">{stu.full_name}</h3>
@@ -522,7 +539,7 @@ function Students({ ctx, sel, setSel, setView }) {
                 <button className="mt-btn small ghost" onClick={() => setForm(form === "goal" ? null : "goal")}>Edit career goal</button>
                 <button className="mt-btn small ghost" onClick={() => setForm(form === "readiness" ? null : "readiness")}>Edit readiness</button>
                 <button className="mt-btn small ghost" onClick={() => setForm(form === "skill" ? null : "skill")}>Assess skill</button>
-                <button className="mt-btn small" onClick={() => setForm(form === "session" ? null : "session")}>+ Session note</button>
+                <button className="mt-btn small" onClick={() => setForm(form === "session" ? null : "session")}>+ Log session for {stu.full_name.split(" ")[0]}</button>
               </div>
 
               {form === "profile" && (

@@ -5,7 +5,7 @@
  * tab of the Instructor Console (full Mentor OS merge, 2026-12-17).
  * Maroon + gold ERP style matching the console shell.
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export const arr = (v) => (Array.isArray(v) ? v.filter(Boolean) : v ? [v] : []);
 export const today = () => new Date().toISOString().slice(0, 10);
@@ -79,6 +79,12 @@ export function FormPanel({ title, fields, initial = {}, roster = [], onSave, on
   const [drafting, setDrafting] = useState(false);
   const [aiMsg, setAiMsg] = useState("");
   const set = (k, v) => setVals((s) => ({ ...s, [k]: v }));
+  const panelRef = useRef(null);
+  // Opening a form must be visible: it often renders below a long table,
+  // so without this the click looks like it did nothing (Sid, 2026-12-18).
+  useEffect(() => {
+    panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
 
   async function buildWithAi() {
     if (!keywords.trim() || drafting) return;
@@ -117,7 +123,7 @@ export function FormPanel({ title, fields, initial = {}, roster = [], onSave, on
   }
 
   return (
-    <form className="mt-panel mt-formpanel" onSubmit={submit}>
+    <form ref={panelRef} className="mt-panel mt-formpanel" onSubmit={submit} style={{ scrollMarginTop: 76 }}>
       <div className="mt-panel-head">
         <span className="mt-card-k" style={{ margin: 0 }}>{title}</span>
         <button type="button" className="mt-link" onClick={onClose}>Close ✕</button>
@@ -161,10 +167,21 @@ export function FormPanel({ title, fields, initial = {}, roster = [], onSave, on
                 })}
               </select>
             ) : f.type === "student" ? (
-              <select className="mt-input" value={vals[f.key]} onChange={(e) => set(f.key, e.target.value)} required={f.required}>
-                <option value="">Select student…</option>
-                {roster.map((s) => <option key={s.id} value={s.id}>{s.sno}. {s.full_name} ({s.reg_no})</option>)}
-              </select>
+              <>
+                <select className="mt-input" value={vals[f.key]} onChange={(e) => set(f.key, e.target.value)} required={f.required} aria-label={f.label}>
+                  <option value="">Select student…</option>
+                  {roster.map((s) => <option key={s.id} value={s.id}>{s.sno}. {s.full_name} ({s.reg_no})</option>)}
+                </select>
+                {vals[f.key] ? (
+                  <span className="mt-selected-note">
+                    ✓ Selected: {roster.find((s) => s.id === vals[f.key])?.full_name || "student"}
+                    {roster.find((s) => s.id === vals[f.key])?.reg_no ? ` (${roster.find((s) => s.id === vals[f.key]).reg_no})` : ""}
+                    {" "}— fill the details below, then save.
+                  </span>
+                ) : (
+                  <span className="mt-dim" style={{ margin: 0 }}>Pick a student to continue.</span>
+                )}
+              </>
             ) : f.type === "checkbox" ? (
               <input type="checkbox" checked={!!vals[f.key]} onChange={(e) => set(f.key, e.target.checked)} />
             ) : (
@@ -236,7 +253,9 @@ textarea.mt-input{resize:vertical}
 .mt-table td .mt-link{text-align:left}
 .mt-table tbody tr.clickable{cursor:pointer}
 .mt-table tbody tr.clickable:hover{background:var(--panel-2)}
-.mt-table tr.on{background:var(--gold-soft)}
+.mt-table tr.on{background:var(--gold-soft);box-shadow:inset 4px 0 0 #7a1f33}
+.mt-table tr.on td{font-weight:600}
+.mt-selected-note{color:#2e6b34;font-size:12.5px;font-weight:600;overflow-wrap:anywhere}
 .mt-detail{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0;overflow-wrap:anywhere}
 .mt-detail input[type=file]{max-width:100%;min-width:0}
 .mt-name{font-family:Newsreader,Georgia,serif;font-size:18px;margin:0;color:var(--heading);overflow-wrap:anywhere}
