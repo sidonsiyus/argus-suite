@@ -74,19 +74,19 @@ export default function InstructorLogin({ open, onClose }) {
 }
 
 const CSS = `
-.ilog-ovl{position:fixed;inset:0;z-index:200;background:rgba(29,42,42,.45);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px}
-.ilog{width:100%;max-width:380px;background:#ffffff;border:1px solid #ffe0d1;border-top:4px solid #ff5a3c;border-radius:12px;padding:26px;color:#1d2a2a;font-family:var(--sans);box-shadow:0 12px 32px rgba(180,90,40,.18)}
-.ilog-eyebrow{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#00796b}
-.ilog h2{font-family:var(--serif);font-size:24px;font-weight:700;margin:6px 0 18px;color:#1d2a2a}
-.ilog-note{font-size:13px;color:#5f7370;line-height:1.5}
-.ilog-label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600;color:#33443f;margin-bottom:14px}
-.ilog-input{font-family:var(--sans);font-size:14px;color:#1d2a2a;background:#fffaf6;border:1px solid #f2c4ab;border-radius:10px;padding:10px 12px;outline:none}
-.ilog-input:focus{border-color:#00a896}
-.ilog-err{font-size:12.5px;color:#d92d20;margin-bottom:12px}
+.ilog-ovl{position:fixed;inset:0;z-index:200;background:rgba(31,30,29,.45);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px}
+.ilog{width:100%;max-width:380px;background:#ffffff;border:1px solid #e8e4da;border-top:4px solid #d97757;border-radius:16px;padding:26px;color:#1f1e1d;font-family:var(--sans);box-shadow:0 12px 32px rgba(60,50,35,.16)}
+.ilog-eyebrow{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#c15f3c}
+.ilog h2{font-family:var(--serif);font-size:24px;font-weight:700;margin:6px 0 18px;color:#1f1e1d}
+.ilog-note{font-size:13px;color:#8a8578;line-height:1.5}
+.ilog-label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600;color:#3d3a36;margin-bottom:14px}
+.ilog-input{font-family:var(--sans);font-size:14px;color:#1f1e1d;background:#faf9f5;border:1px solid #d8d2c4;border-radius:12px;padding:10px 12px;outline:none}
+.ilog-input:focus{border-color:#d97757}
+.ilog-err{font-size:12.5px;color:#c0392b;margin-bottom:12px}
 .ilog-cta{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
-.ilog-btn{font-family:var(--sans);font-size:13px;font-weight:600;border-radius:10px;padding:9px 16px;cursor:pointer;border:1px solid #f2c4ab;background:transparent;color:#1d2a2a;transition:.15s}
-.ilog-btn.primary{background:#ff5a3c;border-color:#ff5a3c;color:#ffffff;font-weight:700}
+.ilog-btn{font-family:var(--sans);font-size:13px;font-weight:600;border-radius:999px;padding:9px 18px;cursor:pointer;border:1px solid #d8d2c4;background:transparent;color:#1f1e1d;transition:.15s}
+.ilog-btn.primary{background:#d97757;border-color:#d97757;color:#ffffff;font-weight:700}
 .ilog-btn.primary:hover:not(:disabled){filter:brightness(1.06)}
 .ilog-btn.primary:disabled{opacity:.6;cursor:default}
-.ilog-btn.ghost:hover{border-color:#00a896;color:#00796b}
+.ilog-btn.ghost:hover{border-color:#d97757;color:#c15f3c}
 `;

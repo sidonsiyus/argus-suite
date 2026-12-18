@@ -393,7 +393,7 @@ const CSS = `
 .am-tbtn:hover:not(:disabled){background:var(--panel-2);color:var(--ink)}
 .am-tbtn.on.present{background:var(--green);color:var(--on-bright)}
 .am-tbtn.on.unauth{background:var(--red);color:#fff}
-.am-tbtn.on.late{background:#fff4cc;color:#8a6d00}
+.am-tbtn.on.late{background:var(--gold-soft);color:var(--gold-ink)}
 .am-tbtn.on.od{background:var(--teal);color:#ffffff}
 .am-tbtn:disabled{opacity:.55;cursor:default}
 .am-cat{margin-left:8px;border:1px solid var(--line-2);border-radius:7px;padding:8px 6px;font-size:12.5px;background:var(--panel);color:var(--ink)}

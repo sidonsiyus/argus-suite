@@ -3,7 +3,7 @@
  * SME Dashboard — Propulsion teacher dashboard merged into the instructor
  * console (2026-12-18, Sid: "add propulsion teacher dashboard here, just
  * name it as SME dashboard"). Reuses app/propulsion/teacher/dashboard.js
- * in embedded mode: same prop_dashboard() RPC + analytics, ERP maroon+gold
+ * in embedded mode: same prop_dashboard() RPC + analytics, Claude-style
  * styling that follows console light/dark variables. Standalone
  * /propulsion/teacher route unchanged.
  */

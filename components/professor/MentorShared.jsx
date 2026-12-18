@@ -285,14 +285,14 @@ textarea.mt-input{resize:vertical}
 .mt-link{background:none;border:none;color:var(--accent-ink);font-weight:600;cursor:pointer;font-size:12.5px;padding:2px 4px;font-family:inherit;overflow-wrap:anywhere;max-width:100%}
 .mt-link.danger{color:var(--red)}
 .mt-badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:99px;background:var(--bg-2);color:var(--accent-ink);white-space:nowrap;max-width:100%}
-.mt-badge.ok{background:#e2efe0;color:var(--green)}
+.mt-badge.ok{background:var(--green-soft);color:var(--green)}
 .mt-badge.bad{background:var(--red-soft);color:var(--red)}
-.mt-badge.warn{background:var(--gold-soft);color:#8a6d1a}
+.mt-badge.warn{background:var(--gold-soft);color:var(--gold-ink)}
 .mt-stage{border:1px solid var(--line);border-left:3px solid var(--line-2);border-radius:0 8px 8px 0;padding:10px 12px;margin-bottom:8px;background:var(--panel);min-width:0;overflow-wrap:anywhere}
 .mt-stage select.mt-input{max-width:min(100%,360px)}
 .mt-stage.current{border-left-color:var(--accent2);background:var(--panel-2)}
 .mt-check{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:3px 0;overflow-wrap:anywhere}
 .mt-check>span{min-width:0}
-.mt-warn{background:var(--gold-soft);border:1px solid #e0cf9e;border-radius:8px;padding:8px 12px;font-size:12.5px;margin-bottom:12px;overflow-wrap:anywhere}
+.mt-warn{background:var(--gold-soft);border:1px solid var(--line-2);border-radius:8px;padding:8px 12px;font-size:12.5px;margin-bottom:12px;overflow-wrap:anywhere}
 @media(max-width:640px){.mt-cards,.mt-kpis{grid-template-columns:minmax(0,1fr)}.mt-kpi-v{font-size:23px}.mt-panel,.mt-detail,.mt-card{padding:11px}.mt-tools>input.mt-input{max-width:none;flex-basis:100%}}
 `;

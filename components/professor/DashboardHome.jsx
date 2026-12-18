@@ -294,22 +294,22 @@ export default function DashboardHome({ session, refreshKey = 0, onGoto }) {
 const CSS = `
 .dh{min-width:0}
 .dh-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;
-  background:var(--head-bg);color:#ffffff;border-radius:12px;
+  background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:14px;
   padding:22px 24px;margin-bottom:16px}
 .dh-hero-main{min-width:0}
-.dh-eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.88);margin:0 0 6px}
+.dh-eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink);font-weight:700;margin:0 0 6px}
 .dh-hero h1{font-family:var(--font-display),Georgia,serif;font-size:clamp(28px,4vw,38px);
   font-weight:600;line-height:1.1;margin:0;overflow-wrap:anywhere}
-.dh-sub{margin:8px 0 0;font-size:13px;color:rgba(255,255,255,.92);overflow-wrap:anywhere}
+.dh-sub{margin:8px 0 0;font-size:13px;color:var(--dim);overflow-wrap:anywhere}
 .dh-actions{display:flex;gap:8px;flex-wrap:wrap}
-.dh-act{font-family:var(--sans);font-size:13px;font-weight:600;border-radius:8px;padding:9px 14px;cursor:pointer;
-  border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.18);color:#ffffff;transition:.15s;white-space:nowrap}
-.dh-act:hover{background:rgba(255,255,255,.32)}
-.dh-act.primary{background:var(--bar-bg);border-color:var(--bar-bg);color:var(--bar-ink);font-weight:700}
-.dh-act.primary:hover{background:var(--bar-bg);border-color:var(--bar-bg);filter:brightness(1.08)}
+.dh-act{font-family:var(--sans);font-size:13px;font-weight:600;border-radius:999px;padding:9px 16px;cursor:pointer;
+  border:1px solid var(--line-2);background:var(--panel);color:var(--ink);transition:.15s;white-space:nowrap}
+.dh-act:hover{background:var(--panel-2)}
+.dh-act.primary{background:var(--primary-bg);border-color:var(--primary-bg);color:var(--primary-ink);font-weight:700}
+.dh-act.primary:hover{background:var(--primary-bg);border-color:var(--primary-bg);filter:brightness(1.05)}
 .dh-loading{color:var(--dim);font-size:13.5px;padding:8px 2px}
 .dh-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(235px,100%),1fr));gap:14px;margin-bottom:16px}
-.dh-card{text-align:left;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent2);border-radius:10px;
+.dh-card{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;
   padding:17px 18px;color:var(--ink);transition:.15s;display:flex;flex-direction:column;gap:5px;min-width:0;cursor:pointer;font-family:var(--sans)}
 .dh-card:hover{border-color:var(--line-2);background:var(--panel-2)}
 .dh-k{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent-ink);font-weight:700}
@@ -317,7 +317,7 @@ const CSS = `
 .dh-card small{color:var(--dim);font-size:12.5px;overflow-wrap:anywhere}
 .dh-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}
 @media(max-width:980px){.dh-grid{grid-template-columns:minmax(0,1fr)}}
-.dh-panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;min-width:0}
+.dh-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}
 .dh-panel-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .dh-panel h2{font-family:var(--font-display),Georgia,serif;font-size:21px;font-weight:600;color:var(--heading);margin:0}
 .dh-panel-note{font-size:12.5px;color:var(--dim)}
@@ -327,7 +327,7 @@ const CSS = `
 .dh-bar-wrap{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%}
 .dh-bar-pct{font-size:10.5px;font-weight:700;color:var(--accent-ink);font-variant-numeric:tabular-nums}
 .dh-bar-track{flex:1;width:100%;max-width:34px;display:flex;align-items:flex-end;background:var(--bg-2);border-radius:8px 5px 0 0;min-height:0}
-.dh-bar{width:100%;background:var(--primary-bg);border-top:3px solid var(--accent2);border-radius:8px 5px 0 0}
+.dh-bar{width:100%;background:var(--primary-bg);border-radius:8px 5px 0 0}
 .dh-bar.low{background:var(--red)}
 .dh-bar-day{font-size:10px;color:var(--dim);white-space:nowrap}
 @media(max-width:560px){.dh-bar-day{display:none}.dh-chart{gap:4px}}

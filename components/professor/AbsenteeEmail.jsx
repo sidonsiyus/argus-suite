@@ -415,8 +415,8 @@ const CSS = `
 .ae-count{font-size:13.5px;margin:10px 0}
 .ae-resend{display:flex;gap:8px;align-items:center;font-size:13.5px;background:var(--gold-soft);border:1px solid var(--line-2);border-radius:8px;padding:10px 12px;margin-bottom:12px;cursor:pointer}
 .ae-resend input{accent-color:var(--accent-ink);width:17px;height:17px}
-.ae-err{background:var(--red-soft);border:1px solid #e5b4b0;color:var(--red-ink);border-radius:8px;padding:11px 14px;font-size:13.5px;margin-bottom:12px}
-.ae-status{background:var(--green-soft);border:1px solid #b9dcc4;color:var(--green-ink);border-radius:8px;padding:11px 14px;font-size:13.5px;margin-bottom:12px}
+.ae-err{background:var(--red-soft);border:1px solid var(--line-2);color:var(--red-ink);border-radius:8px;padding:11px 14px;font-size:13.5px;margin-bottom:12px}
+.ae-status{background:var(--green-soft);border:1px solid var(--line-2);color:var(--green-ink);border-radius:8px;padding:11px 14px;font-size:13.5px;margin-bottom:12px}
 .ae-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .ae-confirm{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:var(--red-soft);border:1px solid var(--primary-bg);border-radius:10px;padding:14px;font-size:14px}
 `;

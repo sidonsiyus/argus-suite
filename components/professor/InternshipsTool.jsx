@@ -243,7 +243,7 @@ const CSS = `
 .it-table td{padding:7px 8px;border-bottom:1px solid var(--bg-2);vertical-align:top}
 .it-table tbody tr:hover{background:var(--panel-2)}
 .it-pill{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--bg-2);color:var(--ink-soft)}
-.it-pill.st-ONGOING{background:#e3efe6;color:var(--green)}
+.it-pill.st-ONGOING{background:var(--green-soft);color:var(--green)}
 .it-pill.st-COMPLETED{background:var(--bar-bg);color:var(--bar-ink)}
 .it-pill.st-APPLIED{background:var(--gold-soft);color:var(--gold-ink)}
 .it-pill.st-WITHDRAWN{background:var(--red-soft);color:var(--red)}

@@ -1,9 +1,9 @@
 "use client";
 
 /*
- * Instructor Console — maroon + gold university ERP facelift (2026-12-17, mock v4).
- * Deep maroon app bar (var(--bar-bg)) with gold rule (var(--accent2)), cream text,
- * left vertical menu tree, breadcrumb, clean light content area.
+ * Instructor Console — Claude-style theme (2026-12-18, Sid approved mock):
+ * warm cream, terracotta accent, serif headings, soft rounded panels,
+ * pill buttons/chips; dark = warm charcoal-brown. Left vertical menu.
  * Main Menu: Dashboard, Attendance, Marks Entry, Notes & Subjects, Timetable,
  * Mentor (Mentor OS merged 2026-12-17; full app remains at /mentor-os),
  * Email (restored 2026-12-17 — coordinator inbox + compose + AI keyword
@@ -90,7 +90,7 @@ export default function ProfessorDashboard({ session }) {
       const saved = window.localStorage.getItem("ic_theme");
       if (saved === "dark" || saved === "light") return saved;
     } catch { /* ignore */ }
-    return "light"; // coral+teal light is the default when no saved preference
+    return "light"; // Claude-style light is the default when no saved preference
   });
   // Persisted preference: localStorage immediately, console_settings as the
   // cross-device record (loaded once; toggle writes both).
@@ -195,7 +195,7 @@ export default function ProfessorDashboard({ session }) {
 
       <header className="ic-appbar">
         <div className="ic-brand">
-          <div className="ic-brand-name">Argus</div>
+          <div className="ic-brand-name"><span className="ic-brand-mark" aria-hidden>✳</span> Argus</div>
           <div className="ic-brand-sub">Instructor Console</div>
         </div>
         <div className="ic-topstats" aria-label="Dashboard stats">
@@ -294,92 +294,93 @@ export default function ProfessorDashboard({ session }) {
 const CSS = `
 @keyframes icFade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .ic-root{
-  /* coral + teal light (default, Sid's orange mock 2026-12-18): warm
-     off-white, coral->orange header gradient, teal accents, white panels */
-  --bg:#fffaf6;--bg-2:#ffefe3;--panel:#ffffff;--panel-2:#fff4ec;
-  --rail:#e6f6f3;--rail-line:#cdeeea;
-  --line:#ffe0d1;--line-2:#f2c4ab;
-  --heading:#1d2a2a;--accent-ink:#00796b;--coral-ink:#e64a2e;
-  --gold-soft:#fff4cc;--gold-ink:#8a6d00;
-  --red-soft:#ffe9e7;--red-ink:#d92d20;
-  --green-soft:#e6f7ee;--green-ink:#0a7a42;
-  --ink:#1d2a2a;--ink-soft:#33443f;--dim:#5f7370;--faint:#93a5a1;
-  --accent:#00a896;--accent-soft:rgba(0,168,150,.12);
-  --teal:#00a896;--teal-ink:#00796b;--gold:#ff8a00;--red:#d92d20;--green:#0a7a42;
-  --primary-bg:#ff5a3c;--primary-ink:#ffffff;--accent2:#00a896;--warn:#f5b301;--on-bright:#ffffff;
-  --bar-bg:#00a896;--bar-bg-2:#00796b;--bar-ink:#ffffff;--bar-dim:rgba(255,255,255,.88);
-  --head-bg:linear-gradient(90deg,#ff5a3c,#ff8a00);
+  /* Claude-style light (default, Sid's approved mock 2026-12-18): warm
+     cream, white panels, terracotta accent, serif headings, pill controls */
+  --bg:#faf9f5;--bg-2:#f0eee6;--panel:#ffffff;--panel-2:#f5f3ec;
+  --rail:#f5f3ec;--rail-line:#e8e4da;
+  --line:#e8e4da;--line-2:#d8d2c4;
+  --heading:#1f1e1d;--accent-ink:#c15f3c;--coral-ink:#c15f3c;
+  --gold-soft:#f7ecd9;--gold-ink:#96690f;
+  --red-soft:#f9e8e4;--red-ink:#c0392b;
+  --green-soft:#e7f0e4;--green-ink:#2e7d32;
+  --ink:#1f1e1d;--ink-soft:#3d3a36;--dim:#8a8578;--faint:#a8a294;
+  --accent:#d97757;--accent-soft:rgba(217,119,87,.12);
+  --teal:#6b7c8d;--teal-ink:#55677a;--gold:#d9a441;--red:#c0392b;--green:#2e7d32;
+  --primary-bg:#d97757;--primary-ink:#ffffff;--accent2:#d97757;--warn:#d9a441;--on-bright:#ffffff;
+  --bar-bg:#f0eee6;--bar-bg-2:#e8e4da;--bar-ink:#1f1e1d;--bar-dim:#8a8578;
+  --head-bg:#f0eee6;
   --serif:var(--font-display),Georgia,serif;
-  --shadow-sm:0 1px 3px rgba(180,90,40,.08);--shadow-md:0 4px 14px rgba(180,90,40,.12);
-  --fill-weak:rgba(255,90,60,.05);
-  --topbar-bg:#ff5a3c;--console:#ffffff;--console-ink:#1d2a2a;--grid-line:transparent;
+  --shadow-sm:0 1px 3px rgba(60,50,35,.06);--shadow-md:0 4px 14px rgba(60,50,35,.09);
+  --fill-weak:rgba(217,119,87,.06);
+  --topbar-bg:#faf9f5;--console:#ffffff;--console-ink:#1f1e1d;--grid-line:transparent;
   min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--sans);
 }
-/* ── coral + teal dark: deep warm charcoal, coral/teal accents ── */
+/* ── Claude-style dark: warm charcoal-brown, cream text, terracotta ── */
 .ic-root.ic-dark{
-  --bg:#171310;--bg-2:#241c17;--panel:#211a16;--panel-2:#2a211c;
-  --rail:#1c2422;--rail-line:#2c3a37;
-  --line:#3a2c24;--line-2:#54403a;
-  --ink:#f5ede6;--ink-soft:#e0d2c6;--dim:#b3a294;--faint:#7d6f63;
-  --heading:#fff7ef;--accent-ink:#35c4b5;--coral-ink:#ff9a7a;
-  --accent:#2bb3a3;--accent-soft:rgba(43,179,163,.14);
-  --teal:#2bb3a3;--teal-ink:#35c4b5;--gold:#ff9e45;--red:#ff6b5e;--green:#3ecf8e;
-  --primary-bg:#ff6a4d;--primary-ink:#ffffff;--accent2:#2bb3a3;--warn:#ffc24d;--on-bright:#ffffff;
-  --gold-soft:rgba(255,194,77,.12);--gold-ink:#ffc24d;
-  --red-soft:rgba(255,107,94,.13);--red-ink:#ff9a8f;
-  --green-soft:rgba(62,207,142,.12);--green-ink:#3ecf8e;
-  --bar-bg:#0e6e63;--bar-bg-2:#0a554d;--bar-ink:#eafffb;--bar-dim:rgba(234,255,251,.85);
-  --head-bg:linear-gradient(90deg,#c73e22,#d96a00);
-  --shadow-sm:none;--shadow-md:none;--fill-weak:rgba(255,106,77,.06);
-  --topbar-bg:#c73e22;--console:#211a16;--console-ink:#f5ede6;
+  --bg:#262624;--bg-2:#1f1f1e;--panel:#30302e;--panel-2:#3a3a37;
+  --rail:#1f1f1e;--rail-line:#3a3a37;
+  --line:#3d3d3a;--line-2:#4d4c47;
+  --ink:#f5f3ec;--ink-soft:#e3ded2;--dim:#a8a294;--faint:#7d7a6e;
+  --heading:#faf9f5;--accent-ink:#e8956d;--coral-ink:#e8956d;
+  --accent:#d97757;--accent-soft:rgba(217,119,87,.16);
+  --teal:#93a7ba;--teal-ink:#a9bfd1;--gold:#e3b45c;--red:#e07a6a;--green:#7cb87f;
+  --primary-bg:#d97757;--primary-ink:#ffffff;--accent2:#d97757;--warn:#e3b45c;--on-bright:#ffffff;
+  --gold-soft:rgba(227,180,92,.14);--gold-ink:#e3b45c;
+  --red-soft:rgba(224,122,106,.15);--red-ink:#eda294;
+  --green-soft:rgba(124,184,127,.14);--green-ink:#9ccb9e;
+  --bar-bg:#3a3a37;--bar-bg-2:#30302e;--bar-ink:#f5f3ec;--bar-dim:#a8a294;
+  --head-bg:#30302e;
+  --shadow-sm:none;--shadow-md:none;--fill-weak:rgba(217,119,87,.08);
+  --topbar-bg:#262624;--console:#30302e;--console-ink:#f5f3ec;
   color-scheme:dark;
 }
 .ic-root.ic-dark input,.ic-root.ic-dark select,.ic-root.ic-dark textarea{
   background:var(--panel-2);color:var(--ink);border-color:var(--line-2)}
 .ic-root.ic-dark input::placeholder,.ic-root.ic-dark textarea::placeholder{color:var(--faint)}
-/* ── coral->orange gradient app bar ── */
+/* ── cream app bar, terracotta spark mark, pill stat chips ── */
 .ic-appbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;
-  background:var(--head-bg);color:#ffffff;padding:14px 24px}
+  background:var(--bg);color:var(--ink);padding:12px 24px;border-bottom:1px solid var(--line)}
 .ic-brand{display:flex;align-items:baseline;gap:14px}
-.ic-brand-name{font-family:var(--font-display),Georgia,serif;font-size:24px;font-weight:700;color:#ffffff}
-.ic-brand-sub{font-size:13px;color:rgba(255,255,255,.88)}
+.ic-brand-name{font-family:var(--font-display),Georgia,serif;font-size:24px;font-weight:600;color:var(--heading)}
+.ic-brand-mark{color:var(--accent);font-size:20px}
+.ic-brand-sub{font-size:13px;color:var(--dim)}
 /* top-bar dashboard stat chips */
 .ic-topstats{display:flex;align-items:stretch;gap:8px;margin-left:auto;min-width:0}
 .ic-stat{display:flex;flex-direction:column;justify-content:center;gap:1px;text-align:left;white-space:nowrap;
-  background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);border-radius:10px;
-  padding:6px 12px;color:#ffffff;cursor:pointer;transition:.15s;font-family:var(--sans)}
-.ic-stat:hover{background:rgba(255,255,255,.32)}
-.ic-stat-k{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.88)}
+  background:var(--bg-2);border:1px solid var(--line);border-radius:999px;
+  padding:6px 14px;color:var(--ink);cursor:pointer;transition:.15s;font-family:var(--sans)}
+.ic-stat:hover{border-color:var(--line-2);background:var(--panel-2)}
+.ic-stat-k{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 .ic-stat b{font-size:14.5px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
-.ic-stat-alert{color:#fff3a8;font-size:11.5px;font-weight:700}
+.ic-stat-alert{color:var(--red-ink);font-size:11.5px;font-weight:700}
 @media(max-width:1280px){.ic-stat-hide-md{display:none}}
 @media(max-width:1020px){.ic-stat-hide-sm{display:none}.ic-who{display:none}}
 @media(max-width:720px){.ic-topstats{display:none}}
 .ic-appbar-right{display:flex;align-items:center;gap:16px;flex:none}
-.ic-who{font-size:12.5px;color:rgba(255,255,255,.88)}
-.ic-signout{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);color:#ffffff;border-radius:10px;
-  padding:8px 14px;font-size:13px;font-weight:600;transition:.15s}
-.ic-signout:hover{background:rgba(255,255,255,.32)}
-.ic-refresh{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.2);
-  border:1px solid rgba(255,255,255,.45);color:#ffffff;border-radius:10px;padding:8px 14px;
-  font-size:13px;font-weight:600;transition:.15s;cursor:pointer}
-.ic-refresh:hover:not(:disabled){background:rgba(255,255,255,.32)}
+.ic-who{font-size:12.5px;color:var(--dim)}
+.ic-signout{background:var(--panel);border:1px solid var(--line-2);color:var(--ink);border-radius:999px;
+  padding:8px 16px;font-size:13px;font-weight:600;transition:.15s;cursor:pointer;font-family:var(--sans)}
+.ic-signout:hover{background:var(--panel-2)}
+.ic-refresh{display:inline-flex;align-items:center;gap:7px;background:var(--panel);
+  border:1px solid var(--line-2);color:var(--ink);border-radius:999px;padding:8px 16px;
+  font-size:13px;font-weight:600;transition:.15s;cursor:pointer;font-family:var(--sans)}
+.ic-refresh:hover:not(:disabled){background:var(--panel-2)}
 .ic-refresh:disabled{opacity:.65;cursor:wait}
 .ic-refresh-ic{display:inline-block;font-size:15px;line-height:1}
 .ic-refresh-ic.spin{animation:icSpin .8s linear infinite}
 @keyframes icSpin{to{transform:rotate(360deg)}}
-.ic-refreshed{font-size:11.5px;color:rgba(255,255,255,.88)}
+.ic-refreshed{font-size:11.5px;color:var(--dim)}
 /* ── shell: vertical menu tree + content ── */
 .ic-shell{display:flex;align-items:stretch}
 .ic-rail{position:sticky;top:64px;height:calc(100vh - 64px);width:228px;flex:none;overflow-y:auto;
   background:var(--rail);border-right:1px solid var(--rail-line);padding:20px 14px;display:flex;flex-direction:column;gap:22px}
-.ic-menu-head{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink);
+.ic-menu-head{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);
   padding:0 10px 8px;border-bottom:1px solid var(--rail-line);margin-bottom:8px}
 .ic-rail nav{display:flex;flex-direction:column;gap:2px}
-.ic-tab{text-align:left;background:transparent;border:none;border-left:4px solid transparent;border-radius:8px;
+.ic-tab{text-align:left;background:transparent;border:none;border-left:4px solid transparent;border-radius:10px;
   padding:10px 12px;font-size:14px;font-weight:550;color:var(--ink-soft);transition:.13s}
 .ic-tab:hover{background:var(--panel);color:var(--ink)}
-.ic-tab.on{background:var(--panel);border-left-color:var(--primary-bg);color:var(--coral-ink);font-weight:700}
+.ic-tab.on{background:var(--panel);border-left-color:var(--primary-bg);color:var(--ink);font-weight:650}
 .ic-rail-note{margin-top:auto;font-size:11.5px;line-height:1.6;color:var(--dim);padding:12px 10px 0;border-top:1px solid var(--rail-line)}
 .ic-main{flex:1;min-width:0;padding:22px 30px 18px;max-width:1220px}
 .ic-crumb{font-size:12.5px;color:var(--dim);margin-bottom:18px}
@@ -390,13 +391,13 @@ const CSS = `
 .ic-eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
 .ic-hero h1{font-family:var(--font-display),Georgia,serif;font-size:clamp(30px,4vw,40px);font-weight:600;color:var(--heading);line-height:1.1}
 .ic-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:14px;margin-bottom:16px}
-.ic-card{text-align:left;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent2);border-radius:10px;
+.ic-card{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;
   padding:17px 18px;color:var(--ink);transition:.15s;display:flex;flex-direction:column;gap:5px}
 .ic-card:hover{border-color:var(--line-2);background:var(--panel-2)}
 .ic-card-k{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent-ink);font-weight:700}
 .ic-card b{font-size:19px;font-weight:700;color:var(--heading)}
 .ic-card small{color:var(--dim);font-size:12.5px}
-.ic-panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+.ic-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
 .ic-panel h2{font-family:var(--font-display),Georgia,serif;font-size:21px;font-weight:600;color:var(--heading);margin-bottom:10px}
 .ic-classes{list-style:none;margin:0;padding:0}
 .ic-classes li{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
@@ -406,7 +407,7 @@ const CSS = `
 .ic-tag{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
 .ic-foot{color:var(--faint);font-size:11.5px;padding:32px 0 12px}
 /* ERP buttons (shared with AttendanceMark) */
-.erp-btn{font-family:var(--sans);font-size:13.5px;font-weight:600;border-radius:10px;padding:10px 16px;cursor:pointer;
+.erp-btn{font-family:var(--sans);font-size:13.5px;font-weight:600;border-radius:999px;padding:10px 18px;cursor:pointer;
   border:1px solid var(--line-2);background:var(--panel);color:var(--heading);transition:.15s}
 .erp-btn:hover:not(:disabled){border-color:var(--accent2);background:var(--accent-soft)}
 .erp-btn.sm{padding:7px 11px;font-size:12.5px}
@@ -414,12 +415,12 @@ const CSS = `
 .erp-btn.submit:hover:not(:disabled){background:var(--primary-bg);color:var(--primary-ink);border-color:var(--primary-bg);filter:brightness(1.06)}
 .erp-btn:disabled{opacity:.5;cursor:default}
 /* restyle embedded legacy tools */
-.ic-root .prof-panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px;box-shadow:none}
+.ic-root .prof-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:none}
 .ic-root .prof-panel-h{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .ic-root .prof-panel-h h2{font-family:var(--font-display),Georgia,serif;font-size:26px;font-weight:600;color:var(--heading)}
 .ic-root .prof-chip{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);border:1px solid var(--line-2);border-radius:999px;padding:3px 10px}
 .ic-root .prof-panel-lead{color:var(--dim);font-size:13.5px;line-height:1.55;margin:0 0 16px}
-.ic-root .prof-btn{font-family:var(--sans);font-size:13px;font-weight:600;border-radius:10px;padding:9px 15px;cursor:pointer;
+.ic-root .prof-btn{font-family:var(--sans);font-size:13px;font-weight:600;border-radius:999px;padding:9px 16px;cursor:pointer;
   border:1px solid var(--line-2);background:var(--panel);color:var(--heading);transition:.15s}
 .ic-root .prof-btn:hover:not(:disabled){border-color:var(--accent2);background:var(--accent-soft)}
 .ic-root .prof-btn.primary{background:var(--primary-bg);border-color:var(--primary-bg);color:var(--primary-ink)}
