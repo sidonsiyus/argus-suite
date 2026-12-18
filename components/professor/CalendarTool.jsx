@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { dayKey, prettyDay } from "@/lib/professor";
 import { getCalendarMonth } from "@/lib/calendar";
-import { getDeliverablesRange } from "@/lib/deliverables";
+import { getDeliverablesRange, peekDeliverablesRange, prefetchDeliverablesRange } from "@/lib/deliverables";
 import { addManual, setDone, deleteTask } from "@/lib/tasks";
 
 const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -31,7 +31,8 @@ export default function CalendarTool({ onGoto, refreshKey = 0 }) {
   const [anchor, setAnchor] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
   const [selected, setSelected] = useState(today);
   const [byDay, setByDay] = useState({});
-  const [deliv, setDeliv] = useState(null); // { days, failed } | null = loading
+  const [deliv, setDeliv] = useState(null); // { days, failed } | null = nothing cached yet
+  const [delivLoading, setDelivLoading] = useState(true);
   const [delivError, setDelivError] = useState("");
   const [status, setStatus] = useState("");
   const [newTitle, setNewTitle] = useState("");
@@ -55,13 +56,22 @@ export default function CalendarTool({ onGoto, refreshKey = 0 }) {
   // blocks the rest of the calendar.
   useEffect(() => {
     let live = true;
-    setDeliv(null);
+    // Instant paint from cache (memory/localStorage) while revalidating;
+    // keep previous chips on month change instead of blanking.
+    const peeked = peekDeliverablesRange(from, to);
+    if (peeked) setDeliv(peeked);
+    setDelivLoading(true);
     setDelivError("");
     getDeliverablesRange(from, to, { force: refreshKey > 0 })
-      .then((v) => { if (live) { setDeliv(v); if (v.warning) setDelivError(v.warning); } })
-      .catch((e) => { if (live) { setDeliv({ days: {}, failed: [] }); setDelivError(e?.message || "Could not read the Deliverables sheet."); } });
+      .then((v) => { if (live) { setDeliv(v); setDelivLoading(false); if (v.warning) setDelivError(v.warning); } })
+      .catch((e) => { if (live) { setDelivLoading(false); if (!peeked) setDeliv({ days: {}, failed: [] }); setDelivError(e?.message || "Could not read the Deliverables sheet."); } });
+    // Prefetch adjacent months so ‹ › navigation shows chips instantly.
+    const prev = monthWindow(new Date(anchor.getFullYear(), anchor.getMonth() - 1, 1));
+    const next = monthWindow(new Date(anchor.getFullYear(), anchor.getMonth() + 1, 1));
+    prefetchDeliverablesRange(prev.from, prev.to);
+    prefetchDeliverablesRange(next.from, next.to);
     return () => { live = false; };
-  }, [from, to, refreshKey]);
+  }, [from, to, refreshKey, anchor]);
 
   const move = (n) => setAnchor((a) => new Date(a.getFullYear(), a.getMonth() + n, 1));
   const goToday = () => {
@@ -119,7 +129,7 @@ export default function CalendarTool({ onGoto, refreshKey = 0 }) {
         <span><i className="cal-dot task" /> Task / event</span>
         <span><i className="cal-dot mentor" /> Mentor OS</span>
         <span><i className="cal-dot deliv" /> Deliverables sheet</span>
-        {deliv === null && <span>Loading deliverables…</span>}
+        {delivLoading && <span>{deliv ? "Updating deliverables…" : "Loading deliverables…"}</span>}
         {delivError && <span className="cal-deliv-err">{delivError}</span>}
       </div>
 
@@ -189,7 +199,7 @@ export default function CalendarTool({ onGoto, refreshKey = 0 }) {
         </p>
 
         <h4>Deliverables{selDeliv ? ` · ${selDeliv.filled}/8 slots filled` : ""}</h4>
-        {deliv === null ? (
+        {deliv === null || (delivLoading && !selDeliv && !deliv?.failed?.includes(selected)) ? (
           <p className="cal-empty">Loading from the Deliverables sheet…</p>
         ) : delivError ? (
           <p className="cal-empty">{delivError}</p>
