@@ -17,6 +17,7 @@ const mono = JetBrains_Mono({
 // Newsreader serif for instructor-console headings (Sid's portal style).
 const display = Newsreader({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-display",
   display: "swap",
 });
