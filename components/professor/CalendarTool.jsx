@@ -26,7 +26,7 @@ function monthWindow(anchor) {
   return { cells, from: cells[0].key, to: cells[41].key };
 }
 
-export default function CalendarTool({ onGoto }) {
+export default function CalendarTool({ onGoto, refreshKey = 0 }) {
   const today = dayKey();
   const [anchor, setAnchor] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
   const [selected, setSelected] = useState(today);
@@ -57,11 +57,11 @@ export default function CalendarTool({ onGoto }) {
     let live = true;
     setDeliv(null);
     setDelivError("");
-    getDeliverablesRange(from, to)
+    getDeliverablesRange(from, to, { force: refreshKey > 0 })
       .then((v) => { if (live) setDeliv(v); })
       .catch((e) => { if (live) { setDeliv({ days: {}, failed: [] }); setDelivError(e?.message || "Could not read the Deliverables sheet."); } });
     return () => { live = false; };
-  }, [from, to]);
+  }, [from, to, refreshKey]);
 
   const move = (n) => setAnchor((a) => new Date(a.getFullYear(), a.getMonth() + n, 1));
   const goToday = () => {
@@ -193,6 +193,8 @@ export default function CalendarTool({ onGoto }) {
           <p className="cal-empty">Loading from the Deliverables sheet…</p>
         ) : delivError ? (
           <p className="cal-empty">{delivError}</p>
+        ) : deliv?.failed?.includes(selected) ? (
+          <p className="cal-empty">Couldn’t read this day from the Deliverables sheet — hit Refresh to retry.</p>
         ) : selDeliv ? (
           <ul className="cal-list cal-deliv-list">
             {selDeliv.slots.map((s, i) => (

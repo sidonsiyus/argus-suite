@@ -273,7 +273,7 @@ export default function ProfessorDashboard({ session }) {
           {tab === "marks" && <div className="ic-view"><MarksTool key={refreshKey} /></div>}
           {tab === "notes" && <div className="ic-view"><NotesTool key={refreshKey} /></div>}
           {tab === "timetable" && <div className="ic-view"><ScheduleTool key={refreshKey} onSaved={reloadToday} /></div>}
-          {tab === "calendar" && <div className="ic-view"><CalendarTool key={refreshKey} onGoto={setTab} /></div>}
+          {tab === "calendar" && <div className="ic-view"><CalendarTool key={refreshKey} refreshKey={refreshKey} onGoto={setTab} /></div>}
           {tab === "mentor" && <div className="ic-view"><MentorTool key={refreshKey} session={session} /></div>}
           {tab === "sme" && <div className="ic-view"><SmeDashboard key={refreshKey} session={session} /></div>}
           {tab === "email" && <div className="ic-view"><CoordinatorTool key={refreshKey} /></div>}

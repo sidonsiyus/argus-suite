@@ -17,8 +17,11 @@ import { requireFaculty } from "@/lib/professor-auth";
 const SHEET_ID = "1NAsM732CNXSMwwTayexcZGgwGxHIRBI8Ysywtf-tRwc";
 const FALLBACK_TIMES = ["09.30-10.20", "10.20-11.10", "11.10-12.00", "12.30-1.20", "01.20-2.10", "2.30-3.30", "3.30-4.30", "4.30-5.30"];
 
-// Module-level caches (per serverless instance): tab list 10 min, past days
-// 6 h, today/future 5 min — a month view shouldn't refetch ~22 tabs a click.
+// Module-level caches (per serverless instance): tab list 2 min (so a newly
+// created day tab appears quickly), today/future 60 s, recent past 10 min,
+// older days 6 h. ?fresh=1 (console Refresh) bypasses all of it — Sid
+// reported "no deliverable" on 2026-12-18 while today's row already had
+// 3 slots filled; stale 5-min caches on both tiers were the trap.
 let tabListCache = { at: 0, tabs: null };
 const dayCache = new Map(); // iso -> { at, value }
 
@@ -38,11 +41,13 @@ async function fetchText(url, ms = 10000) {
   }
 }
 
-async function getTabList() {
-  if (tabListCache.tabs && Date.now() - tabListCache.at < 10 * 60 * 1000) return tabListCache.tabs;
+async function getTabList(fresh = false) {
+  if (!fresh && tabListCache.tabs && Date.now() - tabListCache.at < 2 * 60 * 1000) return tabListCache.tabs;
   const html = await fetchText(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/htmlview`, 15000);
-  const tabs = new Set();
-  for (const m of html.matchAll(/name:\s*"(\d{2}\.\d{2}\.\d{4})"/g)) tabs.add(m[1]);
+  const tabs = new Map(); // tab name -> gid
+  for (const m of html.matchAll(/name:\s*"(\d{2}\.\d{2}\.\d{4})"[^}]*?gid:\s*"(-?\d+)"/g)) tabs.set(m[1], m[2]);
+  // Fallback for any tab whose gid didn't parse.
+  for (const m of html.matchAll(/name:\s*"(\d{2}\.\d{2}\.\d{4})"/g)) if (!tabs.has(m[1])) tabs.set(m[1], null);
   if (!tabs.size) throw new Error("could not read sheet tab list");
   tabListCache = { at: Date.now(), tabs };
   return tabs;
@@ -68,27 +73,38 @@ function parseCsv(text) {
   return rows;
 }
 
-async function fetchDay(iso, tab) {
+async function fetchDay(iso, tab, gid, fresh = false) {
   const cached = dayCache.get(iso);
   const todayIso = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
-  const ttl = iso < todayIso ? 6 * 60 * 60 * 1000 : 5 * 60 * 1000;
-  if (cached && Date.now() - cached.at < ttl) return cached.value;
+  const ageDays = Math.round((Date.parse(todayIso) - Date.parse(iso)) / 86400000);
+  const ttl = ageDays <= 0 ? 60 * 1000 : ageDays <= 7 ? 10 * 60 * 1000 : 6 * 60 * 60 * 1000;
+  if (!fresh && cached && Date.now() - cached.at < ttl) return cached.value;
 
-  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`;
-  let text;
-  try {
-    text = await fetchText(url);
-  } catch {
-    text = await fetchText(url); // one retry — gviz occasionally stalls
+  // Prefer export-by-gid (exact tab), fall back to gviz-by-name. Validate the
+  // payload actually is the deliverables grid with Sid's row — a Google
+  // consent/block page must surface as a failed day, never as 0/8.
+  const urls = [];
+  if (gid) urls.push(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${gid}`);
+  urls.push(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`);
+  let rows = null, mine = null, lastErr = null;
+  for (const url of urls) {
+    for (let attempt = 0; attempt < 2 && !mine; attempt++) {
+      try {
+        const parsed = parseCsv(await fetchText(url));
+        const found = parsed.find((r) => /siddarth/i.test(r[1] || ""));
+        if (found && /faculty name/i.test((parsed[0] || [])[1] || "")) { rows = parsed; mine = found; }
+        else lastErr = new Error("unexpected sheet payload");
+      } catch (e) { lastErr = e; }
+    }
+    if (mine) break;
   }
-  const rows = parseCsv(text);
+  if (!mine) throw lastErr || new Error("could not read day tab");
   const header = rows[0] || [];
-  const mine = rows.find((r) => /siddarth/i.test(r[1] || "")) || rows[6] || [];
   const slots = FALLBACK_TIMES.map((fallback, i) => ({
     time: (header[i + 2] || "").trim() || fallback,
     text: (mine[i + 2] || "").trim(),
   }));
-  const value = { tab, slots, filled: slots.filter((s) => s.text).length };
+  const value = { tab, slots, filled: slots.filter((x) => x.text).length };
   dayCache.set(iso, { at: Date.now(), value });
   return value;
 }
@@ -98,6 +114,7 @@ export async function GET(request) {
   if (!gate.ok) return Response.json({ error: gate.error }, { status: gate.status });
 
   const params = new URL(request.url).searchParams;
+  const fresh = params.get("fresh") === "1";
   const from = params.get("from") || "";
   const to = params.get("to") || "";
   const isoRe = /^\d{4}-\d{2}-\d{2}$/;
@@ -111,7 +128,7 @@ export async function GET(request) {
 
   let tabs;
   try {
-    tabs = await getTabList();
+    tabs = await getTabList(fresh);
   } catch (e) {
     return Response.json(
       { error: "sheet_unreadable", detail: "Could not read the Deliverables sheet tab list.", days: {} },
@@ -124,7 +141,7 @@ export async function GET(request) {
     const iso = d.toISOString().slice(0, 10);
     const [y, m, dd] = iso.split("-");
     const tab = `${dd}.${m}.${y}`;
-    if (tabs.has(tab)) wanted.push({ iso, tab });
+    if (tabs.has(tab)) wanted.push({ iso, tab, gid: tabs.get(tab) });
   }
 
   const days = {};
@@ -132,9 +149,9 @@ export async function GET(request) {
   const queue = [...wanted];
   async function worker() {
     while (queue.length) {
-      const { iso, tab } = queue.shift();
+      const { iso, tab, gid } = queue.shift();
       try {
-        days[iso] = await fetchDay(iso, tab);
+        days[iso] = await fetchDay(iso, tab, gid, fresh);
       } catch {
         failed.push(iso);
       }
