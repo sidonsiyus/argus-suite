@@ -34,6 +34,8 @@ import TasksTool from "@/components/professor/TasksTool";
 import SettingsTool from "@/components/professor/SettingsTool";
 import ReportsTool from "@/components/professor/ReportsTool";
 import DashboardHome from "@/components/professor/DashboardHome";
+import SmeDashboard from "@/components/professor/SmeDashboard";
+import { getConsoleSettings, saveConsoleSetting } from "@/lib/console-settings";
 
 const MENU = [
   { group: "Main Menu", items: [
@@ -45,6 +47,7 @@ const MENU = [
     { id: "timetable", label: "Timetable" },
     { id: "calendar", label: "Calendar" },
     { id: "mentor", label: "Mentor" },
+    { id: "sme", label: "SME Dashboard" },
     { id: "internships", label: "Internships" },
     { id: "assistant", label: "AI Assistant" },
     { id: "email", label: "Email" },
@@ -82,6 +85,30 @@ export default function ProfessorDashboard({ session }) {
   const [refreshing, setRefreshing] = useState(false);
   const [lastRefreshed, setLastRefreshed] = useState(null);
   const [topStats, setTopStats] = useState(null); // null = loading
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem("ic_theme");
+      if (saved === "dark" || saved === "light") return saved;
+    } catch { /* ignore */ }
+    try { return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } catch { return "light"; }
+  });
+  // Persisted preference: localStorage immediately, console_settings as the
+  // cross-device record (loaded once; toggle writes both).
+  useEffect(() => {
+    let alive = true;
+    getConsoleSettings().then((cfg) => {
+      if (alive && (cfg.theme === "dark" || cfg.theme === "light")) setTheme(cfg.theme);
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  function toggleTheme() {
+    setTheme((t) => {
+      const next = t === "dark" ? "light" : "dark";
+      try { window.localStorage.setItem("ic_theme", next); } catch { /* ignore */ }
+      saveConsoleSetting("theme", { mode: next }).catch(() => {});
+      return next;
+    });
+  }
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 60_000);
@@ -163,7 +190,7 @@ export default function ProfessorDashboard({ session }) {
   }
 
   return (
-    <div className="ic-root">
+    <div className={"ic-root" + (theme === "dark" ? " ic-dark" : "")}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
 
       <header className="ic-appbar">
@@ -202,6 +229,9 @@ export default function ProfessorDashboard({ session }) {
           {lastRefreshed && (
             <span className="ic-refreshed">Refreshed {lastRefreshed.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", second: "2-digit" })}</span>
           )}
+          <button className="ic-refresh" onClick={toggleTheme} title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={theme === "dark"}>
+            <span aria-hidden>{theme === "dark" ? "☀" : "☾"}</span> {theme === "dark" ? "Light" : "Dark"}
+          </button>
           <button className="ic-refresh" onClick={doRefresh} disabled={refreshing} title="Re-fetch roster, attendance and sheet data">
             <span className={"ic-refresh-ic" + (refreshing ? " spin" : "")} aria-hidden>↻</span>
             {refreshing ? "Refreshing…" : "Refresh"}
@@ -243,6 +273,7 @@ export default function ProfessorDashboard({ session }) {
           {tab === "timetable" && <div className="ic-view"><ScheduleTool key={refreshKey} onSaved={reloadToday} /></div>}
           {tab === "calendar" && <div className="ic-view"><CalendarTool key={refreshKey} onGoto={setTab} /></div>}
           {tab === "mentor" && <div className="ic-view"><MentorTool key={refreshKey} session={session} /></div>}
+          {tab === "sme" && <div className="ic-view"><SmeDashboard key={refreshKey} session={session} /></div>}
           {tab === "email" && <div className="ic-view"><CoordinatorTool key={refreshKey} /></div>}
           {tab === "internships" && <div className="ic-view"><InternshipsTool key={refreshKey} /></div>}
           {tab === "assistant" && <div className="ic-view"><AssistantTool key={refreshKey} /></div>}
@@ -265,6 +296,10 @@ const CSS = `
 .ic-root{
   --bg:#faf6ec;--bg-2:#f3ecdb;--panel:#ffffff;--panel-2:#faf6ec;
   --line:#e6dcc4;--line-2:#d5c69e;
+  --heading:#4a1220;--accent-ink:#7a1f33;
+  --gold-soft:#f7ecd2;--gold-ink:#5c4a12;
+  --red-soft:#f9ecef;--red-ink:#7c1d18;
+  --green-soft:#eef7f0;--green-ink:#14532d;
   --ink:#2b2118;--ink-soft:#4a3d2e;--dim:#7a6a55;--faint:#a08c6d;
   --accent:#7a1f33;--accent-soft:rgba(122,31,51,.08);
   --teal:#7a1f33;--teal-ink:#7a1f33;--gold:#c9a227;--red:#b3261e;--green:#1e7a46;
@@ -273,6 +308,23 @@ const CSS = `
   --topbar-bg:#4a1220;--console:#4a1220;--console-ink:#f3e9d2;--grid-line:transparent;
   min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--sans);
 }
+/* ── dark mode: deep maroon/near-black panels, cream text, gold accents ── */
+.ic-root.ic-dark{
+  --bg:#171013;--bg-2:#241a1e;--panel:#21171b;--panel-2:#1c1317;
+  --line:#3d2c31;--line-2:#574048;
+  --ink:#f3e9d2;--ink-soft:#e3d5bd;--dim:#b8a58e;--faint:#8d7a68;
+  --heading:#f3e9d2;--accent-ink:#e8a0b4;
+  --accent:#e8a0b4;--accent-soft:rgba(232,160,180,.12);
+  --teal:#e8a0b4;--teal-ink:#e8a0b4;--red:#f08a80;--green:#5cc98a;
+  --gold-soft:#33270f;--gold-ink:#e8c96a;
+  --red-soft:#3a1a1e;--red-ink:#f0a49e;
+  --green-soft:#16301f;--green-ink:#8fd9ab;
+  --fill-weak:rgba(243,233,210,.06);
+  color-scheme:dark;
+}
+.ic-root.ic-dark input,.ic-root.ic-dark select,.ic-root.ic-dark textarea{
+  background:var(--panel-2);color:var(--ink);border-color:var(--line-2)}
+.ic-root.ic-dark input::placeholder,.ic-root.ic-dark textarea::placeholder{color:var(--faint)}
 /* ── maroon app bar with gold rule ── */
 .ic-appbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;
   background:#4a1220;color:#f3e9d2;padding:14px 24px;border-bottom:3px solid #c9a227}
@@ -308,56 +360,56 @@ const CSS = `
 /* ── shell: vertical menu tree + content ── */
 .ic-shell{display:flex;align-items:stretch}
 .ic-rail{position:sticky;top:64px;height:calc(100vh - 64px);width:228px;flex:none;overflow-y:auto;
-  background:#fff;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:22px}
-.ic-menu-head{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#7a1f33;
+  background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:22px}
+.ic-menu-head{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-ink);
   padding:0 10px 8px;border-bottom:1px solid var(--line);margin-bottom:8px}
 .ic-rail nav{display:flex;flex-direction:column;gap:2px}
 .ic-tab{text-align:left;background:transparent;border:none;border-left:3px solid transparent;border-radius:0 8px 8px 0;
   padding:10px 12px;font-size:14px;font-weight:550;color:var(--ink-soft);transition:.13s}
 .ic-tab:hover{background:var(--bg-2);color:var(--ink)}
-.ic-tab.on{background:#f7ecd2;border-left-color:#c9a227;color:#4a1220;font-weight:700}
+.ic-tab.on{background:var(--gold-soft);border-left-color:#c9a227;color:var(--heading);font-weight:700}
 .ic-rail-note{margin-top:auto;font-size:11.5px;line-height:1.6;color:var(--dim);padding:12px 10px 0;border-top:1px solid var(--line)}
 .ic-main{flex:1;min-width:0;padding:22px 30px 18px;max-width:1220px}
 .ic-crumb{font-size:12.5px;color:var(--dim);margin-bottom:18px}
 .ic-crumb span{color:var(--faint);margin:0 4px}
-.ic-crumb b{color:#7a1f33}
+.ic-crumb b{color:var(--accent-ink)}
 .ic-view{animation:icFade .25s ease}
 .ic-hero{margin-bottom:22px}
 .ic-eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
-.ic-hero h1{font-family:var(--font-display),Georgia,serif;font-size:clamp(30px,4vw,40px);font-weight:600;color:#4a1220;line-height:1.1}
+.ic-hero h1{font-family:var(--font-display),Georgia,serif;font-size:clamp(30px,4vw,40px);font-weight:600;color:var(--heading);line-height:1.1}
 .ic-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:14px;margin-bottom:16px}
-.ic-card{text-align:left;background:#fff;border:1px solid var(--line);border-top:3px solid #c9a227;border-radius:10px;
+.ic-card{text-align:left;background:var(--panel);border:1px solid var(--line);border-top:3px solid #c9a227;border-radius:10px;
   padding:17px 18px;color:var(--ink);transition:.15s;display:flex;flex-direction:column;gap:5px}
-.ic-card:hover{border-color:var(--line-2);background:#fffdf6}
-.ic-card-k{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:#7a1f33;font-weight:700}
-.ic-card b{font-size:19px;font-weight:700;color:#4a1220}
+.ic-card:hover{border-color:var(--line-2);background:var(--panel-2)}
+.ic-card-k{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent-ink);font-weight:700}
+.ic-card b{font-size:19px;font-weight:700;color:var(--heading)}
 .ic-card small{color:var(--dim);font-size:12.5px}
-.ic-panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px}
-.ic-panel h2{font-family:var(--font-display),Georgia,serif;font-size:21px;font-weight:600;color:#4a1220;margin-bottom:10px}
+.ic-panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+.ic-panel h2{font-family:var(--font-display),Georgia,serif;font-size:21px;font-weight:600;color:var(--heading);margin-bottom:10px}
 .ic-classes{list-style:none;margin:0;padding:0}
-.ic-classes li{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid #eee5d3;font-size:14px}
+.ic-classes li{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
 .ic-classes li:first-child{border-top:none}
-.ic-class-time{font-family:var(--mono);font-size:12px;color:#7a1f33;min-width:104px}
+.ic-class-time{font-family:var(--mono);font-size:12px;color:var(--accent-ink);min-width:104px}
 .ic-class-sub{font-weight:550;flex:1}
 .ic-tag{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
 .ic-foot{color:var(--faint);font-size:11.5px;padding:32px 0 12px}
 /* ERP buttons (shared with AttendanceMark) */
 .erp-btn{font-family:var(--sans);font-size:13.5px;font-weight:600;border-radius:8px;padding:10px 16px;cursor:pointer;
-  border:1px solid var(--line-2);background:#fff;color:#4a1220;transition:.15s}
-.erp-btn:hover:not(:disabled){border-color:#c9a227;background:#fdf6e0}
+  border:1px solid var(--line-2);background:var(--panel);color:var(--heading);transition:.15s}
+.erp-btn:hover:not(:disabled){border-color:#c9a227;background:var(--gold-soft)}
 .erp-btn.sm{padding:7px 11px;font-size:12.5px}
 .erp-btn.submit{background:#4a1220;border-color:#4a1220;color:#f3e9d2;border-bottom:3px solid #c9a227;padding:12px 26px;font-size:14.5px}
 .erp-btn.submit:hover:not(:disabled){background:#5c1829;color:#fff}
 .erp-btn:disabled{opacity:.5;cursor:default}
 /* restyle embedded legacy tools */
-.ic-root .prof-panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;box-shadow:none}
+.ic-root .prof-panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px;box-shadow:none}
 .ic-root .prof-panel-h{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-.ic-root .prof-panel-h h2{font-family:var(--font-display),Georgia,serif;font-size:26px;font-weight:600;color:#4a1220}
-.ic-root .prof-chip{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#7a1f33;border:1px solid var(--line-2);border-radius:999px;padding:3px 10px}
+.ic-root .prof-panel-h h2{font-family:var(--font-display),Georgia,serif;font-size:26px;font-weight:600;color:var(--heading)}
+.ic-root .prof-chip{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);border:1px solid var(--line-2);border-radius:999px;padding:3px 10px}
 .ic-root .prof-panel-lead{color:var(--dim);font-size:13.5px;line-height:1.55;margin:0 0 16px}
 .ic-root .prof-btn{font-family:var(--sans);font-size:13px;font-weight:600;border-radius:8px;padding:9px 15px;cursor:pointer;
-  border:1px solid var(--line-2);background:#fff;color:#4a1220;transition:.15s}
-.ic-root .prof-btn:hover:not(:disabled){border-color:#c9a227;background:#fdf6e0}
+  border:1px solid var(--line-2);background:var(--panel);color:var(--heading);transition:.15s}
+.ic-root .prof-btn:hover:not(:disabled){border-color:#c9a227;background:var(--gold-soft)}
 .ic-root .prof-btn.primary{background:#4a1220;border-color:#4a1220;color:#f3e9d2;border-bottom:3px solid #c9a227}
 .ic-root .prof-btn.primary:hover:not(:disabled){background:#5c1829;color:#fff}
 .ic-root .prof-btn.ghost{background:transparent}

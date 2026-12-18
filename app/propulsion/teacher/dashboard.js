@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { UNITS, ALL_SESSIONS, SESSION_COUNT, COURSE } from "../../../lib/propulsion/curriculum";
 import { createClient } from "@/lib/supabase/client";
+import { supabase as consoleSupabase } from "@/lib/supabase";
 
 const SESSION_TITLE = Object.fromEntries(ALL_SESSIONS.map((s) => [s.id, s.title]));
 const unitOf = (sid) => Number(String(sid || "").split(".")[0]) || 0;
@@ -204,7 +205,7 @@ function csvCell(v) {
   return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 
-export default function TeacherDashboard({ adminEmail }) {
+export default function TeacherDashboard({ adminEmail, embedded = false }) {
   const router = useRouter();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -218,16 +219,23 @@ export default function TeacherDashboard({ adminEmail }) {
     setLoading(true);
     setError("");
     try {
-      const r = await fetch("/api/propulsion/teacher", { cache: "no-store" });
-      if (r.status === 401 || r.status === 403) { router.refresh(); return; }
-      if (!r.ok) throw new Error("load failed");
-      setData(await r.json());
+      if (embedded) {
+        if (!consoleSupabase) throw new Error("not configured");
+        const { data: payload, error: rpcError } = await consoleSupabase.rpc("prop_dashboard");
+        if (rpcError) throw rpcError;
+        setData(payload);
+      } else {
+        const r = await fetch("/api/propulsion/teacher", { cache: "no-store" });
+        if (r.status === 401 || r.status === 403) { router.refresh(); return; }
+        if (!r.ok) throw new Error("load failed");
+        setData(await r.json());
+      }
     } catch (e) {
       setError("Could not load dashboard data. Check your connection and refresh.");
     } finally {
       setLoading(false);
     }
-  }, [router]);
+  }, [router, embedded]);
   useEffect(() => { load(); }, [load]);
 
   const a = useMemo(() => (data ? derive(data) : null), [data]);
@@ -305,20 +313,20 @@ export default function TeacherDashboard({ adminEmail }) {
   }).format(new Date());
 
   return (
-    <div className="ptd">
+    <div className={"ptd" + (embedded ? " ptd-embedded" : "")}>
       <style dangerouslySetInnerHTML={{ __html: DASH_CSS }} />
       <div className="ptd-screen">
         <header className="ptd-head">
           <div>
             <span className="ptd-eyebrow">{COURSE.title} · {COURSE.code}</span>
-            <h1>Teacher dashboard</h1>
+            <h1>{embedded ? "SME Dashboard" : "Teacher dashboard"}</h1>
             <p className="ptd-sub">{COURSE.program} · Instructor {COURSE.instructor} · {SESSION_COUNT} sessions</p>
           </div>
           <div className="ptd-head-actions">
             <button className="ptd-ghost" onClick={load} disabled={loading}>{loading ? "Loading…" : "↻ Refresh"}</button>
             <button className="ptd-ghost" onClick={exportCsv} disabled={!a || !visibleRows.length}>⤓ CSV export</button>
             <button className="ptd-ghost" onClick={() => window.print()} disabled={!a}>⎙ Print class report</button>
-            <button className="ptd-ghost" onClick={signOut}>Sign out{adminEmail ? ` (${adminEmail})` : ""}</button>
+            {!embedded && <button className="ptd-ghost" onClick={signOut}>Sign out{adminEmail ? ` (${adminEmail})` : ""}</button>}
           </div>
         </header>
 
@@ -578,7 +586,7 @@ export default function TeacherDashboard({ adminEmail }) {
           </>
         )}
         <footer className="ptd-foot">
-          <a href="/propulsion">← Propulsion</a>
+          {embedded ? <a href="/propulsion" target="_blank" rel="noreferrer">Open Propulsion module ↗</a> : <a href="/propulsion">← Propulsion</a>}
           {data?.generated_at && <span>Data as of {fmtWhen(data.generated_at)} IST</span>}
         </footer>
       </div>
@@ -768,4 +776,51 @@ const DASH_CSS = `
   .ptd-print th,.ptd-print td{border:1px solid #bbb;padding:6px 9px;text-align:left;font-size:12.5px}
   .ptd-print th{background:#e8f5ec}
 }
+/* ── embedded in instructor console as SME Dashboard: ERP maroon+gold,
+      follows console light/dark CSS variables ── */
+.ptd-embedded{min-height:0;background:transparent;color:var(--ink);padding:0;font-family:var(--sans)}
+.ptd-embedded .ptd-head,.ptd-embedded .ptd-stats,.ptd-embedded .ptd-recent,.ptd-embedded .ptd-grid,
+.ptd-embedded .ptd-class,.ptd-embedded .ptd-detail,.ptd-embedded .ptd-foot,
+.ptd-embedded .ptd-empty,.ptd-embedded .ptd-error{max-width:none}
+.ptd-embedded .ptd-eyebrow{color:var(--accent-ink)}
+.ptd-embedded .ptd-head h1{font-family:var(--font-display),Georgia,serif;color:var(--heading);font-size:28px}
+.ptd-embedded .ptd-sub{color:var(--dim)}
+.ptd-embedded .ptd-ghost{background:var(--panel);border-color:var(--line-2);color:var(--heading)}
+.ptd-embedded .ptd-ghost:hover:not(:disabled){border-color:#c9a227;background:var(--gold-soft);color:var(--heading)}
+.ptd-embedded .ptd-card,.ptd-embedded .ptd-stat,.ptd-embedded .ptd-empty{
+  background:var(--panel);border-color:var(--line);border-radius:10px}
+.ptd-embedded .ptd-stat{border-top:3px solid #c9a227}
+.ptd-embedded .ptd-stat b{color:var(--heading)}
+.ptd-embedded .ptd-stat span,.ptd-embedded .ptd-none,.ptd-embedded .ptd-hint,
+.ptd-embedded .ptd-feed-when,.ptd-embedded .ptd-rank-n,.ptd-embedded .ptd-funnel-row small,
+.ptd-embedded .ptd-card h2 small,.ptd-embedded .ptd-class-head h2 small,
+.ptd-embedded .ptd-unit-lbl,.ptd-embedded .ptd-list li span{color:var(--dim)}
+.ptd-embedded .ptd-card h2,.ptd-embedded .ptd-rank-t,.ptd-embedded .ptd-name,
+.ptd-embedded .ptd-anon td:first-child,.ptd-embedded .ptd-empty b{color:var(--ink)}
+.ptd-embedded .ptd-card h3,.ptd-embedded .ptd-feed-who,.ptd-embedded .ptd-funnel-top span,
+.ptd-embedded .ptd-rank-id,.ptd-embedded .ptd-anon th,.ptd-embedded .ptd-table th button,
+.ptd-embedded .ptd-empty a{color:var(--accent-ink)}
+.ptd-embedded .ptd-feed li,.ptd-embedded .ptd-rank li,.ptd-embedded .ptd-anon td,
+.ptd-embedded .ptd-table td,.ptd-embedded .ptd-list li{border-bottom-color:var(--line)}
+.ptd-embedded .ptd-feed-what,.ptd-embedded .ptd-anon td,.ptd-embedded .ptd-table td,
+.ptd-embedded .ptd-list,.ptd-embedded .ptd-empty{color:var(--ink-soft)}
+.ptd-embedded .ptd-anon th,.ptd-embedded .ptd-table th{border-bottom-color:var(--line-2)}
+.ptd-embedded .ptd-bar{background:var(--bg-2);border-color:var(--line)}
+.ptd-embedded .ptd-bar i{background:linear-gradient(120deg,#e8c96a,#7a1f33)}
+.ptd-embedded .ptd-tutor-col i{background:linear-gradient(180deg,#e8c96a,#7a1f33)}
+.ptd-embedded .ptd-tutor-col span{color:var(--dim)}
+.ptd-embedded .ptd-search{background:var(--panel-2);border-color:var(--line-2);color:var(--ink)}
+.ptd-embedded .ptd-search:focus{border-color:#c9a227}
+.ptd-embedded .ptd-table tbody tr:hover td{background:var(--panel-2)}
+.ptd-embedded .ptd-table tbody tr.sel td{background:var(--gold-soft)}
+.ptd-embedded .ptd-mini-bar{background:var(--bg-2)}
+.ptd-embedded .ptd-mini-bar i{background:#c9a227}
+.ptd-embedded .ptd-detail{border-color:#c9a227}
+.ptd-embedded .ptd-chip{background:var(--panel-2);border-color:var(--line);color:var(--dim)}
+.ptd-embedded .ptd-chip.opened{border-color:var(--accent-ink);color:var(--ink-soft)}
+.ptd-embedded .ptd-chip.done{background:var(--gold-soft);color:var(--gold-ink)}
+.ptd-embedded .ptd-foot,.ptd-embedded .ptd-foot a{color:var(--dim)}
+.ptd-embedded .ptd-foot a:hover{color:var(--accent-ink)}
+.ptd-embedded .ptd-error{background:var(--red-soft);border-color:var(--line-2);color:var(--red-ink)}
+@media print{.ptd-embedded{background:#fff;color:#111}}
 `;

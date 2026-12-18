@@ -202,19 +202,19 @@ export default function ReportsTool({ onGoto }) {
 }
 
 const CSS = `
-.rp-wrap{color:#26221c}
-.rp-title{font-family:Newsreader,Georgia,serif;font-size:22px;margin:0;color:#4a1220}
-.rp-dim{color:#7a7264;font-size:12.5px;margin:4px 0 12px;line-height:1.55}
+.rp-wrap{color:var(--ink)}
+.rp-title{font-family:Newsreader,Georgia,serif;font-size:22px;margin:0;color:var(--heading)}
+.rp-dim{color:var(--dim);font-size:12.5px;margin:4px 0 12px;line-height:1.55}
 .rp-err{color:#b03a34;font-size:13px}.rp-msg{color:#2e7d52;font-size:13px}
-.rp-range{display:flex;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #e6dcc4;border-top:3px solid #c9a227;border-radius:10px;padding:14px;margin-bottom:14px}
-.rp-range label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#4a3d2e}
-.rp-range input,.rp-range select{font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid #d5c69e;border-radius:7px;background:#fffdf6;color:#26221c}
-.rp-group{background:#fff;border:1px solid #e6dcc4;border-radius:10px;padding:16px;margin-bottom:14px}
-.rp-group h3{margin:0 0 10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#7a1f33}
-.rp-item{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #eee5d3}
+.rp-range{display:flex;gap:12px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-top:3px solid #c9a227;border-radius:10px;padding:14px;margin-bottom:14px}
+.rp-range label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--ink-soft)}
+.rp-range input,.rp-range select{font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--line-2);border-radius:7px;background:var(--panel-2);color:var(--ink)}
+.rp-group{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.rp-group h3{margin:0 0 10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink)}
+.rp-item{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
 .rp-item:first-of-type{border-top:none}
 .rp-item-main{flex:1;display:flex;flex-direction:column;min-width:0}
-.rp-item-main b{font-size:13.5px;color:#2b2118}
-.rp-item-main small{font-size:11.5px;color:#7a7264}
+.rp-item-main b{font-size:13.5px;color:var(--ink)}
+.rp-item-main small{font-size:11.5px;color:var(--dim)}
 .rp-links{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 `;

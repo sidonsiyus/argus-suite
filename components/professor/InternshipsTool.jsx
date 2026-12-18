@@ -212,44 +212,44 @@ export default function InternshipsTool() {
 }
 
 const CSS = `
-.it-wrap{font-family:Inter,system-ui,sans-serif;color:#26221c}
+.it-wrap{font-family:Inter,system-ui,sans-serif;color:var(--ink)}
 .it-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.it-title{font-family:Newsreader,Georgia,serif;font-size:22px;margin:0;color:#4a1220}
-.it-dim{color:#7a7264;font-size:12.5px;margin:4px 0}
+.it-title{font-family:Newsreader,Georgia,serif;font-size:22px;margin:0;color:var(--heading)}
+.it-dim{color:var(--dim);font-size:12.5px;margin:4px 0}
 .it-err{color:#b03a34}.it-msg{color:#2e7d52;font-size:13px}
 .it-actions{display:flex;gap:8px;flex-wrap:wrap}
 .it-btn{background:#7a1f33;color:#f3e9d2;font-weight:600;border:none;border-bottom:2px solid #c9a227;
   padding:9px 16px;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit}
-.it-btn.ghost{background:transparent;color:#7a1f33;border:1px solid #d8c9a3}
+.it-btn.ghost{background:transparent;color:var(--accent-ink);border:1px solid var(--line-2)}
 .it-btn:disabled{opacity:.55;cursor:default}
 .it-strip{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.it-stat{flex:1;min-width:110px;background:#fff;border:1px solid #e5ddcb;border-top:3px solid #c9a227;
+.it-stat{flex:1;min-width:110px;background:var(--panel);border:1px solid var(--line);border-top:3px solid #c9a227;
   border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;font-family:inherit}
-.it-stat b{display:block;font-size:20px;color:#4a1220}
-.it-stat span{font-size:11.5px;color:#7a7264}
-.it-stat.on{border-color:#7a1f33;background:#faf5e9}
-.it-form{background:#fff;border:1px solid #e5ddcb;border-radius:10px;padding:14px;margin-bottom:12px}
-.it-form h3{margin:0 0 10px;font-family:Newsreader,Georgia,serif;color:#4a1220}
+.it-stat b{display:block;font-size:20px;color:var(--heading)}
+.it-stat span{font-size:11.5px;color:var(--dim)}
+.it-stat.on{border-color:var(--accent-ink);background:var(--panel-2)}
+.it-form{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.it-form h3{margin:0 0 10px;font-family:Newsreader,Georgia,serif;color:var(--heading)}
 .it-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
-.it-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#7a1f33}
+.it-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--accent-ink)}
 .it-grid label.wide{grid-column:span 2}
-.it-grid input,.it-grid select,.it-input{border:1px solid #ddd3ba;border-radius:8px;padding:8px 10px;
-  font-size:13px;background:#fff;font-family:inherit;color:#26221c;font-weight:400}
+.it-grid input,.it-grid select,.it-input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;
+  font-size:13px;background:var(--panel);font-family:inherit;color:var(--ink);font-weight:400}
 .it-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .it-input.grow{flex:1;min-width:200px}
-.it-table-wrap{overflow-x:auto;background:#fff;border:1px solid #e5ddcb;border-radius:10px}
+.it-table-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .it-table{width:100%;border-collapse:collapse;font-size:12.5px;white-space:nowrap}
 .it-table th{background:#4a1220;color:#f3e9d2;text-align:left;padding:8px}
-.it-table td{padding:7px 8px;border-bottom:1px solid #efe8d8;vertical-align:top}
-.it-table tbody tr:hover{background:#faf5e9}
-.it-pill{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:#efe8d8;color:#4a3d2e}
+.it-table td{padding:7px 8px;border-bottom:1px solid var(--bg-2);vertical-align:top}
+.it-table tbody tr:hover{background:var(--panel-2)}
+.it-pill{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--bg-2);color:var(--ink-soft)}
 .it-pill.st-ONGOING{background:#e3efe6;color:#2e7d52}
 .it-pill.st-COMPLETED{background:#4a1220;color:#f3e9d2}
-.it-pill.st-APPLIED{background:#f7ecd2;color:#a07c14}
-.it-pill.st-WITHDRAWN{background:#f3e0de;color:#b03a34}
+.it-pill.st-APPLIED{background:var(--gold-soft);color:#a07c14}
+.it-pill.st-WITHDRAWN{background:var(--red-soft);color:#b03a34}
 .it-remarks{white-space:normal;max-width:220px}
 .it-row-actions{white-space:nowrap}
-.it-mini{background:transparent;border:1px solid #d8c9a3;color:#7a1f33;border-radius:6px;
+.it-mini{background:transparent;border:1px solid var(--line-2);color:var(--accent-ink);border-radius:6px;
   padding:4px 9px;font-size:11.5px;cursor:pointer;font-family:inherit;margin-right:4px}
 .it-mini.danger{color:#b03a34;border-color:#d9a49e}
 `;

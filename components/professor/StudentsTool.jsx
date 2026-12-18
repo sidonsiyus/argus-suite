@@ -288,40 +288,40 @@ export default function StudentsTool() {
 }
 
 const CSS = `
-.sd-wrap{font-family:Inter,system-ui,sans-serif;color:#26221c}
+.sd-wrap{font-family:Inter,system-ui,sans-serif;color:var(--ink)}
 .sd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.sd-title{font-family:Newsreader,Georgia,serif;font-size:22px;margin:0;color:#4a1220}
-.sd-dim{color:#7a7264;font-size:12.5px;margin:4px 0}
+.sd-title{font-family:Newsreader,Georgia,serif;font-size:22px;margin:0;color:var(--heading)}
+.sd-dim{color:var(--dim);font-size:12.5px;margin:4px 0}
 .sd-err{color:#b03a34}
 .sd-warn{color:#b03a34;font-weight:600}
-.sd-cats{background:#fff;border:1px solid #e5ddcb;border-top:3px solid #c9a227;border-radius:10px;
+.sd-cats{background:var(--panel);border:1px solid var(--line);border-top:3px solid #c9a227;border-radius:10px;
   padding:10px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
 .sd-cat-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sd-cat-head{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
-  color:#7a1f33;min-width:118px}
-.sd-chip{border:1px solid #ddd3ba;background:#faf5e9;color:#4a3d2e;border-radius:999px;
+  color:var(--accent-ink);min-width:118px}
+.sd-chip{border:1px solid var(--line);background:var(--panel-2);color:var(--ink-soft);border-radius:999px;
   padding:5px 11px;font-size:12.5px;cursor:pointer;font-family:inherit;transition:.13s}
-.sd-chip b{color:#7a1f33}
+.sd-chip b{color:var(--accent-ink)}
 .sd-chip:hover{border-color:#c9a227}
 .sd-chip.on{background:#4a1220;border-color:#4a1220;color:#f3e9d2}
 .sd-chip.on b{color:#c9a227}
 .sd-chip.warn{border-color:#d9a49e}
 .sd-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.sd-input{border:1px solid #ddd3ba;border-radius:8px;padding:8px 10px;font-size:13px;background:#fff;font-family:inherit}
+.sd-input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--panel);font-family:inherit}
 .sd-input.grow{flex:1;min-width:200px}
 .sd-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
 @media(max-width:1500px){.sd-grid{grid-template-columns:minmax(0,1fr)}}
-.sd-table-wrap{overflow-x:auto;background:#fff;border:1px solid #e5ddcb;border-radius:10px}
+.sd-table-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .sd-table{width:100%;min-width:900px;border-collapse:collapse;font-size:12.5px}
 .sd-table th{background:#4a1220;color:#f3e9d2;text-align:left;padding:8px}
-.sd-table td{padding:7px 8px;border-bottom:1px solid #efe8d8;vertical-align:top;overflow-wrap:anywhere}
+.sd-table td{padding:7px 8px;border-bottom:1px solid var(--bg-2);vertical-align:top;overflow-wrap:anywhere}
 .sd-table th{white-space:nowrap}
 .sd-num{white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:.01em}
 .sd-tel{color:inherit;text-decoration:none;font-variant-numeric:tabular-nums;white-space:nowrap}
-.sd-tel:hover{color:#7a1f33;text-decoration:underline}
+.sd-tel:hover{color:var(--accent-ink);text-decoration:underline}
 .sd-table tbody tr{cursor:pointer}
-.sd-table tbody tr:hover{background:#faf5e9}
-.sd-table tr.on{background:#f7ecd2}
+.sd-table tbody tr:hover{background:var(--panel-2)}
+.sd-table tr.on{background:var(--gold-soft)}
 .sd-email{min-width:170px;overflow-wrap:anywhere;word-break:break-word}
 .sd-person{display:inline-flex;align-items:center;gap:9px;min-width:150px}
 .sd-person b{overflow-wrap:anywhere}
@@ -330,25 +330,25 @@ const CSS = `
   border:1.5px solid #c9a227;font-size:10.5px;font-weight:700;display:inline-flex;
   align-items:center;justify-content:center}
 .sd-avatar.big{width:44px;height:44px;font-size:15px}
-.sd-detail{background:#fff;border:1px solid #e5ddcb;border-radius:10px;padding:14px;position:sticky;top:84px}
+.sd-detail{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;position:sticky;top:84px}
 @media(max-width:1500px){.sd-detail{position:static}}
-.sd-name{font-family:Newsreader,Georgia,serif;font-size:19px;margin:0;color:#4a1220}
-.sd-sec{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7a1f33;
-  margin:14px 0 6px;padding-bottom:4px;border-bottom:1px solid #efe8d8}
+.sd-name{font-family:Newsreader,Georgia,serif;font-size:19px;margin:0;color:var(--heading)}
+.sd-sec{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);
+  margin:14px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--bg-2)}
 .sd-dl{display:grid;grid-template-columns:118px 1fr;gap:5px 10px;font-size:13px;margin:0}
-.sd-dl dt{color:#7a7264}.sd-dl dd{margin:0;overflow-wrap:anywhere;min-width:0}
-.sd-abs{margin:4px 0;padding-left:18px;font-size:12.5px;color:#4a3d2e}
+.sd-dl dt{color:var(--dim)}.sd-dl dd{margin:0;overflow-wrap:anywhere;min-width:0}
+.sd-abs{margin:4px 0;padding-left:18px;font-size:12.5px;color:var(--ink-soft)}
 .sd-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;padding:3px 0}
-.sd-bar{flex:1;height:5px;background:#efe8d8;border-radius:99px;overflow:hidden}
+.sd-bar{flex:1;height:5px;background:var(--bg-2);border-radius:99px;overflow:hidden}
 .sd-bar span{display:block;height:100%;background:#7a1f33}
 .sd-btn{background:#7a1f33;color:#f3e9d2;font-weight:600;border:none;border-bottom:2px solid #c9a227;
   padding:9px 16px;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit}
-.sd-btn.ghost{background:transparent;color:#7a1f33;border:1px solid #d8c9a3}
+.sd-btn.ghost{background:transparent;color:var(--accent-ink);border:1px solid var(--line-2)}
 .sd-btn:disabled{opacity:.55;cursor:default}
 .sd-qas{display:inline-flex;gap:4px;flex-wrap:wrap}
-.sd-qa{border:1px solid #d8c9a3;background:#faf5e9;color:#7a1f33;border-radius:6px;
+.sd-qa{border:1px solid var(--line-2);background:var(--panel-2);color:var(--accent-ink);border-radius:6px;
   padding:4px 8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;
   text-decoration:none;white-space:nowrap}
-.sd-qa:hover{border-color:#c9a227;background:#f7ecd2}
+.sd-qa:hover{border-color:#c9a227;background:var(--gold-soft)}
 .sd-qas.compact .sd-qa{padding:3px 6px;font-size:10.5px}
 `;

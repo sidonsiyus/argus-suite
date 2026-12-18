@@ -376,7 +376,7 @@ export function RoadmapsSection({ ctx }) {
                     </td>
                   </tr>,
                   open && (
-                    <tr key={`${m.id}-tasks`}><td colSpan={8} style={{ background: "#faf5e9" }}>
+                    <tr key={`${m.id}-tasks`}><td colSpan={8} style={{ background: "var(--panel-2)" }}>
                       <div className="mt-dim"><b>Success criteria:</b> {m.success_criteria}{m.mentor_feedback ? <> · <b>Mentor feedback:</b> {m.mentor_feedback}</> : null}</div>
                       {tasks.length ? tasks.map((t) => (
                         <div key={t.id} className="mt-check">

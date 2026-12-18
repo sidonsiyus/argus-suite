@@ -513,8 +513,8 @@ const CSS = MAIL_PARTS_CSS + `
 .cm-ai-btn{flex:none;font-family:var(--sans);font-size:12.5px;font-weight:700;border:none;border-radius:8px;padding:9px 14px;background:var(--accent);color:#fff;cursor:pointer}
 .cm-templates{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
 .cm-templates-label{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-.cm-template{font-family:var(--sans);font-size:12px;font-weight:600;color:#4a1220;background:#fdf6e0;border:1px solid var(--line-2);border-radius:999px;padding:6px 12px;cursor:pointer;transition:.14s}
-.cm-template:hover{border-color:#c9a227;background:#f7ecd2}
+.cm-template{font-family:var(--sans);font-size:12px;font-weight:600;color:var(--heading);background:var(--gold-soft);border:1px solid var(--line-2);border-radius:999px;padding:6px 12px;cursor:pointer;transition:.14s}
+.cm-template:hover{border-color:#c9a227;background:var(--gold-soft)}
 .cm-tone{flex:none;max-width:170px;font-family:var(--sans);font-size:12.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 8px;outline:none}
 .cm-tone:focus{border-color:var(--accent)}
 @media(max-width:640px){.cm-ai{flex-wrap:wrap}.cm-tone{max-width:none;flex:1}}
