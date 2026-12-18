@@ -240,7 +240,10 @@ export const CSS = `
 .mt-tools>*{min-width:0;max-width:100%}
 .mt-tools>input.mt-input{flex:1 1 190px;max-width:330px}
 .mt-tools>select.mt-input{flex:0 1 auto;max-width:min(100%,360px);text-overflow:ellipsis}
-.mt-input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--panel);font-family:inherit;box-sizing:border-box;max-width:100%;min-width:0}
+.mt-input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--panel);color:var(--ink);font-family:inherit;box-sizing:border-box;max-width:100%;min-width:0}
+.mt-input::placeholder{color:var(--dim);opacity:1}
+select.mt-input option,select.mt-input optgroup{color:var(--ink);background:var(--panel)}
+.mt-input:disabled{color:var(--dim);-webkit-text-fill-color:var(--dim);opacity:1}
 textarea.mt-input{resize:vertical}
 .mt-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
 .mt-grid>*{min-width:0}

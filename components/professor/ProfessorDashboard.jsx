@@ -301,11 +301,11 @@ const CSS = `
   --bg:#faf9f5;--bg-2:#f0eee6;--panel:#ffffff;--panel-2:#f5f3ec;
   --rail:#f5f3ec;--rail-line:#e8e4da;
   --line:#e8e4da;--line-2:#d8d2c4;
-  --heading:#1f1e1d;--accent-ink:#c15f3c;--coral-ink:#c15f3c;
+  --heading:#1f1e1d;--accent-ink:#a94f30;--coral-ink:#a94f30;
   --gold-soft:#f7ecd9;--gold-ink:#96690f;
   --red-soft:#f9e8e4;--red-ink:#c0392b;
   --green-soft:#e7f0e4;--green-ink:#2e7d32;
-  --ink:#1f1e1d;--ink-soft:#3d3a36;--dim:#8a8578;--faint:#a8a294;
+  --ink:#1f1e1d;--ink-soft:#3d3a36;--dim:#6f6a5e;--faint:#8a8578;
   --accent:#d97757;--accent-soft:rgba(217,119,87,.12);
   --teal:#6b7c8d;--teal-ink:#55677a;--gold:#d9a441;--red:#c0392b;--green:#2e7d32;
   --primary-bg:#d97757;--primary-ink:#ffffff;--accent2:#d97757;--warn:#d9a441;--on-bright:#ffffff;
@@ -316,7 +316,17 @@ const CSS = `
   --fill-weak:rgba(217,119,87,.06);
   --topbar-bg:#faf9f5;--console:#ffffff;--console-ink:#1f1e1d;--grid-line:transparent;
   min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  /* Console theme is independent of the site theme: without this, a dark
+     site theme makes native form-control text light on light panels. */
+  color-scheme:light;
 }
+/* Every console form control gets themed text, whatever component CSS set
+   its background (Mentor .mt-input set bg only -> white-on-white, 2026-12-18) */
+.ic-root input,.ic-root select,.ic-root textarea{color:var(--ink);caret-color:var(--accent-ink)}
+.ic-root select option,.ic-root select optgroup{color:var(--ink);background:var(--panel)}
+.ic-root input::placeholder,.ic-root textarea::placeholder{color:var(--dim);opacity:1}
+.ic-root input:disabled,.ic-root select:disabled,.ic-root textarea:disabled{
+  color:var(--dim);-webkit-text-fill-color:var(--dim);opacity:1}
 /* ── Claude-style dark: warm charcoal-brown, cream text, terracotta ── */
 .ic-root.ic-dark{
   --bg:#262624;--bg-2:#1f1f1e;--panel:#30302e;--panel-2:#3a3a37;
@@ -338,7 +348,7 @@ const CSS = `
 }
 .ic-root.ic-dark input,.ic-root.ic-dark select,.ic-root.ic-dark textarea{
   background:var(--panel-2);color:var(--ink);border-color:var(--line-2)}
-.ic-root.ic-dark input::placeholder,.ic-root.ic-dark textarea::placeholder{color:var(--faint)}
+.ic-root.ic-dark input::placeholder,.ic-root.ic-dark textarea::placeholder{color:var(--dim);opacity:1}
 /* ── cream app bar, terracotta spark mark, pill stat chips ── */
 .ic-appbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;
   background:var(--bg);color:var(--ink);padding:12px 24px;border-bottom:1px solid var(--line)}
