@@ -58,7 +58,7 @@ export default function CalendarTool({ onGoto, refreshKey = 0 }) {
     setDeliv(null);
     setDelivError("");
     getDeliverablesRange(from, to, { force: refreshKey > 0 })
-      .then((v) => { if (live) setDeliv(v); })
+      .then((v) => { if (live) { setDeliv(v); if (v.warning) setDelivError(v.warning); } })
       .catch((e) => { if (live) { setDeliv({ days: {}, failed: [] }); setDelivError(e?.message || "Could not read the Deliverables sheet."); } });
     return () => { live = false; };
   }, [from, to, refreshKey]);
