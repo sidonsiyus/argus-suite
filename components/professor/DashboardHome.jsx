@@ -44,6 +44,28 @@ const fmtDay = (key) => {
   const [y, m, d] = String(key).split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 };
+const parseKey = (key) => { const [y, m, d] = String(key).split("-").map(Number); return new Date(y, m - 1, d, 12); };
+const shiftKey = (key, delta) => { const d = parseKey(key); d.setDate(d.getDate() + delta); return dayKey(d); };
+/* Relative time in IST for the activity feed. */
+function relTime(iso) {
+  const t = new Date(iso).getTime();
+  if (!Number.isFinite(t)) return "";
+  const mins = Math.round((Date.now() - t) / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.round(hrs / 24);
+  if (days < 7) return `${days}d ago`;
+  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+}
+const istStamp = (iso) => new Date(iso).toLocaleString("en-IN", {
+  day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata",
+});
+/* Fail-soft table read for activity sources. */
+const soft = (q) => (supabaseConfigured && supabase
+  ? q.then((r) => (r.error ? null : r.data || [])).catch(() => null)
+  : Promise.resolve(null));
 
 export default function DashboardHome({ session, refreshKey = 0, onGoto }) {
   const [now, setNow] = useState(() => new Date());
@@ -59,7 +81,8 @@ export default function DashboardHome({ session, refreshKey = 0, onGoto }) {
     (async () => {
       const today = dayKey();
       const in7 = dayKey(new Date(Date.now() + 7 * 86400000));
-      const [roster, meta, range, schedule, tasks, mentor, help] = await Promise.all([
+      const [roster, meta, range, schedule, tasks, mentor, help,
+        actDays, actEmails, actSessions, actTasks] = await Promise.all([
         getRoster().catch(() => null),
         getDayMeta(today).catch(() => null),
         getRangeRecords("2000-01-01", today).catch(() => null),
@@ -71,8 +94,19 @@ export default function DashboardHome({ session, refreshKey = 0, onGoto }) {
               .not("mentor_help_needed", "is", null).neq("mentor_help_needed", "")
               .then((r) => (r.error ? null : r.data || [])).catch(() => null)
           : Promise.resolve(null),
+        // Recent-activity sources (derived, no activity_log table).
+        soft(supabase?.from("attendance_days").select("day, locked, updated_at")
+          .order("updated_at", { ascending: false }).limit(10)),
+        soft(supabase?.from("absentee_email_log")
+          .select("student_id, day, recipient_type, status, created_at")
+          .order("created_at", { ascending: false }).limit(40)),
+        soft(supabase?.from("sessions")
+          .select("id, student_id, session_date, focus_area, status, created_at")
+          .order("created_at", { ascending: false }).limit(10)),
+        soft(supabase?.from("tasks").select("id, title, kind, done, created_at, updated_at")
+          .order("updated_at", { ascending: false, nullsFirst: false }).limit(15)),
       ]);
-      if (alive) setData({ today, roster, meta, range, schedule, tasks, mentor, help });
+      if (alive) setData({ today, roster, meta, range, schedule, tasks, mentor, help, actDays, actEmails, actSessions, actTasks });
     })();
     return () => { alive = false; };
   }, [refreshKey]);
@@ -123,7 +157,83 @@ export default function DashboardHome({ session, refreshKey = 0, onGoto }) {
     const next = classes.find((c) => c.range && c.range.start > nowMins) || null;
 
     const openTasks = (tasks || []).filter((t) => !t.done && t.day && t.day <= today);
+
+    /* ── Attendance heatmap: last 30 days, Mon–Sun calendar rows ── */
+    const heatStart = shiftKey(today, -29);
+    const startDow = (parseKey(heatStart).getDay() + 6) % 7; // Mon = 0
+    const gridStart = shiftKey(heatStart, -startDow);
+    const heatCells = [];
+    for (let i = 0; i < 42; i++) {
+      const key = shiftKey(gridStart, i);
+      if (key > shiftKey(today, 6)) break;
+      const rec = byDay[key] || null;
+      const dow = parseKey(key).getDay();
+      heatCells.push({
+        key, dateNum: parseKey(key).getDate(),
+        inRange: key >= heatStart && key <= today,
+        future: key > today,
+        weekend: dow === 0 || dow === 6,
+        present: rec?.present ?? null, total: rec?.total ?? null,
+        pct: rec ? pct1(rec.present, rec.total) : null,
+      });
+      if (key >= today && dow === 0) break; // end on Sunday of current week
+    }
+    const heatMarked = heatCells.filter((c) => c.inRange && c.pct != null);
+    const heatAvg = heatMarked.length
+      ? pct1(heatMarked.reduce((a, c) => a + c.present, 0), heatMarked.reduce((a, c) => a + c.total, 0)) : null;
+    const heatWeakest = heatMarked.length
+      ? heatMarked.reduce((a, c) => (c.pct < a.pct ? c : a)) : null;
+
+    /* ── Recent activity feed: derived from existing tables ── */
+    const { actDays, actEmails, actSessions, actTasks } = data;
+    const activity = [];
+    for (const d of actDays || []) {
+      if (!d.updated_at) continue;
+      activity.push({
+        id: "att-" + d.day, at: d.updated_at, kind: "attendance", tab: "attendance", day: d.day,
+        title: d.locked ? `Attendance submitted — ${fmtDay(d.day)}` : `Attendance draft saved — ${fmtDay(d.day)}`,
+      });
+    }
+    const emailGroups = {};
+    for (const e of actEmails || []) {
+      const bucket = Math.floor(new Date(e.created_at).getTime() / 600000); // 10-min send batch
+      const k = `${e.day}|${e.status}|${bucket}`;
+      const g = emailGroups[k] ||= { day: e.day, status: e.status, at: e.created_at, students: new Set() };
+      g.students.add(e.student_id);
+      if (e.created_at > g.at) g.at = e.created_at;
+    }
+    for (const [k, g] of Object.entries(emailGroups)) {
+      const n = g.students.size;
+      activity.push({
+        id: "mail-" + k, at: g.at, kind: "email", tab: "report-absentees",
+        title: g.status === "sent"
+          ? `Absentee email${n === 1 ? "" : "s"} sent — ${n} student${n === 1 ? "" : "s"} (${fmtDay(g.day)})`
+          : `Absentee email failed — ${n} student${n === 1 ? "" : "s"} (${fmtDay(g.day)})`,
+      });
+    }
+    for (const s of actSessions || []) {
+      const name = byId[s.student_id]?.full_name;
+      activity.push({
+        id: "ses-" + s.id, at: s.created_at, kind: "mentor", tab: "mentor",
+        title: s.status === "PLANNED"
+          ? `Mentor session scheduled${name ? ` — ${name}` : ""} (${fmtDay(s.session_date)})`
+          : `Mentor session logged${name ? ` — ${name}` : ""}${s.focus_area ? ` · ${s.focus_area}` : ""}`,
+      });
+    }
+    for (const t of actTasks || []) {
+      const at = t.done ? (t.updated_at || t.created_at) : t.created_at;
+      if (!at || !t.title) continue;
+      activity.push({
+        id: "task-" + t.id + (t.done ? "-done" : ""), at, kind: "task", tab: "tasks",
+        title: t.done ? `Task completed — ${t.title}` : `Task added — ${t.title}`,
+      });
+    }
+    activity.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+
     return {
+      heatCells, heatMarked: heatMarked.length, heatAvg, heatWeakest,
+      activity: activity.slice(0, 15),
+      activityOk: [actDays, actEmails, actSessions, actTasks].some((x) => x != null),
       active, meta, trend, markedDays: markedDays.length,
       semPct: pct1(semPresent, semTotal), todayRec,
       watch, recentAbsentees, classes, current, next,
@@ -285,6 +395,85 @@ export default function DashboardHome({ session, refreshKey = 0, onGoto }) {
               <button className="dh-link" onClick={go("mentor")}>Mentor overview ›</button>
             </section>
           </div>
+
+          <div className="dh-grid dh-grid-2">
+            <section className="dh-panel">
+              <div className="dh-panel-h">
+                <h2>Attendance heatmap</h2>
+                <span className="dh-panel-note">
+                  {view.heatMarked
+                    ? `Last 30 days · ${view.heatMarked} marked · avg ${view.heatAvg}%${view.heatWeakest && view.heatWeakest.pct < 85 ? ` · weakest ${fmtDay(view.heatWeakest.key)} ${view.heatWeakest.pct}%` : ""}`
+                    : "Last 30 days"}
+                </span>
+              </div>
+              {view.heatMarked ? (
+                <>
+                  <div className="dh-heat" role="grid" aria-label="Daily attendance percentage, last 30 days">
+                    {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
+                      <span className="dh-heat-dow" key={i} aria-hidden>{d}</span>
+                    ))}
+                    {view.heatCells.map((c) => {
+                      const cls = !c.inRange || c.future ? "blank"
+                        : c.pct == null ? (c.weekend ? "weekend" : "unmarked")
+                        : c.pct < 75 ? "weak-red" : c.pct < 85 ? "weak-amber"
+                        : c.pct < 90 ? "l1" : c.pct < 95 ? "l2" : "l3";
+                      const label = c.pct != null
+                        ? `${fmtDay(c.key)} · ${c.present}/${c.total} present · ${c.pct}%`
+                        : c.future || !c.inRange ? fmtDay(c.key)
+                        : `${fmtDay(c.key)} · ${c.weekend ? "weekend / no class" : "not marked"}`;
+                      return (
+                        <button key={c.key} type="button" disabled={!c.inRange}
+                          className={"dh-heat-cell " + cls + (c.key === data.today ? " today" : "")}
+                          title={label} aria-label={label + (c.inRange ? ". Open attendance for this day." : "")}
+                          onClick={() => onGoto && onGoto("attendance", { day: c.key })}>
+                          <span className="dh-heat-date">{c.dateNum}</span>
+                          {c.pct != null && <span className="dh-heat-pct">{Math.round(c.pct)}</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="dh-heat-legend" aria-hidden>
+                    <span>Weaker</span>
+                    <span className="dh-heat-sw weak-red" /><span className="dh-heat-sw weak-amber" />
+                    <span className="dh-heat-sw l1" /><span className="dh-heat-sw l2" /><span className="dh-heat-sw l3" />
+                    <span>Stronger</span>
+                    <span className="dh-heat-sw weekend" /><span>Weekend / no class</span>
+                    <span className="dh-heat-sw unmarked" /><span>Not marked</span>
+                  </div>
+                  <p className="dh-heat-hint">Tap a day to open it in Attendance. Days under 85% are highlighted amber, under 75% red.</p>
+                </>
+              ) : (
+                <p className="dh-empty">No attendance marked in the last 30 days yet. Once marking starts, each day will light up here — weak days stand out at a glance.</p>
+              )}
+            </section>
+
+            <section className="dh-panel">
+              <div className="dh-panel-h">
+                <h2>Recent activity</h2>
+                <span className="dh-panel-note">Across the console</span>
+              </div>
+              {view.activity.length ? (
+                <ul className="dh-feed">
+                  {view.activity.map((a) => (
+                    <li key={a.id}>
+                      <button className="dh-feed-row" onClick={() => onGoto && onGoto(a.tab, a.day ? { day: a.day } : undefined)}
+                        title={`${a.title} · ${istStamp(a.at)} IST`}>
+                        <span className={"dh-feed-dot " + a.kind} aria-hidden>
+                          {a.kind === "attendance" ? "✓" : a.kind === "email" ? "✉" : a.kind === "mentor" ? "◉" : "☑"}
+                        </span>
+                        <span className="dh-feed-title">{a.title}</span>
+                        <span className="dh-feed-when">{relTime(a.at)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="dh-empty">{view.activityOk
+                  ? "Nothing yet — attendance submissions, absentee emails, mentor sessions and tasks will show up here as you work."
+                  : "Activity is unavailable right now. Try Refresh."}</p>
+              )}
+            </section>
+          </div>
         </>
       )}
     </div>
@@ -352,4 +541,47 @@ const CSS = `
 .dh-watch-pct{color:var(--red);font-variant-numeric:tabular-nums}
 .dh-link{background:none;border:none;color:var(--accent-ink);font-weight:650;font-size:13px;cursor:pointer;padding:4px 0;font-family:var(--sans)}
 .dh-link:hover{text-decoration:underline}
+.dh-grid-2{margin-top:16px}
+.dh-heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:520px}
+.dh-heat-dow{font-size:10.5px;font-weight:700;letter-spacing:.1em;color:var(--dim);text-align:center;padding-bottom:2px}
+.dh-heat-cell{aspect-ratio:1.15;border-radius:9px;border:1px solid transparent;background:var(--panel-2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:2px;min-width:0;
+  font-family:var(--sans);cursor:pointer;color:var(--ink);transition:.15s}
+.dh-heat-cell:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}
+.dh-heat-cell:disabled{cursor:default}
+.dh-heat-cell.blank{background:transparent;color:var(--faint);opacity:.45}
+.dh-heat-cell.unmarked{background:var(--panel);border:1px dashed var(--line-2);color:var(--dim)}
+.dh-heat-cell.weekend{background:repeating-linear-gradient(45deg,var(--panel-2) 0 5px,var(--bg-2) 5px 10px);color:var(--faint)}
+.dh-heat-cell.l1{background:rgba(217,119,87,.28)}
+.dh-heat-cell.l2{background:rgba(217,119,87,.55);color:#fff}
+.dh-heat-cell.l3{background:var(--primary-bg);color:var(--primary-ink)}
+.dh-heat-cell.weak-amber{background:var(--gold-soft);border-color:var(--gold);color:var(--gold-ink)}
+.dh-heat-cell.weak-red{background:var(--red-soft);border-color:var(--red);color:var(--red-ink)}
+.dh-heat-cell.today{outline:2px solid var(--accent);outline-offset:1px}
+.dh-heat-date{font-size:10px;line-height:1.1;opacity:.75;font-variant-numeric:tabular-nums}
+.dh-heat-pct{font-size:14px;font-weight:750;line-height:1.15;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.dh-heat{gap:4px}.dh-heat-pct{font-size:11.5px}.dh-heat-date{font-size:9px}}
+.dh-heat-legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;font-size:11.5px;color:var(--dim)}
+.dh-heat-sw{width:14px;height:14px;border-radius:4px;display:inline-block;border:1px solid transparent}
+.dh-heat-sw.l1{background:rgba(217,119,87,.28)}
+.dh-heat-sw.l2{background:rgba(217,119,87,.55)}
+.dh-heat-sw.l3{background:var(--primary-bg)}
+.dh-heat-sw.weak-amber{background:var(--gold-soft);border-color:var(--gold)}
+.dh-heat-sw.weak-red{background:var(--red-soft);border-color:var(--red)}
+.dh-heat-sw.weekend{background:repeating-linear-gradient(45deg,var(--panel-2) 0 4px,var(--bg-2) 4px 8px)}
+.dh-heat-sw.unmarked{background:var(--panel);border:1px dashed var(--line-2)}
+.dh-heat-hint{font-size:12px;color:var(--dim);margin:8px 0 0}
+.dh-feed{list-style:none;margin:0;padding:0}
+.dh-feed li{border-top:1px solid var(--line)}
+.dh-feed li:first-child{border-top:none}
+.dh-feed-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;
+  padding:8px 4px;cursor:pointer;font-family:var(--sans);font-size:13px;color:var(--ink);min-width:0;border-radius:8px}
+.dh-feed-row:hover{background:var(--panel-2)}
+.dh-feed-dot{flex:0 0 26px;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  font-size:12px;background:var(--accent-soft);color:var(--accent-ink)}
+.dh-feed-dot.email{background:var(--gold-soft);color:var(--gold-ink)}
+.dh-feed-dot.mentor{background:var(--green-soft);color:var(--green-ink)}
+.dh-feed-dot.task{background:var(--bg-2);color:var(--dim)}
+.dh-feed-title{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.dh-feed-when{font-size:11.5px;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
 `;

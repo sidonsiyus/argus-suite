@@ -34,8 +34,8 @@ function shiftDay(key, delta) {
   return dayKey(d);
 }
 
-export default function AttendanceMark() {
-  const [day, setDay] = useState(() => dayKey());
+export default function AttendanceMark({ initialDay } = {}) {
+  const [day, setDay] = useState(() => initialDay || dayKey());
   const [roster, setRoster] = useState([]);
   const [entries, setEntries] = useState({});
   const [semPct, setSemPct] = useState({});

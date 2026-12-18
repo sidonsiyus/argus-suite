@@ -78,6 +78,8 @@ function firstName(session) {
 
 export default function ProfessorDashboard({ session }) {
   const [tab, setTab] = useState("dashboard");
+  const [attDay, setAttDay] = useState(null); // dashboard heatmap → Attendance date
+  const goto = (next, opts) => { if (opts?.day) setAttDay(opts.day); setTab(next); };
   const [now, setNow] = useState(() => new Date());
   const [todayEntries, setTodayEntries] = useState([]);
   const [attToday, setAttToday] = useState(null);
@@ -263,10 +265,10 @@ export default function ProfessorDashboard({ session }) {
           <div className="ic-crumb">Home <span>›</span> {crumb.group} <span>›</span> <b>{crumb.label}</b></div>
 
           {tab === "dashboard" && (
-            <div className="ic-view"><DashboardHome session={session} refreshKey={refreshKey} onGoto={setTab} /></div>
+            <div className="ic-view"><DashboardHome session={session} refreshKey={refreshKey} onGoto={goto} /></div>
           )}
 
-          {tab === "attendance" && <div className="ic-view"><AttendanceMark key={refreshKey} /></div>}
+          {tab === "attendance" && <div className="ic-view"><AttendanceMark key={refreshKey + "-" + (attDay || "today")} initialDay={attDay || undefined} /></div>}
           {tab === "students" && <div className="ic-view"><StudentsTool key={refreshKey} /></div>}
           {tab === "marks" && <div className="ic-view"><MarksTool key={refreshKey} /></div>}
           {tab === "notes" && <div className="ic-view"><NotesTool key={refreshKey} /></div>}
