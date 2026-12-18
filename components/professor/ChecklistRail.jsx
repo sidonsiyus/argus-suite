@@ -182,16 +182,16 @@ export default function ChecklistRail({ schedule, coordinator, onGoto, onDayClos
 }
 
 const CSS = `
-.prof-rail{width:300px;flex:none;align-self:flex-start;position:sticky;top:16px;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:16px;box-shadow:var(--shadow-sm)}
+.prof-rail{width:300px;flex:none;align-self:flex-start;position:sticky;top:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;box-shadow:var(--shadow-sm)}
 .cl-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
 .cl-title{font-family:var(--serif);font-size:16px;font-weight:800}
 .cl-sub{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--dim);margin-top:2px}
 .cl-count{font-family:var(--serif);font-size:22px;font-weight:800;color:var(--accent);line-height:1}
 .cl-count span{font-size:13px;color:var(--faint)}
 .cl-head-r{display:flex;align-items:center;gap:10px}
-.cl-dayclose{width:100%;margin:0 0 12px;padding:9px 12px;font-family:var(--sans);font-size:12.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent);border-radius:6px;cursor:pointer}
+.cl-dayclose{width:100%;margin:0 0 12px;padding:9px 12px;font-family:var(--sans);font-size:12.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;cursor:pointer}
 .cl-dayclose:hover{background:var(--accent);color:#fff}
-.cl-setup{font-size:12px;color:var(--ink-soft);background:var(--accent-soft);border:1px solid var(--accent);border-radius:5px;padding:9px 10px;margin-bottom:10px}
+.cl-setup{font-size:12px;color:var(--ink-soft);background:var(--accent-soft);border:1px solid var(--accent);border-radius:8px;padding:9px 10px;margin-bottom:10px}
 .cl-setup code{font-family:var(--mono);font-size:11px}
 .cl-err{font-family:var(--mono);font-size:11px;color:var(--red);margin-bottom:8px}
 .cl-list{display:flex;flex-direction:column;gap:8px}
@@ -211,10 +211,10 @@ const CSS = `
 .cl-x{flex:none;border:none;background:none;color:var(--faint);cursor:pointer;font-size:12px;padding:2px}
 .cl-x:hover{color:var(--red)}
 .cl-add{display:flex;gap:6px;margin-top:12px}
-.cl-add input{flex:1;min-width:0;font-family:var(--sans);font-size:12.5px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:8px 9px;outline:none}
+.cl-add input{flex:1;min-width:0;font-family:var(--sans);font-size:12.5px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px 9px;outline:none}
 .cl-add input:focus{border-color:var(--accent)}
 .cl-due-in{max-width:78px;flex:none}
-.cl-addbtn{flex:none;width:34px;border:none;border-radius:5px;background:var(--accent);color:#fff;font-size:18px;font-weight:700;cursor:pointer}
+.cl-addbtn{flex:none;width:34px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:18px;font-weight:700;cursor:pointer}
 .cl-addbtn:disabled{opacity:.5;cursor:default}
 @media(max-width:960px){.prof-rail{width:100%;position:static}}
 `;

@@ -170,14 +170,14 @@ const CSS = `
 .st-dim{color:var(--dim);font-size:12.5px;margin:4px 0 12px;line-height:1.55}
 .st-err{color:var(--red);font-size:13px}.st-msg{color:var(--green);font-size:13px}
 .st-ok{color:var(--green)}.st-bad{color:var(--red)}
-.st-panel{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent2);border-radius:6px;padding:16px;margin-bottom:14px}
+.st-panel{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent2);border-radius:10px;padding:16px;margin-bottom:14px}
 .st-panel h3{margin:0 0 12px;font-family:Newsreader,Georgia,serif;font-size:17px;color:var(--heading)}
 .st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
 .st-panel label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--ink-soft)}
 .st-panel input,.st-panel textarea{font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--line-2);border-radius:7px;background:var(--panel-2);color:var(--ink)}
 .st-full{margin-bottom:12px}
 .st-actions{display:flex;gap:8px;flex-wrap:wrap}
-.st-sig{background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:12px;font-size:12.5px;white-space:pre-wrap;margin:0 0 12px}
+.st-sig{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12.5px;white-space:pre-wrap;margin:0 0 12px}
 .st-kv{display:grid;grid-template-columns:140px 1fr;gap:7px 14px;font-size:13.5px}
 .st-kv span{color:var(--dim)}
 `;

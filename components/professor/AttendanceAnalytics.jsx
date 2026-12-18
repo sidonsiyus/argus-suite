@@ -401,25 +401,25 @@ function DefaulterMailer({ defaulters, roster, threshold, period }) {
 }
 
 const CSS = `
-.dm{margin-top:18px;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:16px}
+.dm{margin-top:18px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:16px}
 .dm-h{font-family:var(--serif);font-size:16px;font-weight:800;margin-bottom:12px}
 .dm-period{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--dim)}
 .dm-fields{display:flex;flex-direction:column;gap:12px;margin-bottom:10px}
 .an-f.wide{width:100%}
-.an-f.wide input,.dm-fields textarea{width:100%;box-sizing:border-box;font-family:var(--sans);font-size:13.5px;text-transform:none;letter-spacing:0;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:10px 11px;outline:none;resize:vertical}
+.an-f.wide input,.dm-fields textarea{width:100%;box-sizing:border-box;font-family:var(--sans);font-size:13.5px;text-transform:none;letter-spacing:0;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 11px;outline:none;resize:vertical}
 .an-f.wide input:focus,.dm-fields textarea:focus{border-color:var(--accent)}
 .dm-hint{text-transform:none;letter-spacing:0;color:var(--faint);font-size:10.5px}
-.dm-signote{font-size:12px;color:var(--dim);background:var(--panel);border:1px dashed var(--line-2);border-radius:5px;padding:8px 11px;margin-bottom:10px}
+.dm-signote{font-size:12px;color:var(--dim);background:var(--panel);border:1px dashed var(--line-2);border-radius:8px;padding:8px 11px;margin-bottom:10px}
 .dm-count{font-size:13px;color:var(--ink-soft);margin-bottom:10px}
 .dm-missing{color:var(--gold)}
 .dm-preview{margin-bottom:12px;font-size:12.5px}
 .dm-preview summary{cursor:pointer;color:var(--accent);font-weight:600}
 .dm-prev-subj{font-weight:700;margin:8px 0 4px;font-size:13px}
-.dm-prev-body{white-space:pre-wrap;font-family:var(--sans);font-size:13px;color:var(--ink-soft);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:10px;margin:0}
-.dm-confirm{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--accent);border-radius:6px;padding:12px 14px;font-size:13.5px}
+.dm-prev-body{white-space:pre-wrap;font-family:var(--sans);font-size:13px;color:var(--ink-soft);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0}
+.dm-confirm{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:12px 14px;font-size:13.5px}
 .dm-confirm-btns{display:flex;gap:8px}
 .an-src-toggle{display:inline-flex;gap:2px;background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:3px;margin-bottom:16px}
-.an-src{font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--dim);background:transparent;border:none;border-radius:5px;padding:8px 14px;cursor:pointer;transition:.15s}
+.an-src{font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--dim);background:transparent;border:none;border-radius:8px;padding:8px 14px;cursor:pointer;transition:.15s}
 .an-src:hover{color:var(--ink)}
 .an-src.on{color:#fff;background:var(--accent)}
 .an-src-note{font-family:var(--mono);font-size:10.5px;line-height:1.6;color:var(--faint);margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
@@ -427,7 +427,7 @@ const CSS = `
 @media(max-width:640px){.an-row.sheet{grid-template-columns:28px 1fr 60px}.an-row.sheet span:nth-child(3),.an-row.sheet span:nth-child(4){display:none}}
 .an-bar{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .an-f{display:flex;flex-direction:column;gap:5px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
-.an-f input,.an-f select{font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line-2);border-radius:5px;padding:7px 9px}
+.an-f input,.an-f select{font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line-2);border-radius:8px;padding:7px 9px}
 .an-th{width:64px}
 .an-bar-spacer{flex:1}
 .an-refreshed{font-size:11.5px;color:var(--dim)}
@@ -437,14 +437,14 @@ const CSS = `
 .an-wa{font-family:var(--sans);font-size:12px;font-weight:600;color:#1f8f56;text-decoration:none;border:1px solid rgba(31,143,86,.4);border-radius:20px;padding:4px 11px}
 .an-wa:hover{background:rgba(31,143,86,.1)}
 .an-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
-.an-card{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.an-card{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:14px}
 .an-n{font-family:var(--serif);font-size:26px;font-weight:800;line-height:1}
 .an-n.warn{color:var(--red)}
 .an-l{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-top:6px}
 .an-chart{display:flex;align-items:flex-end;gap:10px;height:130px;padding:10px 4px 0;margin-bottom:18px;border-bottom:1px solid var(--line)}
 .an-col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%}
 .an-bar-wrap{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
-.an-bar-fill{width:70%;background:var(--accent);border-radius:6px 6px 0 0;min-height:2px;position:relative;display:flex;align-items:flex-start;justify-content:center;transition:height .3s ease}
+.an-bar-fill{width:70%;background:var(--accent);border-radius:10px 6px 0 0;min-height:2px;position:relative;display:flex;align-items:flex-start;justify-content:center;transition:height .3s ease}
 .an-bar-fill span{position:absolute;top:-16px;font-family:var(--mono);font-size:10px;color:var(--dim)}
 .an-col-l{font-family:var(--mono);font-size:9.5px;color:var(--faint);margin-top:6px}
 .an-table{display:flex;flex-direction:column;gap:1px;max-height:460px;overflow:auto}

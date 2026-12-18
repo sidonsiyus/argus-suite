@@ -294,7 +294,7 @@ const CSS = `
 .sd-dim{color:var(--dim);font-size:12.5px;margin:4px 0}
 .sd-err{color:var(--red)}
 .sd-warn{color:var(--red);font-weight:600}
-.sd-cats{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent2);border-radius:6px;
+.sd-cats{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent2);border-radius:10px;
   padding:10px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
 .sd-cat-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sd-cat-head{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
@@ -307,11 +307,11 @@ const CSS = `
 .sd-chip.on b{color:var(--accent2)}
 .sd-chip.warn{border-color:var(--red)}
 .sd-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.sd-input{border:1px solid var(--line);border-radius:5px;padding:8px 10px;font-size:13px;background:var(--panel);font-family:inherit}
+.sd-input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--panel);font-family:inherit}
 .sd-input.grow{flex:1;min-width:200px}
 .sd-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
 @media(max-width:1500px){.sd-grid{grid-template-columns:minmax(0,1fr)}}
-.sd-table-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.sd-table-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .sd-table{width:100%;min-width:900px;border-collapse:collapse;font-size:12.5px}
 .sd-table th{background:var(--bar-bg);color:var(--bar-ink);text-align:left;padding:8px}
 .sd-table td{padding:7px 8px;border-bottom:1px solid var(--bg-2);vertical-align:top;overflow-wrap:anywhere}
@@ -330,7 +330,7 @@ const CSS = `
   border:1.5px solid var(--accent2);font-size:10.5px;font-weight:700;display:inline-flex;
   align-items:center;justify-content:center}
 .sd-avatar.big{width:44px;height:44px;font-size:15px}
-.sd-detail{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;position:sticky;top:84px}
+.sd-detail{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;position:sticky;top:84px}
 @media(max-width:1500px){.sd-detail{position:static}}
 .sd-name{font-family:Newsreader,Georgia,serif;font-size:19px;margin:0;color:var(--heading)}
 .sd-sec{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);
@@ -342,11 +342,11 @@ const CSS = `
 .sd-bar{flex:1;height:5px;background:var(--bg-2);border-radius:99px;overflow:hidden}
 .sd-bar span{display:block;height:100%;background:var(--primary-bg)}
 .sd-btn{background:var(--primary-bg);color:var(--primary-ink);font-weight:600;border:none;border-bottom:2px solid var(--accent2);
-  padding:9px 16px;border-radius:5px;cursor:pointer;font-size:13px;font-family:inherit}
+  padding:9px 16px;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit}
 .sd-btn.ghost{background:transparent;color:var(--accent-ink);border:1px solid var(--line-2)}
 .sd-btn:disabled{opacity:.55;cursor:default}
 .sd-qas{display:inline-flex;gap:4px;flex-wrap:wrap}
-.sd-qa{border:1px solid var(--line-2);background:var(--panel-2);color:var(--accent-ink);border-radius:6px;
+.sd-qa{border:1px solid var(--line-2);background:var(--panel-2);color:var(--accent-ink);border-radius:10px;
   padding:4px 8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;
   text-decoration:none;white-space:nowrap}
 .sd-qa:hover{border-color:var(--accent2);background:var(--gold-soft)}

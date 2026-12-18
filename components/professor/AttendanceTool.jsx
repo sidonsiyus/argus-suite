@@ -511,15 +511,15 @@ function Roster({ roster, loaded, onChanged, onNeedsSetup }) {
 
 const CSS = `
 .att-subnav{margin-left:auto;display:flex;gap:4px}
-.att-subtab{font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--dim);background:transparent;border:1px solid transparent;border-radius:5px;padding:6px 11px;cursor:pointer}
+.att-subtab{font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--dim);background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 11px;cursor:pointer}
 .att-subtab:hover{color:var(--ink);background:var(--fill-weak)}
 .att-subtab.on{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
-.att-setup{font-size:13px;line-height:1.5;color:var(--ink-soft);background:var(--accent-soft);border:1px solid var(--accent);border-radius:6px;padding:12px 14px;margin-bottom:14px}
+.att-setup{font-size:13px;line-height:1.5;color:var(--ink-soft);background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:12px 14px;margin-bottom:14px}
 .att-setup code{font-family:var(--mono);font-size:11.5px;background:var(--fill-weak);padding:1px 5px;border-radius:4px}
 .att-err{font-family:var(--mono);font-size:12px;color:var(--red);margin-bottom:12px}
 .att-bar{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .att-day{display:flex;flex-direction:column;gap:5px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-.att-day input{font-family:var(--sans);font-size:14px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line-2);border-radius:5px;padding:8px 10px}
+.att-day input{font-family:var(--sans);font-size:14px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line-2);border-radius:8px;padding:8px 10px}
 .att-bar-spacer{flex:1}
 .att-locked{color:var(--gold)!important;border-color:var(--gold)!important}
 .att-kbd{font-family:var(--mono);font-size:10.5px;color:var(--faint);margin-bottom:10px}
@@ -533,13 +533,13 @@ const CSS = `
 .att-pct{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--dim)}
 .att-roll{display:flex;flex-direction:column;gap:6px;max-height:520px;overflow:auto;padding-right:4px}
 .att-roll-h{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:2px 0 2px 2px}
-.att-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+.att-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 .att-row.st-absent{border-color:rgba(192,70,63,.35)}
 .att-row.st-od{border-color:rgba(14,143,128,.35)}
 .att-sno{font-family:var(--mono);font-size:11px;color:var(--faint);width:26px;text-align:right;flex:none}
 .att-name{flex:1;min-width:150px;font-size:14px;font-weight:600;display:flex;flex-direction:column;line-height:1.25}
 .att-name em{font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--dim);font-weight:400}
-.att-cat,.att-reason,.att-parent{font-family:var(--sans);font-size:12.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line-2);border-radius:5px;padding:7px 9px;cursor:pointer}
+.att-cat,.att-reason,.att-parent{font-family:var(--sans);font-size:12.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line-2);border-radius:8px;padding:7px 9px;cursor:pointer}
 .att-cat{flex:none;width:96px;font-weight:700;font-family:var(--mono);font-size:11.5px}
 .att-cat.cat-present{color:var(--green)}
 .att-cat.cat-unauth,.att-cat.cat-groom,.att-cat.cat-susp{color:var(--red)}
@@ -551,11 +551,11 @@ const CSS = `
 .att-add{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;padding:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:11px}
 .att-add .att-in{flex:1;min-width:150px}
 .att-add .att-cat{width:110px}
-.att-x{flex:none;border:1px solid var(--line);background:transparent;color:var(--faint);border-radius:5px;width:30px;height:30px;cursor:pointer}
+.att-x{flex:none;border:1px solid var(--line);background:transparent;color:var(--faint);border-radius:8px;width:30px;height:30px;cursor:pointer}
 .att-x:hover{color:var(--green);border-color:var(--green)}
 .att-foot{display:flex;align-items:center;gap:10px;margin-top:16px}
-.att-status{margin-top:12px;font-family:var(--mono);font-size:12px;color:var(--dim);background:var(--fill-weak);border-radius:5px;padding:9px 12px}
-.att-cfg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;padding:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:6px}
+.att-status{margin-top:12px;font-family:var(--mono);font-size:12px;color:var(--dim);background:var(--fill-weak);border-radius:8px;padding:9px 12px}
+.att-cfg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;padding:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px}
 .att-cfg-h{flex-basis:100%;font-size:12px;color:var(--dim);margin-bottom:2px}
 .att-subtab.lock{color:var(--gold)}
 .att-lockwrap{text-align:center;padding:40px 20px}
@@ -563,15 +563,15 @@ const CSS = `
 .att-lockwrap h2{font-family:var(--serif);font-size:22px;font-weight:800;margin:0 0 4px}
 .att-lockwrap p{font-size:14px;color:var(--dim);margin:0 0 18px}
 .att-lock-form{display:inline-flex;gap:8px}
-.att-lock-form input{font-family:var(--mono);font-size:20px;letter-spacing:.3em;text-align:center;width:130px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line-2);border-radius:6px;padding:10px}
+.att-lock-form input{font-family:var(--mono);font-size:20px;letter-spacing:.3em;text-align:center;width:130px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px;padding:10px}
 .att-lock-form input:focus{border-color:var(--accent);outline:none}
 .rep-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .rep-h{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
-.rep-text{width:100%;font-family:var(--mono);font-size:13px;line-height:1.6;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:12px;resize:vertical}
+.rep-text{width:100%;font-family:var(--mono);font-size:13px;line-height:1.6;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:12px;resize:vertical}
 .rep-actions{display:flex;gap:8px;margin-top:10px}
 .rep-form{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .rep-f{display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
-.rep-f input{font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:8px 10px}
+.rep-f input{font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .rep-f input:focus{border-color:var(--accent);outline:none}
 .rep-summary{display:flex;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--dim);margin-bottom:12px}
 .rep-summary .p{color:var(--green)}.rep-summary .a{color:var(--red)}.rep-summary .o{color:var(--accent)}
@@ -582,11 +582,11 @@ const CSS = `
 .att-import p{font-size:12px;color:var(--dim);margin:3px 0 0;max-width:52ch;line-height:1.5}
 .att-import code{font-family:var(--mono);font-size:11px}
 .att-newstu{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.att-in{font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:9px 11px;flex:1;min-width:120px}
+.att-in{font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;flex:1;min-width:120px}
 .att-in.sno{max-width:70px;flex:none}
 .att-in:focus{border-color:var(--accent);outline:none}
 .att-rlist{display:flex;flex-direction:column;gap:2px;max-height:520px;overflow:auto}
-.att-rrow{display:grid;grid-template-columns:34px 1fr 160px 130px;gap:10px;align-items:center;padding:8px 10px;border-radius:5px}
+.att-rrow{display:grid;grid-template-columns:34px 1fr 160px 130px;gap:10px;align-items:center;padding:8px 10px;border-radius:8px}
 .att-rrow:nth-child(odd){background:var(--fill-weak)}
 .att-rrow.head{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);background:transparent}
 .att-rname{font-size:13.5px;font-weight:600}

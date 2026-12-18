@@ -776,7 +776,7 @@ const DASH_CSS = `
   .ptd-print th,.ptd-print td{border:1px solid #bbb;padding:6px 9px;text-align:left;font-size:12.5px}
   .ptd-print th{background:#e8f5ec}
 }
-/* ── embedded in instructor console as SME Dashboard: cyberpunk theme,
+/* ── embedded in instructor console as SME Dashboard: coral+teal theme,
       follows console light/dark CSS variables ── */
 .ptd-embedded{min-height:0;background:transparent;color:var(--ink);padding:0;font-family:var(--sans)}
 .ptd-embedded .ptd-head,.ptd-embedded .ptd-stats,.ptd-embedded .ptd-recent,.ptd-embedded .ptd-grid,
@@ -788,7 +788,7 @@ const DASH_CSS = `
 .ptd-embedded .ptd-ghost{background:var(--panel);border-color:var(--line-2);color:var(--heading)}
 .ptd-embedded .ptd-ghost:hover:not(:disabled){border-color:var(--accent2);background:var(--gold-soft);color:var(--heading)}
 .ptd-embedded .ptd-card,.ptd-embedded .ptd-stat,.ptd-embedded .ptd-empty{
-  background:var(--panel);border-color:var(--line);border-radius:6px}
+  background:var(--panel);border-color:var(--line);border-radius:10px}
 .ptd-embedded .ptd-stat{border-top:3px solid var(--accent2)}
 .ptd-embedded .ptd-stat b{color:var(--heading)}
 .ptd-embedded .ptd-stat span,.ptd-embedded .ptd-none,.ptd-embedded .ptd-hint,

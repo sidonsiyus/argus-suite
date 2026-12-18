@@ -206,10 +206,10 @@ const CSS = `
 .rp-title{font-family:Newsreader,Georgia,serif;font-size:22px;margin:0;color:var(--heading)}
 .rp-dim{color:var(--dim);font-size:12.5px;margin:4px 0 12px;line-height:1.55}
 .rp-err{color:var(--red);font-size:13px}.rp-msg{color:var(--green);font-size:13px}
-.rp-range{display:flex;gap:12px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent2);border-radius:6px;padding:14px;margin-bottom:14px}
+.rp-range{display:flex;gap:12px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent2);border-radius:10px;padding:14px;margin-bottom:14px}
 .rp-range label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--ink-soft)}
 .rp-range input,.rp-range select{font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--line-2);border-radius:7px;background:var(--panel-2);color:var(--ink)}
-.rp-group{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:14px}
+.rp-group{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
 .rp-group h3{margin:0 0 10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink)}
 .rp-item{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
 .rp-item:first-of-type{border-top:none}

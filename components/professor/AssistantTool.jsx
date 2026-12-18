@@ -125,20 +125,20 @@ const CSS = `
   padding:6px 12px;font-size:12.5px;cursor:pointer;font-family:inherit}
 .as-chip:hover{border-color:var(--accent2)}
 .as-chip:disabled{opacity:.55;cursor:default}
-.as-log{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent2);border-radius:6px;
+.as-log{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent2);border-radius:10px;
   padding:14px;min-height:260px;max-height:55vh;overflow-y:auto;margin-bottom:12px}
 .as-msg{margin-bottom:12px;max-width:92%}
 .as-msg.user{margin-left:auto;text-align:right}
 .as-who{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink)}
 .as-msg p{margin:3px 0 0;font-size:13.5px;line-height:1.55;white-space:pre-wrap;
-  background:var(--panel-2);border:1px solid var(--bg-2);border-radius:6px;padding:9px 12px;text-align:left}
+  background:var(--panel-2);border:1px solid var(--bg-2);border-radius:10px;padding:9px 12px;text-align:left}
 .as-msg.user p{background:var(--bar-bg);color:var(--bar-ink);border-color:var(--bar-bg)}
 .as-msg.note p{background:var(--gold-soft);border-color:var(--line-2);color:var(--gold-ink)}
 .as-form{display:flex;gap:8px;flex-wrap:wrap}
-.as-input{flex:1;min-width:220px;border:1px solid var(--line);border-radius:5px;padding:10px 12px;
+.as-input{flex:1;min-width:220px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;
   font-size:13.5px;background:var(--panel);font-family:inherit}
 .as-btn{background:var(--primary-bg);color:var(--primary-ink);font-weight:600;border:none;border-bottom:2px solid var(--accent2);
-  padding:10px 18px;border-radius:5px;cursor:pointer;font-size:13px;font-family:inherit}
+  padding:10px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit}
 .as-btn.ghost{background:transparent;color:var(--accent-ink);border:1px solid var(--line-2)}
 .as-btn:disabled{opacity:.55;cursor:default}
 `;

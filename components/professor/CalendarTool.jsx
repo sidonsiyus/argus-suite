@@ -223,7 +223,7 @@ const CSS = `
 .cal-title{font-family:Newsreader,Georgia,serif;font-size:24px;margin:0;color:var(--heading)}
 .cal-nav{display:flex;align-items:center;gap:8px}
 .cal-month{font-weight:700;min-width:150px;text-align:center;color:var(--heading)}
-.cal-btn{border:1px solid var(--line-2,var(--line-2));background:var(--panel);border-radius:5px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px;color:var(--heading)}
+.cal-btn{border:1px solid var(--line-2,var(--line-2));background:var(--panel);border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px;color:var(--heading)}
 .cal-btn:hover{background:var(--gold-soft)}
 .cal-btn.gold{background:var(--primary-bg);color:var(--primary-ink);border-color:var(--accent-ink);border-bottom:2px solid var(--accent2);font-weight:600}
 .cal-btn.gold:disabled{opacity:.55;cursor:default}
@@ -233,7 +233,7 @@ const CSS = `
 .cal-dot.sched{background:var(--primary-bg)}.cal-dot.att{background:var(--green)}.cal-dot.task{background:var(--accent2)}.cal-dot.mentor{background:#7c4dff}
 .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal-dow{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);text-align:center;padding:4px 0}
-.cal-cell{min-width:0;min-height:84px;text-align:left;vertical-align:top;background:var(--panel);border:1px solid var(--line,var(--line));border-radius:6px;padding:7px 8px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:5px}
+.cal-cell{min-width:0;min-height:84px;text-align:left;vertical-align:top;background:var(--panel);border:1px solid var(--line,var(--line));border-radius:10px;padding:7px 8px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:5px}
 .cal-cell:hover{border-color:var(--accent2)}
 .cal-cell.out{opacity:.45}
 .cal-cell.today{border-color:var(--accent2);box-shadow:inset 0 0 0 1px var(--accent2)}
@@ -246,7 +246,7 @@ const CSS = `
 .cal-chip.att{background:rgba(46,125,82,.12);color:var(--green)}
 .cal-chip.task{background:rgba(0,240,255,.18);color:#7a5c00}
 .cal-chip.mentor{background:rgba(91,74,138,.14);color:#7c4dff;text-transform:capitalize}
-.cal-detail{margin-top:16px;background:var(--panel);border:1px solid var(--line,var(--line));border-top:3px solid var(--accent2);border-radius:6px;padding:16px}
+.cal-detail{margin-top:16px;background:var(--panel);border:1px solid var(--line,var(--line));border-top:3px solid var(--accent2);border-radius:10px;padding:16px}
 .cal-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .cal-detail h3{font-family:Newsreader,Georgia,serif;margin:0;font-size:19px;color:var(--heading)}
 .cal-detail h4{margin:14px 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink)}
@@ -257,7 +257,7 @@ const CSS = `
 .cal-del{border:none;background:transparent;color:var(--red);font-size:16px;cursor:pointer;padding:0 4px}
 .cal-empty{color:var(--dim,#7a6a55);font-size:13.5px;margin:0}
 .cal-add{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.cal-add input{flex:1;min-width:200px;border:1px solid var(--line-2,var(--line-2));border-radius:5px;padding:8px 12px;font:inherit;font-size:13.5px;background:var(--panel)}
+.cal-add input{flex:1;min-width:200px;border:1px solid var(--line-2,var(--line-2));border-radius:8px;padding:8px 12px;font:inherit;font-size:13.5px;background:var(--panel)}
 @media (max-width:640px){
   .cal-cell{min-height:58px;padding:5px}
   .cal-chip{font-size:9px;padding:1px 5px}
