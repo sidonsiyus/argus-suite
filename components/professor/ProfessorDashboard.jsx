@@ -2,7 +2,7 @@
 
 /*
  * Instructor Console — maroon + gold university ERP facelift (2026-12-17, mock v4).
- * Deep maroon app bar (#4a1220) with gold rule (#c9a227), cream text,
+ * Deep maroon app bar (var(--bar-bg)) with gold rule (var(--accent2)), cream text,
  * left vertical menu tree, breadcrumb, clean light content area.
  * Main Menu: Dashboard, Attendance, Marks Entry, Notes & Subjects, Timetable,
  * Mentor (Mentor OS merged 2026-12-17; full app remains at /mentor-os),
@@ -90,7 +90,7 @@ export default function ProfessorDashboard({ session }) {
       const saved = window.localStorage.getItem("ic_theme");
       if (saved === "dark" || saved === "light") return saved;
     } catch { /* ignore */ }
-    try { return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } catch { return "light"; }
+    return "dark"; // cyberpunk dark is the default when no saved preference
   });
   // Persisted preference: localStorage immediately, console_settings as the
   // cross-device record (loaded once; toggle writes both).
@@ -196,7 +196,7 @@ export default function ProfessorDashboard({ session }) {
       <header className="ic-appbar">
         <div className="ic-brand">
           <div className="ic-brand-name">Argus</div>
-          <div className="ic-brand-sub">Instructor Console</div>
+          <div className="ic-brand-sub">Instructor // Console</div>
         </div>
         <div className="ic-topstats" aria-label="Dashboard stats">
           <button className="ic-stat" onClick={() => setTab("attendance")} title="Today's attendance — open Attendance">
@@ -294,69 +294,74 @@ export default function ProfessorDashboard({ session }) {
 const CSS = `
 @keyframes icFade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .ic-root{
-  --bg:#faf6ec;--bg-2:#f3ecdb;--panel:#ffffff;--panel-2:#faf6ec;
-  --line:#e6dcc4;--line-2:#d5c69e;
-  --heading:#4a1220;--accent-ink:#7a1f33;
-  --gold-soft:#f7ecd2;--gold-ink:#5c4a12;
-  --red-soft:#f9ecef;--red-ink:#7c1d18;
-  --green-soft:#eef7f0;--green-ink:#14532d;
-  --ink:#2b2118;--ink-soft:#4a3d2e;--dim:#7a6a55;--faint:#a08c6d;
-  --accent:#7a1f33;--accent-soft:rgba(122,31,51,.08);
-  --teal:#7a1f33;--teal-ink:#7a1f33;--gold:#c9a227;--red:#b3261e;--green:#1e7a46;
+  /* cyberpunk light: clean white panels, cyan/magenta accents (2026-12-18) */
+  --bg:#f4f7fb;--bg-2:#e8eef7;--panel:#ffffff;--panel-2:#eef3fa;
+  --line:#d7e0ee;--line-2:#b9c8de;
+  --heading:#0a1226;--accent-ink:#0077b6;
+  --gold-soft:#e0f7ff;--gold-ink:#8a6d00;
+  --red-soft:#ffe3ee;--red-ink:#b3004d;
+  --green-soft:#e0fff1;--green-ink:#007a4d;
+  --ink:#0d1526;--ink-soft:#2c3a52;--dim:#5b6b82;--faint:#8b98a9;
+  --accent:#0086a8;--accent-soft:rgba(0,240,255,.14);
+  --teal:#0086a8;--teal-ink:#0077b6;--gold:#ff2a6d;--red:#d81b60;--green:#009e60;
+  --primary-bg:#0086a8;--primary-ink:#ffffff;--accent2:#ff2a6d;--warn:#ffe600;--on-bright:#ffffff;
+  --bar-bg:#070a18;--bar-bg-2:#0d1830;--bar-ink:#e8fbff;--bar-dim:#7d8fb3;
   --serif:var(--font-display),Georgia,serif;
-  --shadow-sm:none;--shadow-md:none;--fill-weak:rgba(74,18,32,.05);
-  --topbar-bg:#4a1220;--console:#4a1220;--console-ink:#f3e9d2;--grid-line:transparent;
+  --shadow-sm:none;--shadow-md:none;--fill-weak:rgba(0,240,255,.06);
+  --topbar-bg:#070a18;--console:#070a18;--console-ink:#e8fbff;--grid-line:transparent;
   min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--sans);
 }
-/* ── dark mode: deep maroon/near-black panels, cream text, gold accents ── */
+/* ── cyberpunk dark ── */
 .ic-root.ic-dark{
-  --bg:#171013;--bg-2:#241a1e;--panel:#21171b;--panel-2:#1c1317;
-  --line:#3d2c31;--line-2:#574048;
-  --ink:#f3e9d2;--ink-soft:#e3d5bd;--dim:#b8a58e;--faint:#8d7a68;
-  --heading:#f3e9d2;--accent-ink:#e8a0b4;
-  --accent:#e8a0b4;--accent-soft:rgba(232,160,180,.12);
-  --teal:#e8a0b4;--teal-ink:#e8a0b4;--red:#f08a80;--green:#5cc98a;
-  --gold-soft:#33270f;--gold-ink:#e8c96a;
-  --red-soft:#3a1a1e;--red-ink:#f0a49e;
-  --green-soft:#16301f;--green-ink:#8fd9ab;
-  --fill-weak:rgba(243,233,210,.06);
+  /* cyberpunk dark (default): near-black blue, neon cyan/magenta, flat, no glow */
+  --bg:#05060f;--bg-2:#0d1830;--panel:#070a18;--panel-2:#0a0f22;
+  --line:#1b2a4a;--line-2:#2a3f6e;
+  --ink:#e8fbff;--ink-soft:#c4d6f2;--dim:#7d8fb3;--faint:#4d5f82;
+  --heading:#ffffff;--accent-ink:#00f0ff;
+  --accent:#00f0ff;--accent-soft:rgba(0,240,255,.1);
+  --teal:#00f0ff;--teal-ink:#00f0ff;--red:#ff2a6d;--green:#05ffa1;
+  --primary-bg:#00f0ff;--primary-ink:#000000;--on-bright:#000000;
+  --gold-soft:#0d1830;--gold-ink:#ffe600;
+  --red-soft:rgba(255,42,109,.12);--red-ink:#ff7aa8;
+  --green-soft:rgba(5,255,161,.1);--green-ink:#05ffa1;
+  --fill-weak:rgba(0,240,255,.05);
   color-scheme:dark;
 }
 .ic-root.ic-dark input,.ic-root.ic-dark select,.ic-root.ic-dark textarea{
   background:var(--panel-2);color:var(--ink);border-color:var(--line-2)}
 .ic-root.ic-dark input::placeholder,.ic-root.ic-dark textarea::placeholder{color:var(--faint)}
-/* ── maroon app bar with gold rule ── */
+/* ── cyberpunk app bar: near-black, cyan rule ── */
 .ic-appbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;
-  background:#4a1220;color:#f3e9d2;padding:14px 24px;border-bottom:3px solid #c9a227}
+  background:var(--bar-bg);color:var(--bar-ink);padding:14px 24px;border-bottom:2px solid #00f0ff}
 .ic-brand{display:flex;align-items:baseline;gap:14px}
-.ic-brand-name{font-family:var(--font-display),Georgia,serif;font-size:27px;font-weight:600;letter-spacing:.01em}
-.ic-brand-sub{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#d8c493}
+.ic-brand-name{font-size:22px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#00f0ff}
+.ic-brand-sub{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--bar-dim)}
 /* top-bar dashboard stat chips */
 .ic-topstats{display:flex;align-items:stretch;gap:8px;margin-left:auto;min-width:0}
 .ic-stat{display:flex;flex-direction:column;justify-content:center;gap:1px;text-align:left;white-space:nowrap;
-  background:rgba(243,233,210,.07);border:1px solid rgba(201,162,39,.45);border-radius:9px;
-  padding:6px 12px;color:#f3e9d2;cursor:pointer;transition:.15s;font-family:var(--sans)}
-.ic-stat:hover{background:rgba(201,162,39,.18)}
-.ic-stat-k{font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#d8c493}
+  background:transparent;border:1px solid rgba(0,240,255,.45);border-radius:5px;
+  padding:6px 12px;color:var(--bar-ink);cursor:pointer;transition:.15s;font-family:var(--sans)}
+.ic-stat:hover{background:rgba(0,240,255,.18)}
+.ic-stat-k{font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--bar-dim)}
 .ic-stat b{font-size:14.5px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
-.ic-stat-alert{color:#f0b429;font-size:11.5px;font-weight:700}
+.ic-stat-alert{color:#ffe600;font-size:11.5px;font-weight:700}
 @media(max-width:1280px){.ic-stat-hide-md{display:none}}
 @media(max-width:1020px){.ic-stat-hide-sm{display:none}.ic-who{display:none}}
 @media(max-width:720px){.ic-topstats{display:none}}
 .ic-appbar-right{display:flex;align-items:center;gap:16px;flex:none}
-.ic-who{font-size:12.5px;color:#d8c493}
-.ic-signout{background:transparent;border:1px solid rgba(201,162,39,.55);color:#f3e9d2;border-radius:8px;
+.ic-who{font-size:12.5px;color:var(--bar-dim)}
+.ic-signout{background:transparent;border:1px solid rgba(0,240,255,.55);color:var(--bar-ink);border-radius:5px;
   padding:8px 14px;font-size:13px;font-weight:600;transition:.15s}
-.ic-signout:hover{background:rgba(201,162,39,.15)}
-.ic-refresh{display:inline-flex;align-items:center;gap:7px;background:rgba(201,162,39,.14);
-  border:1px solid rgba(201,162,39,.55);color:#f3e9d2;border-radius:8px;padding:8px 14px;
+.ic-signout:hover{background:rgba(0,240,255,.15)}
+.ic-refresh{display:inline-flex;align-items:center;gap:7px;background:rgba(0,240,255,.14);
+  border:1px solid rgba(0,240,255,.55);color:var(--bar-ink);border-radius:5px;padding:8px 14px;
   font-size:13px;font-weight:600;transition:.15s;cursor:pointer}
-.ic-refresh:hover:not(:disabled){background:rgba(201,162,39,.28)}
+.ic-refresh:hover:not(:disabled){background:rgba(0,240,255,.28)}
 .ic-refresh:disabled{opacity:.65;cursor:wait}
 .ic-refresh-ic{display:inline-block;font-size:15px;line-height:1}
 .ic-refresh-ic.spin{animation:icSpin .8s linear infinite}
 @keyframes icSpin{to{transform:rotate(360deg)}}
-.ic-refreshed{font-size:11.5px;color:#d8c493}
+.ic-refreshed{font-size:11.5px;color:var(--bar-dim)}
 /* ── shell: vertical menu tree + content ── */
 .ic-shell{display:flex;align-items:stretch}
 .ic-rail{position:sticky;top:64px;height:calc(100vh - 64px);width:228px;flex:none;overflow-y:auto;
@@ -364,10 +369,11 @@ const CSS = `
 .ic-menu-head{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-ink);
   padding:0 10px 8px;border-bottom:1px solid var(--line);margin-bottom:8px}
 .ic-rail nav{display:flex;flex-direction:column;gap:2px}
-.ic-tab{text-align:left;background:transparent;border:none;border-left:3px solid transparent;border-radius:0 8px 8px 0;
+.ic-tab{text-align:left;background:transparent;border:none;border-left:3px solid transparent;border-radius:0 5px 5px 0;
   padding:10px 12px;font-size:14px;font-weight:550;color:var(--ink-soft);transition:.13s}
 .ic-tab:hover{background:var(--bg-2);color:var(--ink)}
-.ic-tab.on{background:var(--gold-soft);border-left-color:#c9a227;color:var(--heading);font-weight:700}
+.ic-tab::before{content:"▸ ";color:var(--accent2);font-weight:700}
+.ic-tab.on{background:var(--gold-soft);border-left-color:var(--accent2);color:var(--accent-ink);font-weight:700}
 .ic-rail-note{margin-top:auto;font-size:11.5px;line-height:1.6;color:var(--dim);padding:12px 10px 0;border-top:1px solid var(--line)}
 .ic-main{flex:1;min-width:0;padding:22px 30px 18px;max-width:1220px}
 .ic-crumb{font-size:12.5px;color:var(--dim);margin-bottom:18px}
@@ -378,13 +384,13 @@ const CSS = `
 .ic-eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
 .ic-hero h1{font-family:var(--font-display),Georgia,serif;font-size:clamp(30px,4vw,40px);font-weight:600;color:var(--heading);line-height:1.1}
 .ic-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:14px;margin-bottom:16px}
-.ic-card{text-align:left;background:var(--panel);border:1px solid var(--line);border-top:3px solid #c9a227;border-radius:10px;
+.ic-card{text-align:left;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent2);border-radius:6px;
   padding:17px 18px;color:var(--ink);transition:.15s;display:flex;flex-direction:column;gap:5px}
 .ic-card:hover{border-color:var(--line-2);background:var(--panel-2)}
 .ic-card-k{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent-ink);font-weight:700}
 .ic-card b{font-size:19px;font-weight:700;color:var(--heading)}
 .ic-card small{color:var(--dim);font-size:12.5px}
-.ic-panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+.ic-panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px}
 .ic-panel h2{font-family:var(--font-display),Georgia,serif;font-size:21px;font-weight:600;color:var(--heading);margin-bottom:10px}
 .ic-classes{list-style:none;margin:0;padding:0}
 .ic-classes li{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
@@ -394,24 +400,24 @@ const CSS = `
 .ic-tag{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
 .ic-foot{color:var(--faint);font-size:11.5px;padding:32px 0 12px}
 /* ERP buttons (shared with AttendanceMark) */
-.erp-btn{font-family:var(--sans);font-size:13.5px;font-weight:600;border-radius:8px;padding:10px 16px;cursor:pointer;
+.erp-btn{font-family:var(--sans);font-size:13.5px;font-weight:600;border-radius:5px;padding:10px 16px;cursor:pointer;
   border:1px solid var(--line-2);background:var(--panel);color:var(--heading);transition:.15s}
-.erp-btn:hover:not(:disabled){border-color:#c9a227;background:var(--gold-soft)}
+.erp-btn:hover:not(:disabled){border-color:var(--accent2);background:var(--gold-soft)}
 .erp-btn.sm{padding:7px 11px;font-size:12.5px}
-.erp-btn.submit{background:#4a1220;border-color:#4a1220;color:#f3e9d2;border-bottom:3px solid #c9a227;padding:12px 26px;font-size:14.5px}
-.erp-btn.submit:hover:not(:disabled){background:#5c1829;color:#fff}
+.erp-btn.submit{background:var(--primary-bg);border-color:var(--primary-bg);color:var(--primary-ink);border-bottom:3px solid var(--accent2);padding:12px 26px;font-size:14.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.erp-btn.submit:hover:not(:disabled){background:var(--primary-bg);color:var(--primary-ink);border-color:var(--accent2)}
 .erp-btn:disabled{opacity:.5;cursor:default}
 /* restyle embedded legacy tools */
-.ic-root .prof-panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px;box-shadow:none}
+.ic-root .prof-panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:24px;box-shadow:none}
 .ic-root .prof-panel-h{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .ic-root .prof-panel-h h2{font-family:var(--font-display),Georgia,serif;font-size:26px;font-weight:600;color:var(--heading)}
 .ic-root .prof-chip{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);border:1px solid var(--line-2);border-radius:999px;padding:3px 10px}
 .ic-root .prof-panel-lead{color:var(--dim);font-size:13.5px;line-height:1.55;margin:0 0 16px}
-.ic-root .prof-btn{font-family:var(--sans);font-size:13px;font-weight:600;border-radius:8px;padding:9px 15px;cursor:pointer;
+.ic-root .prof-btn{font-family:var(--sans);font-size:13px;font-weight:600;border-radius:5px;padding:9px 15px;cursor:pointer;
   border:1px solid var(--line-2);background:var(--panel);color:var(--heading);transition:.15s}
-.ic-root .prof-btn:hover:not(:disabled){border-color:#c9a227;background:var(--gold-soft)}
-.ic-root .prof-btn.primary{background:#4a1220;border-color:#4a1220;color:#f3e9d2;border-bottom:3px solid #c9a227}
-.ic-root .prof-btn.primary:hover:not(:disabled){background:#5c1829;color:#fff}
+.ic-root .prof-btn:hover:not(:disabled){border-color:var(--accent2);background:var(--gold-soft)}
+.ic-root .prof-btn.primary{background:var(--primary-bg);border-color:var(--primary-bg);color:var(--primary-ink);border-bottom:3px solid var(--accent2)}
+.ic-root .prof-btn.primary:hover:not(:disabled){background:var(--primary-bg);color:var(--primary-ink);border-color:var(--accent2)}
 .ic-root .prof-btn.ghost{background:transparent}
 /* phone: menu tree collapses to horizontal scroll under app bar */
 @media(max-width:860px){
@@ -421,8 +427,8 @@ const CSS = `
   .ic-menu-group{flex:none}
   .ic-menu-head{border:none;margin:0;padding:0 4px 4px}
   .ic-rail nav{flex-direction:row}
-  .ic-tab{border-left:none;border-bottom:3px solid transparent;border-radius:8px;padding:8px 12px;white-space:nowrap}
-  .ic-tab.on{border-bottom-color:#c9a227}
+  .ic-tab{border-left:none;border-bottom:3px solid transparent;border-radius:5px;padding:8px 12px;white-space:nowrap}
+  .ic-tab.on{border-bottom-color:var(--accent2)}
   .ic-rail-note{display:none}
   .ic-main{padding:18px 14px 14px}
   .ic-who{display:none}

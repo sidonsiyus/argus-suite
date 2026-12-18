@@ -111,16 +111,16 @@ const CSS = `
 .tk-root .prof-panel-h{align-items:center}
 .tk-sub{font-family:var(--mono);font-size:11px;color:var(--dim)}
 .tk-sp{flex:1}
-.tk-refresh{flex:none;width:32px;height:32px;border-radius:9px;border:1px solid var(--line-2);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer}
+.tk-refresh{flex:none;width:32px;height:32px;border-radius:5px;border:1px solid var(--line-2);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer}
 .tk-refresh:hover{border-color:var(--accent);color:var(--accent)}
-.tk-setup{font-size:13px;color:var(--ink-soft);background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:11px 12px}
+.tk-setup{font-size:13px;color:var(--ink-soft);background:var(--accent-soft);border:1px solid var(--accent);border-radius:6px;padding:11px 12px}
 .tk-setup code{font-family:var(--mono);font-size:12px}
 .tk-tabs{display:flex;align-items:center;gap:6px;margin-bottom:14px}
-.tk-tab{font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--dim);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer}
+.tk-tab{font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--dim);background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:7px 13px;cursor:pointer}
 .tk-tab.on{color:#fff;background:var(--accent);border-color:var(--accent)}
 .tk-count{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
 .tk-list{display:flex;flex-direction:column;gap:10px}
-.tk-item{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+.tk-item{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:12px 13px}
 .tk-item.done{opacity:.62}
 .tk-item-h{display:flex;align-items:center;gap:9px;margin-bottom:7px;flex-wrap:wrap}
 .tk-badge{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;border-radius:20px;padding:2px 8px}
@@ -133,7 +133,7 @@ const CSS = `
 .tk-mail{font-family:var(--mono);font-size:11px;color:var(--accent);text-decoration:none}
 .tk-mail:hover{text-decoration:underline}
 .tk-anon{font-family:var(--mono);font-size:11px;color:var(--faint)}
-.tk-btn{flex:none;font-family:var(--sans);font-size:12px;font-weight:600;border:1px solid var(--accent);border-radius:8px;padding:6px 12px;background:var(--accent);color:#fff;cursor:pointer}
+.tk-btn{flex:none;font-family:var(--sans);font-size:12px;font-weight:600;border:1px solid var(--accent);border-radius:5px;padding:6px 12px;background:var(--accent);color:#fff;cursor:pointer}
 .tk-btn.ghost{background:transparent;color:var(--accent)}
 .tk-btn.x{border-color:var(--line-2);background:transparent;color:var(--faint);padding:6px 9px}
 .tk-btn.x:hover{color:var(--red);border-color:var(--red)}

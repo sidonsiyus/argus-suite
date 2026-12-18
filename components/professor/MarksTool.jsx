@@ -250,27 +250,27 @@ function MarksAnalytics({ subject, analytics, perStudent }) {
 }
 
 const CSS = `
-.att-in{font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;flex:1;min-width:120px}
+.att-in{font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:9px 11px;flex:1;min-width:120px}
 .att-in:focus{border-color:var(--accent);outline:none}
 .att-mono{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
 .att-subnav{margin-left:auto;display:flex;gap:4px}
-.att-subtab{font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--dim);background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 11px;cursor:pointer}
+.att-subtab{font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--dim);background:transparent;border:1px solid transparent;border-radius:5px;padding:6px 11px;cursor:pointer}
 .att-subtab:hover{color:var(--ink);background:var(--fill-weak)}
 .att-subtab.on{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
-.att-status{margin-top:12px;font-family:var(--mono);font-size:12px;color:var(--dim);background:var(--fill-weak);border-radius:8px;padding:9px 12px}
+.att-status{margin-top:12px;font-family:var(--mono);font-size:12px;color:var(--dim);background:var(--fill-weak);border-radius:5px;padding:9px 12px}
 .att-empty{font-family:var(--mono);font-size:12px;color:var(--faint);padding:18px 2px}
 .att-foot{display:flex;align-items:center;gap:10px;margin-top:16px}
 .att-bar-spacer{flex:1}
-.att-x{flex:none;border:1px solid var(--line);background:transparent;color:var(--faint);border-radius:8px;width:30px;height:30px;cursor:pointer}
+.att-x{flex:none;border:1px solid var(--line);background:transparent;color:var(--faint);border-radius:5px;width:30px;height:30px;cursor:pointer}
 .att-x:hover{color:var(--red);border-color:var(--red)}
-.mk-setup{font-size:13px;line-height:1.5;color:var(--ink-soft);background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:12px 14px}
+.mk-setup{font-size:13px;line-height:1.5;color:var(--ink-soft);background:var(--accent-soft);border:1px solid var(--accent);border-radius:6px;padding:12px 14px}
 .mk-setup code{font-family:var(--mono);font-size:11.5px;background:var(--fill-weak);padding:1px 5px;border-radius:4px}
 .mk-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .mk-bar .att-in{max-width:280px}
 .mk-manage{background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:14px;margin-bottom:14px}
 .mk-newsub{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
 .mk-maxf{display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
-.mk-maxf input{width:64px;font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line-2);border-radius:8px;padding:7px 8px}
+.mk-maxf input{width:64px;font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line-2);border-radius:5px;padding:7px 8px}
 .mk-maxf.sm input{width:56px}
 .mk-sublist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .mk-subrow{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line)}
@@ -290,13 +290,13 @@ const CSS = `
 .mk-pct{font-family:var(--mono);font-weight:700}
 .mk-row.def .mk-pct{color:var(--red)}
 .mk-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
-.mk-card{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.mk-card{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:14px}
 .mk-card-h{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 .mk-card-h em{font-style:normal;color:var(--faint)}
 .mk-card-avg{font-family:var(--serif);font-size:26px;font-weight:800;margin:6px 0 4px}
 .mk-card-avg small{font-family:var(--mono);font-size:10px;font-weight:400;color:var(--dim);margin-left:5px}
 .mk-card-meta{display:flex;gap:8px;font-family:var(--mono);font-size:10.5px;color:var(--dim)}
 .mk-card-meta .ok{color:var(--green)}.mk-card-meta .no{color:var(--red)}
-.mk-overall{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);background:var(--fill-weak);border-radius:9px;padding:10px 14px;margin-bottom:14px}
+.mk-overall{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);background:var(--fill-weak);border-radius:5px;padding:10px 14px;margin-bottom:14px}
 @media(max-width:640px){.mk-cards{grid-template-columns:repeat(2,1fr)}.mk-row{grid-template-columns:28px 1fr 54px 54px 54px 54px}.mk-name{font-size:12px}}
 `;

@@ -210,7 +210,7 @@ export const MAIL_PARTS_CSS = `
 .mp-field{position:relative;display:flex;flex-direction:column;gap:6px}
 .mp-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .mp-hint{font-family:var(--mono);font-size:10px;letter-spacing:0;text-transform:none;color:var(--faint)}
-.mp-box{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;background:var(--panel);border:1px solid var(--line-2);border-radius:10px;padding:6px 8px;cursor:text}
+.mp-box{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;background:var(--panel);border:1px solid var(--line-2);border-radius:6px;padding:6px 8px;cursor:text}
 .mp-box:focus-within{border-color:var(--accent)}
 .mp-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;font-size:12.5px;color:var(--ink);background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:20px;padding:3px 6px 3px 10px}
 .mp-chip b{font-weight:700}
@@ -228,11 +228,11 @@ export const MAIL_PARTS_CSS = `
 .mp-opt-tag{flex:none;font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);border:1px solid var(--line);border-radius:20px;padding:1px 7px}
 .mp-attach{display:flex;flex-direction:column;gap:8px}
 .mp-attach-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.mp-attach-btn{font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--ink);background:var(--panel);border:1px dashed var(--line-2);border-radius:9px;padding:8px 13px;cursor:pointer}
+.mp-attach-btn{font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--ink);background:var(--panel);border:1px dashed var(--line-2);border-radius:5px;padding:8px 13px;cursor:pointer}
 .mp-attach-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
 .mp-attach-btn:disabled{opacity:.5;cursor:default}
 .mp-files{display:flex;flex-wrap:wrap;gap:6px}
-.mp-file{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:5px 7px 5px 10px}
+.mp-file{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:5px 7px 5px 10px}
 .mp-file i{font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--dim)}
 .mp-err{font-size:12px;color:var(--red)}
 `;

@@ -155,19 +155,19 @@ export default function ScheduleTool({ onSaved }) {
 const CSS = `
 .sched-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-bottom:6px}
 .sched-day{display:flex;flex-direction:column;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-.sched-day input{font-family:var(--sans);font-size:14px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line-2);border-radius:9px;padding:8px 10px}
+.sched-day input{font-family:var(--sans);font-size:14px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line-2);border-radius:5px;padding:8px 10px}
 .sched-bar-actions{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
 .sched-hint{font-size:13px;color:var(--dim);margin:2px 0 14px}
 .sched-grid{display:flex;flex-direction:column;gap:8px}
 .sched-row{display:grid;grid-template-columns:130px 1fr 110px 130px 32px;gap:8px;align-items:center}
 .sched-head{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 .sched-head span{padding-left:2px}
-.sched-row input{font-family:var(--sans);font-size:13.5px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:9px 10px;outline:none;width:100%}
+.sched-row input{font-family:var(--sans);font-size:13.5px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:9px 10px;outline:none;width:100%}
 .sched-row input:focus{border-color:var(--accent)}
-.sched-del{border:1px solid var(--line);background:transparent;color:var(--faint);border-radius:8px;height:34px;cursor:pointer;font-size:12px}
+.sched-del{border:1px solid var(--line);background:transparent;color:var(--faint);border-radius:5px;height:34px;cursor:pointer;font-size:12px}
 .sched-del:hover{color:var(--red);border-color:var(--red)}
 .sched-foot{display:flex;align-items:center;gap:10px;margin-top:16px}
 .sched-foot-spacer{flex:1}
-.sched-status{margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--dim);background:var(--fill-weak);border-radius:8px;padding:9px 12px}
+.sched-status{margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--dim);background:var(--fill-weak);border-radius:5px;padding:9px 12px}
 @media(max-width:640px){.sched-row{grid-template-columns:1fr 1fr;grid-auto-rows:auto}.sched-head{display:none}.sched-del{grid-column:2;justify-self:end}}
 `;

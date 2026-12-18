@@ -139,16 +139,16 @@ export default function TickerTool({ onChanged }) {
 
 const CSS = `
 .tk-form{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
-.tk-msg{font-family:var(--sans);font-size:14px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px;padding:11px 13px;outline:none}
+.tk-msg{font-family:var(--sans);font-size:14px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line-2);border-radius:6px;padding:11px 13px;outline:none}
 .tk-msg:focus{border-color:var(--accent)}
 .tk-row2{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
-.tk-in{flex:1;min-width:180px;font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;outline:none}
+.tk-in{flex:1;min-width:180px;font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:9px 11px;outline:none}
 .tk-in:focus{border-color:var(--accent)}
 .tk-mini{display:flex;flex-direction:column;gap:5px;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
-.tk-mini input{font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.tk-mini input{font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:8px 10px}
 .tk-mini input[type=number]{width:82px}
-.tk-status{font-family:var(--mono);font-size:12px;color:var(--dim);background:var(--fill-weak);border-radius:8px;padding:9px 12px;margin:10px 0}
-.tk-setup{font-size:13px;line-height:1.55;color:var(--ink-soft);background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.tk-status{font-family:var(--mono);font-size:12px;color:var(--dim);background:var(--fill-weak);border-radius:5px;padding:9px 12px;margin:10px 0}
+.tk-setup{font-size:13px;line-height:1.55;color:var(--ink-soft);background:var(--accent-soft);border:1px solid var(--accent);border-radius:6px;padding:12px 14px;margin-bottom:14px}
 .tk-setup code{font-family:var(--mono);font-size:11.5px;background:var(--fill-weak);padding:1px 5px;border-radius:4px}
 .tk-retry{margin:0 4px;font-family:var(--sans);font-size:12px;font-weight:600;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:7px;padding:3px 9px;cursor:pointer}
 .tk-list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
@@ -160,7 +160,7 @@ const CSS = `
 .tk-body{flex:1;min-width:0}
 .tk-text{font-size:14px;color:var(--ink);line-height:1.4}
 .tk-meta{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--dim);margin-top:3px}
-.tk-act{flex:none;font-family:var(--sans);font-size:12px;font-weight:600;border:1px solid var(--line-2);background:transparent;color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer;transition:.15s}
+.tk-act{flex:none;font-family:var(--sans);font-size:12px;font-weight:600;border:1px solid var(--line-2);background:transparent;color:var(--ink);border-radius:5px;padding:7px 12px;cursor:pointer;transition:.15s}
 .tk-act:hover{border-color:var(--accent);color:var(--accent)}
 .tk-act.del:hover{border-color:var(--red);color:var(--red)}
 `;

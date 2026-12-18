@@ -260,7 +260,7 @@ const CSS = `
 @keyframes jvblink{50%{opacity:.35}}
 .jv-status{font-family:var(--mono);font-size:10.5px;color:var(--dim)}
 .jv-head-sp{flex:1}
-.jv-icon{width:28px;height:28px;border-radius:8px;border:1px solid var(--line-2);background:var(--panel);color:var(--ink);cursor:pointer;font-size:13px}
+.jv-icon{width:28px;height:28px;border-radius:5px;border:1px solid var(--line-2);background:var(--panel);color:var(--ink);cursor:pointer;font-size:13px}
 .jv-icon:hover{border-color:var(--accent);color:var(--accent)}
 .jv-settings{padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel-2)}
 .jv-settings-h{font-weight:700;font-size:13px;margin-bottom:3px}
@@ -272,20 +272,20 @@ const CSS = `
 .jv-hint{font-size:12.5px;color:var(--dim);line-height:1.6}
 .jv-hint-h{font-family:var(--serif);font-size:15px;color:var(--ink);margin-bottom:6px}
 .jv-hint i{color:var(--ink-soft)}
-.jv-msg{max-width:85%;font-size:13.5px;line-height:1.5;padding:9px 12px;border-radius:12px;white-space:pre-wrap;word-break:break-word}
+.jv-msg{max-width:85%;font-size:13.5px;line-height:1.5;padding:9px 12px;border-radius:6px;white-space:pre-wrap;word-break:break-word}
 .jv-msg.user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
 .jv-msg.jarvis{align-self:flex-start;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);border-bottom-left-radius:4px}
-.jv-confirm{align-self:stretch;background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:11px 12px}
+.jv-confirm{align-self:stretch;background:var(--accent-soft);border:1px solid var(--accent);border-radius:6px;padding:11px 12px}
 .jv-confirm-t{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
 .jv-confirm-body{font-size:13px;color:var(--ink);white-space:pre-wrap;line-height:1.45;margin-bottom:10px}
 .jv-confirm-btns{display:flex;justify-content:flex-end;gap:8px}
-.jv-btn{font-family:var(--sans);font-size:12.5px;font-weight:600;border-radius:9px;padding:7px 14px;cursor:pointer;border:1px solid var(--line-2);background:var(--panel);color:var(--ink)}
+.jv-btn{font-family:var(--sans);font-size:12.5px;font-weight:600;border-radius:5px;padding:7px 14px;cursor:pointer;border:1px solid var(--line-2);background:var(--panel);color:var(--ink)}
 .jv-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .jv-btn.ghost:hover{border-color:var(--accent)}
 .jv-input{display:flex;align-items:center;gap:8px;padding:11px 12px;border-top:1px solid var(--line)}
 .jv-mic{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink);cursor:pointer;font-size:16px}
 .jv-mic.on{background:#e5484d;border-color:#e5484d;color:#fff;animation:jvblink 1s infinite}
-.jv-input input{flex:1;min-width:0;font-family:var(--sans);font-size:14px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;outline:none}
+.jv-input input{flex:1;min-width:0;font-family:var(--sans);font-size:14px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:11px 13px;outline:none}
 .jv-input input:focus{border-color:var(--accent)}
 .jv-send{flex:none;width:40px;height:40px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:17px;font-weight:800;cursor:pointer}
 .jv-send:disabled{opacity:.45;cursor:default}

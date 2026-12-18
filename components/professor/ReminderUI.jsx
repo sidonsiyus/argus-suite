@@ -100,13 +100,13 @@ const CSS = `
 .rm-main{flex:1;min-width:0}
 .rm-text{font-size:13px;font-weight:600;line-height:1.45}
 .rm-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
-.rm-btn{font-family:var(--sans);font-size:11.5px;font-weight:700;border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink);border-radius:8px;padding:5px 10px;cursor:pointer}
+.rm-btn{font-family:var(--sans);font-size:11.5px;font-weight:700;border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink);border-radius:5px;padding:5px 10px;cursor:pointer}
 .rm-btn:hover{border-color:var(--accent);color:var(--accent)}
 .rm-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .rm-btn.primary:hover{color:#fff;filter:brightness(1.07)}
 .rm-btn.ghost{background:transparent;color:var(--dim)}
 .rm-bell-wrap{position:relative}
-.rm-bell{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);font-size:14px;cursor:pointer;line-height:1}
+.rm-bell{width:30px;height:30px;border-radius:5px;border:1px solid var(--line);background:var(--panel-2);font-size:14px;cursor:pointer;line-height:1}
 .rm-bell.on{border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
 .rm-bell:hover{border-color:var(--accent)}
 .rm-pop{position:absolute;right:0;top:36px;z-index:40;width:270px;background:var(--panel);border:1px solid var(--line-2);border-radius:13px;box-shadow:0 18px 50px rgba(0,0,0,.35);padding:13px;display:flex;flex-direction:column;gap:9px;text-align:left}

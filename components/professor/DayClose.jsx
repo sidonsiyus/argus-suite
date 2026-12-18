@@ -197,9 +197,9 @@ const CSS = `
 .dc-stats{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);font-family:var(--mono)}
 .dc-stats b{color:var(--ink);font-size:15px}.dc-stats .p b{color:var(--green)}.dc-stats .a b{color:var(--red)}.dc-stats .o b{color:var(--gold)}
 .dc-warn{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:color-mix(in srgb,var(--gold) 12%,transparent);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:11px;padding:11px 13px;font-size:13px}
-.dc-note{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:12px;color:var(--ink-soft);line-height:1.5}
+.dc-note{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:9px 12px;font-size:12px;color:var(--ink-soft);line-height:1.5}
 .dc-steps{display:flex;flex-direction:column;gap:8px}
-.dc-step{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.dc-step{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:11px 13px}
 .dc-step.off{opacity:.6}
 .dc-step.done{border-color:color-mix(in srgb,var(--green) 50%,transparent)}
 .dc-step.failed{border-color:color-mix(in srgb,var(--red) 55%,transparent)}
@@ -217,12 +217,12 @@ const CSS = `
 .dc-cat.on{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
 .dc-cat input{accent-color:var(--accent)}
 .dc-link{background:none;border:none;padding:0;margin:6px 0 0 26px;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer}
-.dc-pre{margin:8px 0 0 26px;white-space:pre-wrap;font-family:var(--mono);font-size:11.5px;line-height:1.55;color:var(--ink-soft);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px}
+.dc-pre{margin:8px 0 0 26px;white-space:pre-wrap;font-family:var(--mono);font-size:11.5px;line-height:1.55;color:var(--ink-soft);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:10px}
 .dc-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
 .dc-sum{flex:1;font-size:12.5px;color:var(--ink-soft)}
 .dc-confirm{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;background:var(--accent-soft);border:1px solid var(--accent);border-radius:11px;padding:11px 13px;font-size:13px}
 .dc-confirm span{flex:1}
-.dc-btn{font-family:var(--sans);font-size:13px;font-weight:700;border-radius:10px;padding:9px 16px;cursor:pointer;border:1px solid var(--line-2);background:var(--panel);color:var(--ink)}
+.dc-btn{font-family:var(--sans);font-size:13px;font-weight:700;border-radius:6px;padding:9px 16px;cursor:pointer;border:1px solid var(--line-2);background:var(--panel);color:var(--ink)}
 .dc-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .dc-btn.ghost{background:transparent}
 .dc-btn:disabled{opacity:.5;cursor:default}
