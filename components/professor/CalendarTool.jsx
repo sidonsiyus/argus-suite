@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { dayKey, prettyDay } from "@/lib/professor";
 import { getCalendarMonth } from "@/lib/calendar";
+import { getDeliverablesRange } from "@/lib/deliverables";
 import { addManual, setDone, deleteTask } from "@/lib/tasks";
 
 const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -30,6 +31,8 @@ export default function CalendarTool({ onGoto }) {
   const [anchor, setAnchor] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
   const [selected, setSelected] = useState(today);
   const [byDay, setByDay] = useState({});
+  const [deliv, setDeliv] = useState(null); // { days, failed } | null = loading
+  const [delivError, setDelivError] = useState("");
   const [status, setStatus] = useState("");
   const [newTitle, setNewTitle] = useState("");
   const [busy, setBusy] = useState(false);
@@ -48,6 +51,18 @@ export default function CalendarTool({ onGoto }) {
 
   useEffect(() => { load(); }, [load]);
 
+  // Deliverables sheet loads separately so a slow/unreadable sheet never
+  // blocks the rest of the calendar.
+  useEffect(() => {
+    let live = true;
+    setDeliv(null);
+    setDelivError("");
+    getDeliverablesRange(from, to)
+      .then((v) => { if (live) setDeliv(v); })
+      .catch((e) => { if (live) { setDeliv({ days: {}, failed: [] }); setDelivError(e?.message || "Could not read the Deliverables sheet."); } });
+    return () => { live = false; };
+  }, [from, to]);
+
   const move = (n) => setAnchor((a) => new Date(a.getFullYear(), a.getMonth() + n, 1));
   const goToday = () => {
     const d = new Date();
@@ -56,6 +71,7 @@ export default function CalendarTool({ onGoto }) {
   };
 
   const sel = byDay[selected] || { schedule: [], attendance: null, tasks: [], mentor: [] };
+  const selDeliv = deliv?.days?.[selected] || null;
   const manualTasks = sel.tasks.filter((t) => t.kind === "manual");
   const fixedTasks = sel.tasks.filter((t) => t.kind !== "manual");
 
@@ -102,6 +118,9 @@ export default function CalendarTool({ onGoto }) {
         <span><i className="cal-dot att" /> Attendance marked</span>
         <span><i className="cal-dot task" /> Task / event</span>
         <span><i className="cal-dot mentor" /> Mentor OS</span>
+        <span><i className="cal-dot deliv" /> Deliverables sheet</span>
+        {deliv === null && <span>Loading deliverables…</span>}
+        {delivError && <span className="cal-deliv-err">{delivError}</span>}
       </div>
 
       <div className="cal-grid" role="grid" aria-label={monthLabel}>
@@ -112,6 +131,7 @@ export default function CalendarTool({ onGoto }) {
           const nTasks = info?.tasks?.filter((t) => t.kind === "manual").length || 0;
           const nMentor = info?.mentor?.length || 0;
           const att = info?.attendance;
+          const del = deliv?.days?.[key];
           return (
             <button
               key={key}
@@ -133,6 +153,7 @@ export default function CalendarTool({ onGoto }) {
                 {att && <span className="cal-chip att">{att.locked ? "Att ✓ locked" : "Att ✓"}</span>}
                 {nTasks > 0 && <span className="cal-chip task">{nTasks} event{nTasks === 1 ? "" : "s"}</span>}
                 {nMentor > 0 && <span className="cal-chip mentor">Mentor {nMentor}</span>}
+                {del && <span className={"cal-chip deliv" + (del.filled === 8 ? " full" : del.filled === 0 ? " none" : "")}>Deliv {del.filled}/8</span>}
               </span>
             </button>
           );
@@ -166,6 +187,24 @@ export default function CalendarTool({ onGoto }) {
             ? sel.attendance.locked ? "Marked and locked." : "Marked (not locked yet)."
             : "Not marked yet."}
         </p>
+
+        <h4>Deliverables{selDeliv ? ` · ${selDeliv.filled}/8 slots filled` : ""}</h4>
+        {deliv === null ? (
+          <p className="cal-empty">Loading from the Deliverables sheet…</p>
+        ) : delivError ? (
+          <p className="cal-empty">{delivError}</p>
+        ) : selDeliv ? (
+          <ul className="cal-list cal-deliv-list">
+            {selDeliv.slots.map((s, i) => (
+              <li key={i} className={s.text ? "" : "empty"}>
+                <span className="cal-deliv-time">{s.time}</span>
+                <span className="cal-deliv-text">{s.text || "— empty —"}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="cal-empty">No deliverables tab for this day in the sheet.</p>
+        )}
 
         <h4>Tasks &amp; events</h4>
         {manualTasks.length || fixedTasks.length ? (
@@ -230,7 +269,8 @@ const CSS = `
 .cal-status{color:var(--red);font-size:13px}
 .cal-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-bottom:10px}
 .cal-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
-.cal-dot.sched{background:var(--primary-bg)}.cal-dot.att{background:var(--green)}.cal-dot.task{background:var(--accent2)}.cal-dot.mentor{background:var(--accent)}
+.cal-dot.sched{background:var(--primary-bg)}.cal-dot.att{background:var(--green)}.cal-dot.task{background:var(--accent2)}.cal-dot.mentor{background:var(--accent)}.cal-dot.deliv{background:var(--teal)}
+.cal-deliv-err{color:var(--red)}
 .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal-dow{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);text-align:center;padding:4px 0}
 .cal-cell{min-width:0;min-height:84px;text-align:left;vertical-align:top;background:var(--panel);border:1px solid var(--line,var(--line));border-radius:10px;padding:7px 8px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:5px}
@@ -246,6 +286,13 @@ const CSS = `
 .cal-chip.att{background:rgba(46,125,82,.12);color:var(--green)}
 .cal-chip.task{background:var(--gold-soft);color:var(--gold-ink)}
 .cal-chip.mentor{background:var(--accent-soft);color:var(--accent-ink);text-transform:capitalize}
+.cal-chip.deliv{background:rgba(107,124,141,.14);color:var(--teal-ink)}
+.cal-chip.deliv.full{background:var(--green-soft);color:var(--green-ink)}
+.cal-chip.deliv.none{background:var(--red-soft);color:var(--red-ink)}
+.cal-deliv-list li{align-items:flex-start}
+.cal-deliv-list li.empty{opacity:.55}
+.cal-deliv-time{flex:0 0 92px;font-size:12px;font-weight:700;color:var(--teal-ink);padding-top:1px}
+.cal-deliv-text{flex:1;min-width:0;overflow-wrap:anywhere}
 .cal-detail{margin-top:16px;background:var(--panel);border:1px solid var(--line,var(--line));border-radius:14px;padding:16px}
 .cal-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .cal-detail h3{font-family:Newsreader,Georgia,serif;margin:0;font-size:19px;color:var(--heading)}
